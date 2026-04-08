@@ -209,25 +209,108 @@ function activarEdicionEnModal(id) {
     const item = dataOriginal.find(i => i.id === id);
     if (!item) return;
 
-    let extra = "";
+    // ── Helper de separador de sección ───────────────────────
+    const sec = (titulo, subtitulo = "") => `
+        <div style="grid-column:1/-1;display:flex;align-items:center;gap:0.75rem;
+            margin-top:1.25rem;padding-bottom:0.6rem;border-bottom:1px solid var(--border)">
+            <div>
+                <div style="font-family:'Bebas Neue',cursive;font-size:0.95rem;
+                    letter-spacing:2px;color:var(--text)">${titulo}</div>
+                ${subtitulo ? `<div style="font-family:'JetBrains Mono',monospace;
+                    font-size:0.55rem;color:var(--muted);margin-top:0.1rem">${subtitulo}</div>` : ""}
+            </div>
+        </div>`;
+
+    // ── Helper de label de campo ──────────────────────────────
+    const lbl = (texto) => `
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;
+            color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;
+            margin-bottom:0.4rem">${texto}</div>`;
+
+    // ── Helper botón dashed ───────────────────────────────────
+    const btnDash = (onclick, texto) => `
+        <button type="button" onclick="${onclick}"
+            style="margin-top:0.5rem;padding:0.4rem 0.9rem;border-radius:7px;
+            border:1px dashed var(--border2);background:transparent;color:var(--muted);
+            font-family:'DM Sans',sans-serif;font-size:0.8rem;cursor:pointer;width:100%">
+            ${texto}
+        </button>`;
+
+    // ════════════════════════════════════════════
+    // PRE-CONSTRUIR bloques específicos por tipo
+    // ════════════════════════════════════════════
+
+    // Opts de estado y valoración
+    const estadoOpts = config.estados
+        .map(e => `<option value="${e}" ${e === item.estado ? "selected" : ""}>${e}</option>`)
+        .join("");
+    const valOpts = [
+        [5,"Me Encanta"],[4,"Me gustó"],[3,"Indiferente"],
+        [2,"No me gustó"],[1,"Pésimo"],[0,"Sin valorar"]
+    ].map(([v, l]) => `<option value="${v}" ${item.valoracion == v ? "selected" : ""}>${l}</option>`).join("");
+
+    // Géneros
+    const generosActuales = Array.isArray(item.generos) ? item.generos : [];
+    let generosHTML = "";
+    if (config.generosOpciones?.length) {
+        const chips = config.generosOpciones.map(g => {
+            const sel = generosActuales.includes(g);
+            return `<span class="genero-chip${sel ? " seleccionado" : ""}" data-genero="${g}"
+                onclick="toggleGeneroChip(this)"
+                style="display:inline-block;padding:0.25rem 0.65rem;border-radius:99px;
+                border:1px solid ${sel ? config.color : "var(--border2)"};font-size:0.72rem;
+                cursor:pointer;transition:all 0.15s;
+                background:${sel ? config.color + "25" : "transparent"};
+                color:${sel ? config.color : "var(--muted)"}">${g}</span>`;
+        }).join("");
+        generosHTML = `<div style="grid-column:1/-1">
+            ${lbl("Géneros")}
+            <div id="generos-chips" style="display:flex;flex-wrap:wrap;gap:0.4rem">${chips}</div>
+            <input type="hidden" name="generos" id="generos-hidden">
+        </div>`;
+    }
+
+    // Títulos alternativos
+    const titulosAltActuales = Array.isArray(item.titulos_alt) ? item.titulos_alt : [];
+    tituloAltContador = titulosAltActuales.length;
+    const titulosAltRows = titulosAltActuales.map((t, i) => `
+        <div id="titulo-alt-row-${i}" style="display:flex;gap:0.5rem;align-items:center">
+            <input type="text" id="titulo-alt-val-${i}" value="${esc(t)}"
+                placeholder="Título alternativo" style="flex:1">
+            <button type="button" onclick="document.getElementById('titulo-alt-row-${i}').remove()"
+                style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
+                border-radius:6px;padding:0.3rem 0.6rem;cursor:pointer;flex-shrink:0">✕</button>
+        </div>`).join("");
+    const titulosAltHTML = `<div style="grid-column:1/-1">
+        ${lbl("Títulos alternativos")}
+        <div id="titulos-alt-container-edit" style="display:flex;flex-direction:column;gap:0.35rem">
+            ${titulosAltRows}
+        </div>
+        ${btnDash(`agregarTituloAlt('edit')`, "+ Añadir título alternativo")}
+    </div>`;
+
+    // Plataformas
+    let plataformasHTML = "";
     if (config.usaPlataforma) {
-        const plataformas   = config.plataformasOpciones ?? [];
-        const actuales      = normalizarPlataformas(item.plataforma);
-        const optsPlat      = plataformas
+        const actuales  = normalizarPlataformas(item.plataforma);
+        const optsPlat  = (config.plataformasOpciones ?? [])
             .filter(p => p !== "Otro")
             .map(p => `<option value="${p}">${p}</option>`).join("");
-        const chipsHTML     = actuales.map(p => renderPlataformaChip(p, id)).join("");
-        extra += `<div style="grid-column:1/-1" id="plat-wrap-${id}">
-            <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem">${config.creadorLabel ? "Plataforma(s)" : "Plataforma(s)"}</div>
-            <div id="plat-chips-${id}" style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.5rem">${chipsHTML}</div>
+        const chipsHTML = actuales.map(p => renderPlataformaChip(p, id)).join("");
+        plataformasHTML = `<div style="grid-column:1/-1" id="plat-wrap-${id}">
+            ${lbl("Plataforma(s)")}
+            <div id="plat-chips-${id}" style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.5rem">
+                ${chipsHTML}
+            </div>
             <div style="display:flex;gap:0.5rem;align-items:center">
                 <select id="plat-sel-${id}" style="flex:1;font-size:0.8rem">
-                    <option value="">— Añadir plataforma —</option>
+                    <option value="">— Seleccionar plataforma —</option>
                     ${optsPlat}
                     <option value="__custom__">Escribir manualmente...</option>
                 </select>
                 <button type="button" onclick="agregarPlataforma(${id})"
-                    style="padding:0.45rem 0.8rem;border-radius:7px;border:1px solid var(--border2);background:transparent;color:var(--muted);cursor:pointer;font-size:0.8rem;white-space:nowrap">
+                    style="padding:0.45rem 0.8rem;border-radius:7px;border:1px solid var(--border2);
+                    background:transparent;color:var(--muted);cursor:pointer;font-size:0.8rem;white-space:nowrap">
                     + Añadir
                 </button>
             </div>
@@ -235,222 +318,332 @@ function activarEdicionEnModal(id) {
                 style="display:none;margin-top:0.4rem;width:100%;box-sizing:border-box">
         </div>`;
     }
+
+    // Logros
+    let logrosHTML = "";
     if (config.usalogros) {
-    const opts = config.opcionesLogros.map(o => `<option value="${o}" ${o === item.logros ? "selected" : ""}>${o}</option>`).join("");
-    extra += `<select id="input-logros-${id}">${opts}</select>`;
-    }
-    if (config.usaDlcs) {
-    const dlcs = Array.isArray(item.dlcs) ? item.dlcs : [];
-    dlcContador = dlcs.length;
-    const dlcRows = dlcs.map((d, i) => `
-        <div id="dlc-row-${i}" style="display:flex;gap:0.5rem;align-items:center;grid-column:1/-1">
-            <input type="text"   id="dlc-nombre-${i}" value="${esc(d.nombre ?? "")}" placeholder="Nombre del DLC">
-            <select id="dlc-tipo-${i}">
-                ${config.tiposDlc.map(t => `<option ${t === d.tipo ? "selected" : ""}>${t}</option>`).join("")}
-            </select>
-            <select id="dlc-estado-${i}">
-                ${config.estadosDlc.map(e => `<option ${e === d.estado ? "selected" : ""}>${e}</option>`).join("")}
-            </select>
-            <select id="dlc-logros-${i}">
-                ${config.opcionesLogros.map(o => `<option ${o === d.logros ? "selected" : ""}>${o}</option>`).join("")}
-            </select>
-            <button type="button" onclick="eliminarFilaDlc(${i})" style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);border-radius:6px;padding:0.3rem 0.6rem;cursor:pointer">✕</button>
-        </div>`).join("");
-    extra += `
-        <div style="grid-column:1/-1;margin-top:0.5rem">
-            <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem">DLCs / Ediciones</div>
-            <div id="dlcs-container">${dlcRows}</div>
-            <button type="button" onclick="agregarFilaDlc()" 
-                style="margin-top:0.5rem;padding:0.4rem 0.9rem;border-radius:7px;border:1px dashed var(--border2);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:0.8rem;cursor:pointer;width:100%">
-                + Añadir DLC
-            </button>
+        const opts = config.opcionesLogros
+            .map(o => `<option value="${o}" ${o === item.logros ? "selected" : ""}>${o}</option>`).join("");
+        logrosHTML = `<div>
+            ${lbl("Logros")}
+            <select id="input-logros-${id}" style="width:100%">${opts}</select>
         </div>`;
     }
+
+    // Estado de la obra
+    let estadoSerieHTML = "";
+    if (config.usaEstadoSerie) {
+        const opts = ["En emisión","Finalizada","Temporada confirmada","Cancelada","Temporada sin confirmar","Publicación"]
+            .map(e => `<option value="${e}" ${e === item.estadoSerie ? "selected" : ""}>${e}</option>`).join("");
+        estadoSerieHTML = `<div>
+            ${lbl("Estado de la obra")}
+            <select id="estadoSerie-${id}" style="width:100%">${opts}</select>
+        </div>`;
+    }
+
+    // DLCs
+    let dlcsHTML = "";
+    if (config.usaDlcs) {
+        const dlcs = Array.isArray(item.dlcs) ? item.dlcs : [];
+        dlcContador = dlcs.length;
+        const dlcRows = dlcs.map((d, i) => `
+            <div id="dlc-row-${i}" style="display:grid;grid-template-columns:1fr auto auto auto auto;
+                gap:0.4rem;align-items:center;padding:0.5rem 0;
+                border-bottom:1px solid var(--border)">
+                <input type="text" id="dlc-nombre-${i}" value="${esc(d.nombre ?? "")}"
+                    placeholder="Nombre del DLC" style="min-width:0">
+                <select id="dlc-tipo-${i}" style="font-size:0.78rem">
+                    ${config.tiposDlc.map(t => `<option ${t === d.tipo ? "selected" : ""}>${t}</option>`).join("")}
+                </select>
+                <select id="dlc-estado-${i}" style="font-size:0.78rem">
+                    ${config.estadosDlc.map(e => `<option ${e === d.estado ? "selected" : ""}>${e}</option>`).join("")}
+                </select>
+                <select id="dlc-logros-${i}" style="font-size:0.78rem">
+                    ${config.opcionesLogros.map(o => `<option ${o === d.logros ? "selected" : ""}>${o}</option>`).join("")}
+                </select>
+                <button type="button" onclick="eliminarFilaDlc(${i})"
+                    style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
+                    border-radius:6px;padding:0.3rem 0.5rem;cursor:pointer;white-space:nowrap">✕</button>
+            </div>`).join("");
+        dlcsHTML = `<div style="grid-column:1/-1">
+            ${lbl("DLCs / Ediciones")}
+            <div id="dlcs-container">${dlcRows}</div>
+            ${btnDash("agregarFilaDlc()", "+ Añadir DLC / Edición")}
+        </div>`;
+    }
+
+    // Temporadas
+    let temporadasHTML = "";
     if (config.usaEpisodios) {
         const temp = Array.isArray(item.temporadas) ? item.temporadas : [];
         temporadaContador = temp.length;
         const tempRows = temp.map((t, i) => `
-        <div id="temporada-row-${i}" style="display:flex;gap:0.5rem;align-items:center;margin-top:0.4rem">
-            <select id="temp-tipo-${i}" style="flex-shrink:0;width:120px">
-                <option value="normal"  ${(t.tipo ?? "normal") === "normal"   ? "selected" : ""}>Temporada</option>
-                <option value="ova"     ${t.tipo === "ova"     ? "selected" : ""}>OVA</option>
-                <option value="especial"${t.tipo === "especial"? "selected" : ""}>Especial</option>
-                <option value="pelicula"${t.tipo === "pelicula"? "selected" : ""}>Película</option>
-                <option value="ona"${t.tipo === "ona"? "selected" : ""}>ONA</option>
-            </select>
-            <input type="number" id="temp-caps-${i}" value="${t.capitulos ?? ""}" placeholder="Nº caps" min="1" style="flex:1">
-            <button type="button" onclick="eliminarFilaTemporada(${i})"
-                style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);border-radius:6px;padding:0.3rem 0.6rem;cursor:pointer">✕</button>
-        </div>`).join("");
-
-        extra += `
-        <div style="grid-column:1/-1;margin-top:0.5rem">
-            <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem">Temporadas / OVAs / Especiales / Películas / ONAs</div>
+            <div id="temporada-row-${i}"
+                style="display:flex;gap:0.4rem;align-items:center;padding:0.4rem 0;
+                border-bottom:1px solid var(--border)">
+                <select id="temp-tipo-${i}" style="flex-shrink:0;width:110px;font-size:0.8rem">
+                    <option value="normal"   ${(t.tipo ?? "normal") === "normal"   ? "selected" : ""}>Temporada</option>
+                    <option value="ova"      ${t.tipo === "ova"      ? "selected" : ""}>OVA</option>
+                    <option value="especial" ${t.tipo === "especial" ? "selected" : ""}>Especial</option>
+                    <option value="pelicula" ${t.tipo === "pelicula" ? "selected" : ""}>Película</option>
+                    <option value="ona"      ${t.tipo === "ona"      ? "selected" : ""}>ONA</option>
+                </select>
+                <input type="number" id="temp-caps-${i}" value="${t.capitulos ?? ""}"
+                    placeholder="Episodios" min="1" style="flex:1">
+                <button type="button" onclick="eliminarFilaTemporada(${i})"
+                    style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
+                    border-radius:6px;padding:0.3rem 0.5rem;cursor:pointer">✕</button>
+            </div>`).join("");
+        temporadasHTML = `<div style="grid-column:1/-1">
+            ${lbl("Temporadas / OVAs / Especiales / Películas / ONAs")}
             <div id="temporadas-container">${tempRows}</div>
-            <button type="button" onclick="agregarFilaTemporada('edit')"
-                style="margin-top:0.5rem;padding:0.4rem 0.9rem;border-radius:7px;border:1px dashed var(--border2);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:0.8rem;cursor:pointer;width:100%">
-                + Añadir temporada / OVA / Películas / ONAs
-            </button>
+            ${btnDash("agregarFilaTemporada('edit')", "+ Añadir temporada / OVA / Película / ONA")}
         </div>
-        <div class="number-wrap"><input type="number" id="input-temporada-actual-${id}" value="${item.progreso?.temporada ?? 1}" placeholder="Temporada actual (índice)" min="1"></div>
-        <div class="number-wrap"><input type="number" id="input-capitulo-actual-ep-${id}" value="${item.progreso?.capitulo ?? 0}" placeholder="Capítulo actual" min="0"></div>`;
-    }
-    if (config.usaTomos) {
-    const tomos = Array.isArray(item.tomos) ? item.tomos : [];
-    tomoContador = tomos.length;
-    const tomoRows = tomos.map((t, i) => `
-        <div id="tomo-row-${i}" style="display:flex;gap:0.5rem;align-items:center;margin-top:0.4rem">
-            <span style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);white-space:nowrap">${config.tomoLabel ? "Vol." : "Tomo"} ${t.numero}</span>
-            <input type="number" id="tomo-inicio-${i}" value="${t.capituloInicio ?? ""}" placeholder="${config.capituloLabel ?? "Cap."} inicio" min="1">
-            <input type="number" id="tomo-fin-${i}"    value="${t.capituloFin ?? ""}"    placeholder="${config.capituloLabel ?? "Cap."} inicio" min="1">
-            <button type="button" onclick="eliminarFilaTomo(${i})" style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);border-radius:6px;padding:0.3rem 0.6rem;cursor:pointer">✕</button>
-        </div>`).join("");
-
-    extra += `
-        <div style="grid-column:1/-1;margin-top:0.5rem">
-            <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem">${config.tomoLabel ? "Volúmenes" : "Tomos"}</div>
-            <div id="tomos-container">${tomoRows}</div>
-            <button type="button" onclick="agregarFilaTomo('edit')"
-                style="margin-top:0.5rem;padding:0.4rem 0.9rem;border-radius:7px;border:1px dashed var(--border2);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:0.8rem;cursor:pointer;width:100%">
-                + Añadir ${config.tomoLabel ? "volumen" : "tomo"}
-            </button>
-        </div>`;
-
-    extra += `<input type="number" id="input-cap-manga-${id}" 
-    value="${item.progresoManga?.capituloActual ?? 0}" 
-    placeholder="${config.capituloLabel ?? "Capítulo"} actual" min="0"
-    style="margin-top:0.5rem">`;
-}
-    if (config.usaEstadoSerie) {
-        const opts = ["En emisión","Finalizada","Temporada confirmada","Cancelada","Temporada sin confirmar","Publicación"]
-            .map(e => `<option value="${e}" ${e === item.estadoSerie ? "selected" : ""}>${e}</option>`).join("");
-        extra += `<select id="estadoSerie-${id}">${opts}</select>`;
-    }
-    if (config.usaCapitulos) {
-        extra += `
-        <div class="number-wrap"><input type="number" id="capitulosTotales-${id}" value="${item.capitulosTotales ?? ""}" placeholder="Capítulos totales" min="1"></div>
-        <div class="number-wrap"><input type="number" id="capituloActual-${id}" value="${item.capituloActual ?? ""}" placeholder="Capítulo actual" min="0"></div>`;
-    }
-    if (config.usaPaginas) {
-        extra += `
-        <div class="number-wrap"><input type="number" id="paginasTotales-${id}" value="${item.paginasTotales ?? ""}" placeholder="Páginas totales" min="1"></div>
-        <div class="number-wrap"><input type="number" id="paginaActual-${id}" value="${item.paginaActual ?? ""}" placeholder="Página actual" min="0"></div>`;
-    }
-
-    // Sección de items relacionados
-    const relacionadosActuales = Array.isArray(item.relacionados) ? item.relacionados : [];
-    const relacionadosHTML = relacionadosActuales.map(rid => {
-        const fuenteRel = (typeof todosLosItemsGlobal !== "undefined" && todosLosItemsGlobal.length)
-            ? todosLosItemsGlobal : dataOriginal;
-        const rel  = fuenteRel.find(i => i.id === rid);
-        const cfg2 = rel ? CONFIG[rel.tipo] : null;
-        return rel ? `
-        <div id="rel-tag-${rid}" style="display:flex;align-items:center;gap:0.5rem;padding:0.35rem 0.6rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;font-size:0.8rem">
-            ${cfg2 ? `<span style="color:${cfg2.color};font-size:0.7rem">${cfg2.label.split(" ")[0]}</span>` : ""}
-            <span>${esc(rel.titulo)}</span>
-            <button type="button" onclick="quitarRelacionado(${rid})" style="background:none;border:none;color:var(--muted);cursor:pointer;padding:0;margin-left:auto;font-size:0.75rem">✕</button>
-        </div>` : "";
-    }).join("");
-
-    extra += `
-        <div style="grid-column:1/-1;margin-top:0.5rem">
-            <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem">Items relacionados</div>
-            <div id="relacionados-lista" style="display:flex;flex-direction:column;gap:0.4rem;margin-bottom:0.5rem">${relacionadosHTML}</div>
-            <div style="position:relative">
-                <input type="text" id="rel-buscar" placeholder="Buscar item para relacionar..." autocomplete="off"
-                    style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:0.55rem 0.8rem;color:var(--text);font-size:0.85rem;box-sizing:border-box"
-                    oninput="buscarParaRelacionar(this.value, ${id})">
-                <div id="rel-resultados" style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:8px;z-index:99;max-height:200px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,0.4)"></div>
+        <div>
+            ${lbl("Temporada actual")}
+            <div class="number-wrap">
+                <input type="number" id="input-temporada-actual-${id}"
+                    value="${item.progreso?.temporada ?? 1}" min="1">
+            </div>
+        </div>
+        <div>
+            ${lbl("Episodio actual")}
+            <div class="number-wrap">
+                <input type="number" id="input-capitulo-actual-ep-${id}"
+                    value="${item.progreso?.capitulo ?? 0}" min="0">
             </div>
         </div>`;
+    }
 
-    const estadoOpts = config.estados.map(e => `<option value="${e}" ${e === item.estado ? "selected" : ""}>${e}</option>`).join("");
-    const valOpts    = [5,4,3,2,1,0].map(v => {
-        const labels = {5:"Me Encanta",4:"Me gustó",3:"Indiferente",2:"No me gustó",1:"Pésimo",0:"Sin valorar"};
-        return `<option value="${v}" ${item.valoracion == v ? "selected" : ""}>${labels[v]}</option>`;
-    }).join("");
-
-    // ── Géneros chips para edición ────────────────────────────
-    const generosActuales = Array.isArray(item.generos) ? item.generos : [];
-    let generosEditHTML = "";
-    if (config.generosOpciones?.length) {
-        const chips = config.generosOpciones.map(g => {
-            const sel = generosActuales.includes(g);
-            return `<span class="genero-chip${sel ? " seleccionado" : ""}" data-genero="${g}" onclick="toggleGeneroChip(this)"
-                style="display:inline-block;padding:0.25rem 0.65rem;border-radius:99px;border:1px solid ${sel ? config.color : "var(--border2)"};
-                font-size:0.72rem;cursor:pointer;transition:all 0.15s;background:${sel ? config.color + "25" : "transparent"};color:${sel ? config.color : "var(--muted)"}">${g}</span>`;
-        }).join("");
-        generosEditHTML = `<div style="grid-column:1/-1;margin-top:0.5rem">
-            <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem">Géneros</div>
-            <div id="generos-chips" style="display:flex;flex-wrap:wrap;gap:0.4rem">${chips}</div>
-            <input type="hidden" name="generos" id="generos-hidden">
+    // Tomos
+    let tomosHTML = "";
+    if (config.usaTomos) {
+        const tomos = Array.isArray(item.tomos) ? item.tomos : [];
+        tomoContador = tomos.length;
+        const tomoLabel  = config.tomoLabel ? "Vol." : "Tomo";
+        const capLabel   = config.capituloLabel ?? "Cap.";
+        const tomoRows = tomos.map((t, i) => `
+            <div id="tomo-row-${i}"
+                style="display:flex;gap:0.4rem;align-items:center;padding:0.4rem 0;
+                border-bottom:1px solid var(--border)">
+                <span style="font-family:'JetBrains Mono',monospace;font-size:0.62rem;
+                    color:var(--muted);white-space:nowrap;min-width:48px">
+                    ${tomoLabel} ${t.numero}
+                </span>
+                <input type="number" id="tomo-inicio-${i}" value="${t.capituloInicio ?? ""}"
+                    placeholder="${capLabel} inicio" min="1" style="flex:1">
+                <input type="number" id="tomo-fin-${i}"    value="${t.capituloFin ?? ""}"
+                    placeholder="${capLabel} fin"   min="1" style="flex:1">
+                <button type="button" onclick="eliminarFilaTomo(${i})"
+                    style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
+                    border-radius:6px;padding:0.3rem 0.5rem;cursor:pointer">✕</button>
+            </div>`).join("");
+        tomosHTML = `<div style="grid-column:1/-1">
+            ${lbl(config.tomoLabel ? "Volúmenes" : "Tomos")}
+            <div id="tomos-container">${tomoRows}</div>
+            ${btnDash(`agregarFilaTomo('edit')`, `+ Añadir ${config.tomoLabel ? "volumen" : "tomo"}`)}
+        </div>
+        <div style="grid-column:1/-1">
+            ${lbl(`${config.capituloLabel ?? "Capítulo"} actual`)}
+            <div class="number-wrap">
+                <input type="number" id="input-cap-manga-${id}"
+                    value="${item.progresoManga?.capituloActual ?? 0}" min="0">
+            </div>
         </div>`;
     }
 
-     // Títulos alternativos para edición
-    const titulosAltActuales = Array.isArray(item.titulos_alt) ? item.titulos_alt : [];
-    tituloAltContador = titulosAltActuales.length;
-    const titulosAltRows = titulosAltActuales.map((t, i) => `
-        <div id="titulo-alt-row-${i}" style="display:flex;gap:0.5rem;align-items:center">
-            <input type="text" id="titulo-alt-val-${i}" value="${esc(t)}"
-                placeholder="Título alternativo"
-                style="flex:1">
-            <button type="button" onclick="document.getElementById('titulo-alt-row-${i}').remove()"
-                style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);border-radius:6px;padding:0.3rem 0.6rem;cursor:pointer;flex-shrink:0">✕</button>
-        </div>`).join("");
+    // Capítulos (cómics)
+    let capitulosHTML = "";
+    if (config.usaCapitulos) {
+        capitulosHTML = `
+        <div>
+            ${lbl("Capítulos totales")}
+            <div class="number-wrap">
+                <input type="number" id="capitulosTotales-${id}"
+                    value="${item.capitulosTotales ?? ""}" min="1">
+            </div>
+        </div>
+        <div>
+            ${lbl("Capítulo actual")}
+            <div class="number-wrap">
+                <input type="number" id="capituloActual-${id}"
+                    value="${item.capituloActual ?? ""}" min="0">
+            </div>
+        </div>`;
+    }
 
-    const titulosAltEditHTML = `<div style="grid-column:1/-1;margin-top:0.5rem">
-        <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem">Títulos alternativos</div>
-        <div id="titulos-alt-container-edit" style="display:flex;flex-direction:column;gap:0.35rem">${titulosAltRows}</div>
-        <button type="button" onclick="agregarTituloAlt('edit')"
-            style="margin-top:0.4rem;padding:0.35rem 0.9rem;border-radius:7px;border:1px dashed var(--border2);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:0.8rem;cursor:pointer;width:100%">
-            + Añadir título alternativo
-        </button>
-    </div>`;
+    // Páginas (libros)
+    let paginasHTML = "";
+    if (config.usaPaginas) {
+        paginasHTML = `
+        <div>
+            ${lbl("Páginas totales")}
+            <div class="number-wrap">
+                <input type="number" id="paginasTotales-${id}"
+                    value="${item.paginasTotales ?? ""}" min="1">
+            </div>
+        </div>
+        <div>
+            ${lbl("Página actual")}
+            <div class="number-wrap">
+                <input type="number" id="paginaActual-${id}"
+                    value="${item.paginaActual ?? ""}" min="0">
+            </div>
+        </div>`;
+    }
 
-    // ── Links para edición ───────────────────────────────────
+    // Links
     const linksActuales = Array.isArray(item.links) ? item.links : [];
     linkContador = linksActuales.length;
     const linkRows = linksActuales.map((l, i) => renderFilaLink(i, l)).join("");
-    const linksEditHTML = `<div style="grid-column:1/-1;margin-top:0.5rem">
-        <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem">Dónde verlo / comprarlo</div>
+    const linksHTML = `<div style="grid-column:1/-1">
+        ${lbl("Dónde verlo / comprarlo")}
         <div id="links-container">${linkRows}</div>
-        <button type="button" onclick="agregarFilaLink('edit')"
-            style="margin-top:0.5rem;padding:0.4rem 0.9rem;border-radius:7px;border:1px dashed var(--border2);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:0.8rem;cursor:pointer;width:100%">
-            + Añadir link
-        </button>
+        ${btnDash("agregarFilaLink('edit')", "+ Añadir link")}
     </div>`;
 
-    const imagenesEditHTML = construirSeccionImagenes(item, 'edit');
+    // Relacionados
+    const relacionadosActuales = Array.isArray(item.relacionados) ? item.relacionados : [];
+    const relacionadosHTML = relacionadosActuales.map(rid => {
+        const fuente = (typeof todosLosItemsGlobal !== "undefined" && todosLosItemsGlobal.length)
+            ? todosLosItemsGlobal : dataOriginal;
+        const rel  = fuente.find(i => i.id === rid);
+        const cfg2 = rel ? CONFIG[rel.tipo] : null;
+        return rel ? `
+        <div id="rel-tag-${rid}"
+            style="display:flex;align-items:center;gap:0.5rem;padding:0.35rem 0.6rem;
+            background:var(--surface);border:1px solid var(--border);border-radius:8px;font-size:0.8rem">
+            ${cfg2 ? `<span style="color:${cfg2.color};font-size:0.7rem">${cfg2.label.split(" ")[0]}</span>` : ""}
+            <span style="flex:1">${esc(rel.titulo)}</span>
+            <button type="button" onclick="quitarRelacionado(${rid})"
+                style="background:none;border:none;color:var(--muted);cursor:pointer;
+                padding:0;font-size:0.75rem">✕</button>
+        </div>` : "";
+    }).join("");
+    const relacionadosSection = `<div style="grid-column:1/-1">
+        ${lbl("Items relacionados")}
+        <div id="relacionados-lista" style="display:flex;flex-direction:column;gap:0.4rem;margin-bottom:0.5rem">
+            ${relacionadosHTML}
+        </div>
+        <div style="position:relative">
+            <input type="text" id="rel-buscar" placeholder="Buscar item para relacionar..."
+                autocomplete="off"
+                style="width:100%;background:var(--surface);border:1px solid var(--border);
+                border-radius:8px;padding:0.55rem 0.8rem;color:var(--text);
+                font-size:0.85rem;box-sizing:border-box"
+                oninput="buscarParaRelacionar(this.value, ${id})">
+            <div id="rel-resultados"
+                style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;
+                background:var(--surface);border:1px solid var(--border);border-radius:8px;
+                z-index:99;max-height:200px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,0.4)">
+            </div>
+        </div>
+    </div>`;
 
+    // Imágenes
+    const imagenesHTML = construirSeccionImagenes(item, 'edit');
+
+    // ════════════════════════════════════════════
+    // ENSAMBLAR EL FORMULARIO POR SECCIONES
+    // ════════════════════════════════════════════
     document.getElementById("me-form-contenido").innerHTML = `
-        <input type="text" id="input-titulo-${id}" value="${esc(item.titulo)}" placeholder="Título">
-        <select id="input-estado-${id}">${estadoOpts}</select>
-        <input type="date" id="edit-fecha-${id}" value="${item.fecha ?? ""}">
-        <input type="text" id="input-imagen-${id}" value="${esc(item.imagen ?? "")}" placeholder="URL imagen">
-        <select id="input-valoracion-${id}">${valOpts}</select>
-        <input type="text" id="input-creador-${id}" value="${esc(item.creador ?? "")}" placeholder="${config.creadorLabel ?? 'Creador'}">
-        <input type="number" id="input-anio-${id}" value="${item.anio ?? ""}" placeholder="Año de lanzamiento" min="1800" max="2100">
-        <input type="text" id="input-duracion-${id}" value="${esc(item.duracion ?? "")}" placeholder="Duración">
-        ${generosEditHTML}
-        <input type="text" id="input-saga-${id}" value="${esc(item.saga ?? "")}" placeholder="Saga / Franquicia">
-        <input type="number" id="input-orden-pub-${id}" value="${item.ordenPublicacion ?? ""}" placeholder="Nº orden publicación" min="1">
-        <input type="number" id="input-orden-cron-${id}" value="${item.ordenCronologico ?? ""}" placeholder="Nº orden cronológico" min="1">
-        ${titulosAltEditHTML}
-        ${linksEditHTML}
-        ${imagenesEditHTML}
-        ${extra}
-        <div style="display:flex;gap:0.75rem;margin-top:0.5rem;grid-column:1/-1">
+
+        ${sec("Información básica", "Título, estado y fecha")}
+        <input type="text" id="input-titulo-${id}" value="${esc(item.titulo)}"
+            placeholder="Título" style="grid-column:1/-1">
+        <div>
+            ${lbl("Estado")}
+            <select id="input-estado-${id}" style="width:100%">${estadoOpts}</select>
+        </div>
+        <div>
+            ${lbl("Fecha agregada")}
+            <input type="date" id="edit-fecha-${id}" value="${item.fecha ?? ""}">
+        </div>
+        <div>
+            ${lbl("Valoración")}
+            <select id="input-valoracion-${id}" style="width:100%">${valOpts}</select>
+        </div>
+        ${logrosHTML}
+
+        ${sec("Imagen", "Portada principal y por temporada/tomo")}
+        <div style="grid-column:1/-1">
+            ${lbl("URL imagen principal")}
+            <input type="url" id="input-imagen-${id}" value="${esc(item.imagen ?? "")}"
+                placeholder="https://..." style="width:100%;box-sizing:border-box">
+        </div>
+        ${imagenesHTML}
+
+        ${sec("Detalles de la obra", "Información pública del título")}
+        <div>
+            ${lbl(config.creadorLabel ?? "Creador")}
+            <input type="text" id="input-creador-${id}" value="${esc(item.creador ?? "")}"
+                placeholder="${config.creadorLabel ?? 'Creador'}">
+        </div>
+        <div>
+            ${lbl("Año de lanzamiento")}
+            <input type="number" id="input-anio-${id}" value="${item.anio ?? ""}"
+                placeholder="Ej: 2023" min="1800" max="2100">
+        </div>
+        <div>
+            ${lbl("Duración")}
+            <input type="text" id="input-duracion-${id}" value="${esc(item.duracion ?? "")}"
+                placeholder="Ej: 2h 15min, 24 eps">
+        </div>
+        ${estadoSerieHTML}
+        ${plataformasHTML}
+        ${generosHTML}
+
+        ${config.usaEpisodios || config.usaTomos || config.usaCapitulos || config.usaPaginas
+            ? sec("Progreso", "Temporadas, tomos y avance actual") : ""}
+        ${temporadasHTML}
+        ${tomosHTML}
+        ${capitulosHTML}
+        ${paginasHTML}
+
+        ${config.usaDlcs ? sec("DLCs / Ediciones", "Contenido descargable y ediciones especiales") : ""}
+        ${dlcsHTML}
+
+        ${sec("Colección y saga", "Agrupa este título con otros relacionados")}
+        <div>
+            ${lbl("Saga / Franquicia")}
+            <input type="text" id="input-saga-${id}" value="${esc(item.saga ?? "")}"
+                placeholder="Ej: Marvel, Dark Souls...">
+        </div>
+        <div>
+            ${lbl("Orden de publicación")}
+            <div class="number-wrap">
+                <input type="number" id="input-orden-pub-${id}"
+                    value="${item.ordenPublicacion ?? ""}" min="1">
+            </div>
+        </div>
+        <div>
+            ${lbl("Orden cronológico")}
+            <div class="number-wrap">
+                <input type="number" id="input-orden-cron-${id}"
+                    value="${item.ordenCronologico ?? ""}" min="1">
+            </div>
+        </div>
+        ${titulosAltHTML}
+        ${relacionadosSection}
+
+        ${sec("Links", "Dónde verlo, comprarlo o leerlo")}
+        ${linksHTML}
+
+        <div style="display:flex;gap:0.75rem;margin-top:1.25rem;grid-column:1/-1">
             <button onclick="guardarEdicionCompleta(${id});meVolverDesdeEdicion(${id})"
-                style="flex:1;padding:0.7rem;background:${config.color};color:#000;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.9rem;cursor:pointer;transition:opacity 0.15s"
+                style="flex:1;padding:0.75rem;background:${config.color};color:#000;border:none;
+                border-radius:10px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:0.9rem;
+                cursor:pointer;transition:opacity 0.15s;letter-spacing:0.03em"
                 onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
-                💾 Guardar cambios
+                Guardar cambios
             </button>
             <button type="button" onclick="meVolverDesdeEdicion(${id})"
-                style="flex:1;padding:0.7rem;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:0.9rem;cursor:pointer;transition:all 0.15s"
+                style="flex:1;padding:0.75rem;background:transparent;color:var(--muted);
+                border:1px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;
+                font-size:0.9rem;cursor:pointer;transition:all 0.15s"
                 onmouseover="this.style.borderColor='var(--border2)';this.style.color='var(--text)'"
                 onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">
-                ← Volver
+                Volver
             </button>
         </div>`;
 

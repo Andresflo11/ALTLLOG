@@ -68,19 +68,38 @@ function buildFormModalCampos(t) {
     temporadaContador = 0;
     tomoContador      = 0;
     linkContador      = 0;
-    const cfg      = CONFIG[t];
-    const color    = cfg.color ?? "#888";
-    const form     = document.getElementById("form-modal-campos");
+    fmmImagenContador = 0;
+    const cfg   = CONFIG[t];
+    const color = cfg.color ?? "#888";
+    const form  = document.getElementById("form-modal-campos");
     form.innerHTML = "";
     form.setAttribute("autocomplete", "off");
 
+    // Helper para añadir HTML
     const add = (html) => form.insertAdjacentHTML("beforeend", html);
 
-    // ── Campos base ───────────────────────────────────────────
-    add(`<input type="text" name="titulo" placeholder="Título" required>`);
+    // Helper para crear separador de sección
+    const seccion = (icono, titulo, subtitulo = "") => `
+        <div style="grid-column:1/-1;display:flex;align-items:center;gap:0.75rem;
+            margin-top:1.25rem;padding-bottom:0.6rem;border-bottom:1px solid var(--border)">
+            <span style="font-size:1rem;opacity:0.7">${icono}</span>
+            <div>
+                <div style="font-family:'Bebas Neue',cursive;font-size:0.95rem;letter-spacing:2px;color:var(--text)">${titulo}</div>
+                ${subtitulo ? `<div style="font-family:'JetBrains Mono',monospace;font-size:0.55rem;color:var(--muted);margin-top:0.1rem">${subtitulo}</div>` : ""}
+            </div>
+        </div>`;
+
+    // ══════════════════════════════════════════════
+    // SECCIÓN 1 — INFORMACIÓN BÁSICA
+    // ══════════════════════════════════════════════
+    add(seccion("Información básica", "Título, estado y fecha"));
+
+    add(`<input type="text" name="titulo" placeholder="Título *" required
+        style="grid-column:1/-1">`);
 
     const selEstado = document.createElement("select");
-    selEstado.name  = "estado";
+    selEstado.name = "estado";
+    selEstado.title = "Estado";
     cfg.estados.forEach(e => {
         const opt = document.createElement("option");
         opt.value = e; opt.textContent = e;
@@ -88,130 +107,58 @@ function buildFormModalCampos(t) {
     });
     form.appendChild(selEstado);
 
-    add(`<input type="date" name="fecha" required>`);
-    setTimeout(() => { initDatePickers(); wrapNumberInputs(); }, 0);
-    add(`<input type="text" name="imagen" placeholder="URL imagen (opcional)">`);
-    add(`<select name="valoracion">
+    add(`<input type="date" name="fecha" placeholder="Fecha agregada *" required>`);
+
+    add(`<select name="valoracion" title="Tu valoración">
+        <option value="0">Sin valorar</option>
         <option value="5">Me Encanta</option>
         <option value="4">Me gustó</option>
         <option value="3">Indiferente</option>
         <option value="2">No me gustó</option>
         <option value="1">Pésimo</option>
-        <option value="0">Sin valorar</option>
     </select>`);
-
-    // ── Plataforma como chips múltiples ───────────────────────
-    if (cfg.usaPlataforma) {
-        const plataformas = (cfg.plataformasOpciones ?? []).filter(p => p !== "Otro");
-        const optsPlat    = plataformas.map(p => `<option value="${p}">${p}</option>`).join("");
-        add(`<div style="grid-column:1/-1" id="plat-wrap-fmm">
-            <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem">Plataforma(s)</div>
-            <div id="plat-chips-fmm" style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.5rem"></div>
-            <div style="display:flex;gap:0.5rem;align-items:center">
-                <select id="plat-sel-fmm" style="flex:1;font-size:0.8rem">
-                    <option value="">— Añadir plataforma —</option>
-                    ${optsPlat}
-                    <option value="__custom__">Escribir manualmente...</option>
-                </select>
-                <button type="button" onclick="fmmAgregarPlataforma()"
-                    style="padding:0.45rem 0.8rem;border-radius:7px;border:1px solid var(--border2);background:transparent;color:var(--muted);cursor:pointer;font-size:0.8rem;white-space:nowrap">
-                    + Añadir
-                </button>
-            </div>
-            <input type="text" id="plat-custom-fmm" placeholder="Nombre de la plataforma..."
-                style="display:none;margin-top:0.4rem;width:100%;box-sizing:border-box">
-        </div>`)
-    }
 
     if (cfg.usalogros) {
         const opts = cfg.opcionesLogros.map(o => `<option value="${o}">${o}</option>`).join("");
-        add(`<select name="logros">${opts}</select>`);
+        add(`<select name="logros" title="Estado de logros">${opts}</select>`);
     }
 
-    // ── Campos de información pública ─────────────────────────
+    // ══════════════════════════════════════════════
+    // SECCIÓN 2 — IMÁGENES
+    // ══════════════════════════════════════════════
+    add(seccion("Imagen", "Portada principal y por temporada/tomo"));
+
+    add(`<input type="url" name="imagen" placeholder="URL de la imagen principal (opcional)"
+        style="grid-column:1/-1">`);
+
+    add(`<div style="grid-column:1/-1">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:var(--muted);
+            text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem">
+            Imágenes adicionales
+            <span style="opacity:0.5;margin-left:0.4rem">(índice 0 = temporada 1 / tomo 1...)</span>
+        </div>
+        <div id="imagenes-container-new" style="display:flex;flex-direction:column;gap:0.3rem"></div>
+        <button type="button" onclick="agregarFilaImagenNew()"
+            style="margin-top:0.5rem;padding:0.35rem 0.9rem;border-radius:7px;
+            border:1px dashed var(--border2);background:transparent;color:var(--muted);
+            font-family:'DM Sans',sans-serif;font-size:0.8rem;cursor:pointer;width:100%">
+            + Añadir imagen por temporada / tomo
+        </button>
+    </div>`);
+
+    // ══════════════════════════════════════════════
+    // SECCIÓN 3 — DETALLES DE LA OBRA
+    // ══════════════════════════════════════════════
+    add(seccion("Detalles de la obra", "Información pública del título"));
+
     add(`<input type="text" name="creador" placeholder="${cfg.creadorLabel ?? 'Creador'} (opcional)">`);
     add(`<input type="number" name="anio" placeholder="Año de lanzamiento" min="1800" max="2100">`);
     add(`<input type="text" name="duracion" placeholder="Duración (ej: 2h 15min, 24 eps)">`);
 
-    // Géneros como chips
-    if (cfg.generosOpciones?.length) {
-        const chips = cfg.generosOpciones.map(g =>
-            `<span class="genero-chip" data-genero="${g}" onclick="toggleGeneroChip(this)"
-                style="display:inline-block;padding:0.25rem 0.65rem;border-radius:99px;
-                border:1px solid var(--border2);font-size:0.72rem;cursor:pointer;
-                transition:all 0.15s;background:transparent;color:var(--muted)">${g}</span>`
-        ).join("");
-        add(`<div style="grid-column:1/-1">
-            <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem">Géneros</div>
-            <div id="generos-chips" style="display:flex;flex-wrap:wrap;gap:0.4rem">${chips}</div>
-        </div>`);
-    }
-    add(`<div style="grid-column:1/-1">
-        <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem">Títulos alternativos</div>
-        <div id="titulos-alt-container-new" style="display:flex;flex-direction:column;gap:0.35rem"></div>
-        <button type="button" onclick="agregarTituloAlt('new')"
-            style="margin-top:0.4rem;padding:0.35rem 0.9rem;border-radius:7px;border:1px dashed var(--border2);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:0.8rem;cursor:pointer;width:100%">
-            + Añadir título alternativo
-        </button>
-    </div>`);
-
-    // Saga y orden
-    add(`<input type="text" name="saga" placeholder="Saga / Franquicia (opcional)">`);
-    add(`<input type="number" name="ordenPublicacion" placeholder="Nº orden publicación" min="1">`);
-    add(`<input type="number" name="ordenCronologico" placeholder="Nº orden cronológico" min="1">`);
-
-    // Links
-    add(`<div style="grid-column:1/-1">
-        <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem">Dónde verlo / comprarlo</div>
-        <div id="links-container-fmm"></div>
-        <button type="button" onclick="agregarFilaLinkFmm()"
-            style="margin-top:0.5rem;padding:0.4rem 0.9rem;border-radius:7px;border:1px dashed var(--border2);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:0.8rem;cursor:pointer;width:100%">
-            + Añadir link
-        </button>
-    </div>`);
-
-    // Imágenes múltiples (se construye vacío al crear, se rellena si hay temporadas/tomos)
-    add(`<div style="grid-column:1/-1;margin-top:0.5rem">
-        <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem">
-            Imágenes adicionales
-            <span style="opacity:0.5;font-size:0.55rem;margin-left:0.5rem">(una por temporada/tomo en orden)</span>
-        </div>
-        <div id="imagenes-container-new" style="display:flex;flex-direction:column;gap:0.25rem"></div>
-        <button type="button" onclick="agregarFilaImagenNew()"
-            style="margin-top:0.4rem;padding:0.35rem 0.9rem;border-radius:7px;border:1px dashed var(--border2);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:0.8rem;cursor:pointer;width:100%">
-            + Añadir imagen
-        </button>
-    </div>`);
-
-    // ── Campos específicos por tipo ────────────────────────────
-    if (cfg.usaEpisodios) {
-        add(`<div style="grid-column:1/-1">
-            <label style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;display:block;margin-bottom:0.4rem">Temporadas / OVAs / Especiales / Películas / ONAs</label>
-            <div id="temporadas-container-new"></div>
-            <button type="button" onclick="agregarFilaTemporada('new')"
-                style="margin-top:0.5rem;padding:0.4rem 0.9rem;border-radius:7px;border:1px dashed var(--border2);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:0.8rem;cursor:pointer;width:100%">
-                + Añadir temporada / OVA / Películas / ONAs
-            </button>
-        </div>
-        <div class="number-wrap"><input type="number" name="temporadaActual" placeholder="Temporada actual (índice)" min="1"></div>
-        <div class="number-wrap"><input type="number" name="capituloActualEp" placeholder="Capítulo actual" min="0"></div>`);
-    }
-
-    if (cfg.usaTomos) {
-        add(`<div style="grid-column:1/-1">
-            <label style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;display:block;margin-bottom:0.4rem">${cfg.tomoLabel ? "Volúmenes" : "Tomos"}</label>
-            <div id="tomos-container-new"></div>
-            <button type="button" onclick="agregarFilaTomo('new')"
-                style="margin-top:0.5rem;padding:0.4rem 0.9rem;border-radius:7px;border:1px dashed var(--border2);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:0.8rem;cursor:pointer;width:100%">
-                + Añadir ${cfg.tomoLabel ? "volumen" : "tomo"}
-            </button>
-            <div class="number-wrap" style="margin-top:0.5rem"><input type="number" name="capituloActualManga" placeholder="${cfg.capituloLabel ?? "Capítulo"} actual" min="0"></div>
-        </div>`);
-    }
-
     if (cfg.usaEstadoSerie) {
         const sel = document.createElement("select");
         sel.name  = "estadoSerie";
+        sel.title = "Estado de la obra";
         ["En emisión","Finalizada","Temporada confirmada","Cancelada","Temporada sin confirmar","Publicación"]
             .forEach(e => {
                 const o = document.createElement("option");
@@ -221,35 +168,177 @@ function buildFormModalCampos(t) {
         form.appendChild(sel);
     }
 
-    if (cfg.usaCapitulos) {
-        add(`<div class="number-wrap"><input type="number" name="capitulosTotales" placeholder="Capítulos totales" min="1"></div>
-             <div class="number-wrap"><input type="number" name="capituloActual" placeholder="Capítulo actual" min="0"></div>`);
+    if (cfg.usaPlataforma) {
+        const plataformas = (cfg.plataformasOpciones ?? []).filter(p => p !== "Otro");
+        const optsPlat    = plataformas.map(p => `<option value="${p}">${p}</option>`).join("");
+        add(`<div style="grid-column:1/-1" id="plat-wrap-fmm">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:var(--muted);
+                text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem">Plataforma(s)</div>
+            <div id="plat-chips-fmm" style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.5rem"></div>
+            <div style="display:flex;gap:0.5rem;align-items:center">
+                <select id="plat-sel-fmm" style="flex:1;font-size:0.8rem">
+                    <option value="">— Seleccionar plataforma —</option>
+                    ${optsPlat}
+                    <option value="__custom__">✏ Escribir manualmente...</option>
+                </select>
+                <button type="button" onclick="fmmAgregarPlataforma()"
+                    style="padding:0.45rem 0.8rem;border-radius:7px;border:1px solid var(--border2);
+                    background:transparent;color:var(--muted);cursor:pointer;font-size:0.8rem;white-space:nowrap">
+                    + Añadir
+                </button>
+            </div>
+            <input type="text" id="plat-custom-fmm" placeholder="Nombre de la plataforma..."
+                style="display:none;margin-top:0.4rem;width:100%;box-sizing:border-box">
+        </div>`);
     }
 
-    if (cfg.usaPaginas) {
-        add(`<div class="number-wrap"><input type="number" name="paginasTotales" placeholder="Páginas totales" min="1"></div>
-             <div class="number-wrap"><input type="number" name="paginaActual" placeholder="Página actual" min="0"></div>`);
-    }
-
-    if (cfg.usaDlcs) {
+    // Géneros
+    if (cfg.generosOpciones?.length) {
+        const chips = cfg.generosOpciones.map(g =>
+            `<span class="genero-chip" data-genero="${g}" onclick="toggleGeneroChip(this)"
+                style="display:inline-block;padding:0.25rem 0.65rem;border-radius:99px;
+                border:1px solid var(--border2);font-size:0.72rem;cursor:pointer;
+                transition:all 0.15s;background:transparent;color:var(--muted)">${g}</span>`
+        ).join("");
         add(`<div style="grid-column:1/-1">
-            <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem">DLCs</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:var(--muted);
+                text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem">Géneros</div>
+            <div id="generos-chips" style="display:flex;flex-wrap:wrap;gap:0.4rem">${chips}</div>
+        </div>`);
+    }
+
+    // ══════════════════════════════════════════════
+    // SECCIÓN 4 — PROGRESO (según tipo)
+    // ══════════════════════════════════════════════
+    const tieneProgreso = cfg.usaEpisodios || cfg.usaTomos || cfg.usaCapitulos || cfg.usaPaginas;
+    if (tieneProgreso) {
+        add(seccion("Progreso", "Dónde te encuentras en esta obra"));
+
+        if (cfg.usaEpisodios) {
+            add(`<div style="grid-column:1/-1">
+                <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:var(--muted);
+                    text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem">
+                    Temporadas / OVAs / Especiales / Películas / ONAs
+                </div>
+                <div id="temporadas-container-new"></div>
+                <button type="button" onclick="agregarFilaTemporada('new')"
+                    style="margin-top:0.5rem;padding:0.4rem 0.9rem;border-radius:7px;
+                    border:1px dashed var(--border2);background:transparent;color:var(--muted);
+                    font-family:'DM Sans',sans-serif;font-size:0.8rem;cursor:pointer;width:100%">
+                    + Añadir temporada / OVA / Película / ONA
+                </button>
+            </div>
+            <div class="number-wrap"><input type="number" name="temporadaActual"
+                placeholder="Temporada actual" min="1" title="Índice de temporada actual"></div>
+            <div class="number-wrap"><input type="number" name="capituloActualEp"
+                placeholder="Episodio actual" min="0"></div>`);
+        }
+
+        if (cfg.usaTomos) {
+            add(`<div style="grid-column:1/-1">
+                <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:var(--muted);
+                    text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem">
+                    ${cfg.tomoLabel ? "Volúmenes" : "Tomos"}
+                </div>
+                <div id="tomos-container-new"></div>
+                <button type="button" onclick="agregarFilaTomo('new')"
+                    style="margin-top:0.5rem;padding:0.4rem 0.9rem;border-radius:7px;
+                    border:1px dashed var(--border2);background:transparent;color:var(--muted);
+                    font-family:'DM Sans',sans-serif;font-size:0.8rem;cursor:pointer;width:100%">
+                    + Añadir ${cfg.tomoLabel ? "volumen" : "tomo"}
+                </button>
+            </div>
+            <div class="number-wrap" style="grid-column:1/-1">
+                <input type="number" name="capituloActualManga"
+                    placeholder="${cfg.capituloLabel ?? "Capítulo"} actual" min="0">
+            </div>`);
+        }
+
+        if (cfg.usaCapitulos) {
+            add(`<div class="number-wrap"><input type="number" name="capitulosTotales"
+                    placeholder="Capítulos totales" min="1"></div>
+                 <div class="number-wrap"><input type="number" name="capituloActual"
+                    placeholder="Capítulo actual" min="0"></div>`);
+        }
+
+        if (cfg.usaPaginas) {
+            add(`<div class="number-wrap"><input type="number" name="paginasTotales"
+                    placeholder="Páginas totales" min="1"></div>
+                 <div class="number-wrap"><input type="number" name="paginaActual"
+                    placeholder="Página actual" min="0"></div>`);
+        }
+    }
+
+    // DLCs
+    if (cfg.usaDlcs) {
+        add(seccion("DLCs / Ediciones", "Contenido descargable y ediciones especiales"));
+        add(`<div style="grid-column:1/-1">
             <div id="dlcs-container"></div>
             <button type="button" onclick="agregarFilaDlc()"
-                style="margin-top:0.5rem;padding:0.4rem 0.9rem;border-radius:7px;border:1px dashed var(--border2);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:0.8rem;cursor:pointer;width:100%">
-                + Añadir DLC
+                style="margin-top:0.5rem;padding:0.4rem 0.9rem;border-radius:7px;
+                border:1px dashed var(--border2);background:transparent;color:var(--muted);
+                font-family:'DM Sans',sans-serif;font-size:0.8rem;cursor:pointer;width:100%">
+                + Añadir DLC / Edición
             </button>
         </div>`);
     }
 
-    // ── Botón guardar ──────────────────────────────────────────
-    add(`<button type="submit" style="grid-column:1/-1;background:${color};color:#000;border:none;padding:0.75rem;border-radius:8px;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.9rem;cursor:pointer;transition:opacity 0.15s"
+    // ══════════════════════════════════════════════
+    // SECCIÓN 5 — COLECCIÓN Y SAGA
+    // ══════════════════════════════════════════════
+    add(seccion("Colección y saga", "Agrupa este título con otros relacionados"));
+
+    add(`<input type="text" name="saga" placeholder="Saga / Franquicia (ej: Marvel, Dark Souls...)"
+        style="grid-column:1/-1">`);
+
+    add(`<div class="number-wrap"><input type="number" name="ordenPublicacion"
+        placeholder="Orden de publicación" min="1" title="Nº en el orden de publicación de la saga"></div>`);
+    add(`<div class="number-wrap"><input type="number" name="ordenCronologico"
+        placeholder="Orden cronológico" min="1" title="Nº en el orden cronológico de la saga"></div>`);
+
+    add(`<div style="grid-column:1/-1">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:var(--muted);
+            text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem">
+            Títulos alternativos
+            <span style="opacity:0.5;margin-left:0.4rem">(título en japonés, inglés, etc.)</span>
+        </div>
+        <div id="titulos-alt-container-new" style="display:flex;flex-direction:column;gap:0.35rem"></div>
+        <button type="button" onclick="agregarTituloAlt('new')"
+            style="margin-top:0.4rem;padding:0.35rem 0.9rem;border-radius:7px;
+            border:1px dashed var(--border2);background:transparent;color:var(--muted);
+            font-family:'DM Sans',sans-serif;font-size:0.8rem;cursor:pointer;width:100%">
+            + Añadir título alternativo
+        </button>
+    </div>`);
+
+    // ══════════════════════════════════════════════
+    // SECCIÓN 6 — LINKS
+    // ══════════════════════════════════════════════
+    add(seccion("Links", "Dónde verlo, comprarlo o leerlo"));
+
+    add(`<div style="grid-column:1/-1">
+        <div id="links-container-fmm"></div>
+        <button type="button" onclick="agregarFilaLinkFmm()"
+            style="margin-top:0.5rem;padding:0.4rem 0.9rem;border-radius:7px;
+            border:1px dashed var(--border2);background:transparent;color:var(--muted);
+            font-family:'DM Sans',sans-serif;font-size:0.8rem;cursor:pointer;width:100%">
+            + Añadir link
+        </button>
+    </div>`);
+
+    // ══════════════════════════════════════════════
+    // BOTÓN GUARDAR
+    // ══════════════════════════════════════════════
+    add(`<button type="submit"
+        style="grid-column:1/-1;margin-top:0.75rem;background:${color};color:#000;border:none;
+        padding:0.85rem;border-radius:10px;font-family:'DM Sans',sans-serif;font-weight:700;
+        font-size:0.95rem;cursor:pointer;transition:opacity 0.15s;letter-spacing:0.03em"
         onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
-        Guardar
+        Guardar ${cfg.label ?? ""}
     </button>`);
 
     form.onsubmit = (e) => guardarFormModal(e, t);
-
+    setTimeout(() => { initDatePickers(); wrapNumberInputs(); }, 0);
 }
 
 // ── Plataforma múltiple en form-modal ────────────────────
