@@ -119,7 +119,7 @@ const CONFIG = {
         capituloLabel:  "Issues",       // etiqueta para subdivisiones
         creadorLabel:   "Autor",
         generosOpciones: ["Superhéroes", "Acción", "Aventura", "Ciencia Ficción", "Fantasía", "Terror", "Horror", "Drama", "Humor", "Thriller", "Histórico", "Manga-estilo", "Indie"],
-        plataformasOpciones: ["Físico", "Marvel Unlimited", "DC Universe Infinite", "ComiXology", "Webtoon", "Otro"]
+        plataformasOpciones: ["Físico", "Marvel Unlimited", "DC Universe Infinite", "Comixology", "Webtoon", "Otro"]
     },
 
     // ── Libros ───────────────────────────────────────────────
