@@ -549,8 +549,24 @@ function activarEdicionEnModal(id) {
     document.getElementById("me-form-contenido").innerHTML = `
 
         ${sec("Información básica", "Título, estado y fecha")}
-        <input type="text" id="input-titulo-${id}" value="${esc(item.titulo)}"
-            placeholder="Título" style="grid-column:1/-1">
+        <div style="grid-column:1/-1;position:relative">
+            <input type="text" id="input-titulo-${id}" value="${esc(item.titulo)}"
+                placeholder="Título" style="width:100%;box-sizing:border-box;padding-right:140px">
+            <button type="button" id="btn-api-edit-${id}"
+                onclick="apiEditBuscar(${id})"
+                style="position:absolute;right:6px;top:50%;transform:translateY(-50%);
+                padding:0.3rem 0.7rem;border-radius:6px;border:1px solid ${config.color}40;
+                background:${config.color}15;color:${config.color};font-family:'JetBrains Mono',monospace;
+                font-size:0.62rem;cursor:pointer;white-space:nowrap;transition:all 0.15s;
+                display:flex;align-items:center;gap:0.35rem"
+                onmouseover="this.style.background='${config.color}30';this.style.borderColor='${config.color}80'"
+                onmouseout="this.style.background='${config.color}15';this.style.borderColor='${config.color}40'">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/>
+                    <path d="m21 21-4.35-4.35"/></svg>
+                Buscar en APIs
+            </button>
+        </div>
         <div>
             ${lbl("Estado")}
             <select id="input-estado-${id}" style="width:100%">${estadoOpts}</select>

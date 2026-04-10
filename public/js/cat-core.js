@@ -285,10 +285,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("modal-expandido")?.addEventListener("click", function(e) {
         if (e.target !== this) return;
+        // Solo cerrar si NO estamos en modo edición
         const inner = document.querySelector(".modal-expandido-inner");
         if (inner && !inner.querySelector("#me-poster")) {
-            const idActual = meItemActual?.id;
-            if (idActual) { meVolverDesdeEdicion(idActual); return; }
+            // Estamos en edición — no hacer nada al click fuera
+            return;
         }
         cerrarModalExpandido();
     });

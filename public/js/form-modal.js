@@ -516,10 +516,6 @@ async function guardarFormModal(e, t) {
 
 // Cerrar al hacer click fuera
 document.addEventListener("DOMContentLoaded", () => {
-    document.getElementById("modal-formulario")?.addEventListener("click", function(e) {
-        if (e.target === this) cerrarFormModal();
-    });
-
     document.addEventListener("keydown", e => {
         if (e.key === "Escape") cerrarFormModal();
     });

@@ -200,7 +200,11 @@ const API_ADAPTERS = {
             const r   = await fetch(url, { signal });
             const d   = await r.json();
             return (d.data || []).map(a => ({
-                titulo:     a.title_spanish || a.title_english || a.title,
+                titulo:     a.title,  // título japonés en romaji (principal)
+                titulos_alt: [
+                    a.title_english,
+                    a.title_spanish
+                ].filter(Boolean).filter(t => t !== a.title), // alternativos: inglés y español si existen
                 imagen:     a.images?.jpg?.large_image_url || a.images?.jpg?.image_url || null,
                 anio:       a.year || (a.aired?.from ? new Date(a.aired.from).getFullYear() : null),
                 creador:    a.studios?.[0]?.name || null,
@@ -254,7 +258,11 @@ const API_ADAPTERS = {
             const r   = await fetch(url, { signal });
             const d   = await r.json();
             return (d.data || []).map(m => ({
-                titulo:     m.title_spanish || m.title_english || m.title,
+                titulo:     m.title,  // título japonés en romaji (principal)
+                titulos_alt: [
+                    m.title_english,
+                    m.title_spanish
+                ].filter(Boolean).filter(t => t !== m.title), // alternativos: inglés y español si existen
                 imagen:     m.images?.jpg?.large_image_url || m.images?.jpg?.image_url || null,
                 anio:       m.published?.from ? new Date(m.published.from).getFullYear() : null,
                 creador:    m.authors?.[0]?.name || null,
@@ -848,12 +856,38 @@ function _fillCamposComunes(data, formId, tipo) {
         }, 80);
     }
 
-    // Plataformas — para cat-form inline
+     // Plataformas — para cat-form inline
     if (formId === "inline" && data.plataformas?.length) {
         setTimeout(() => {
             const platInput = form.querySelector('[name="plataforma"]');
             if (platInput) platInput.value = data.plataformas[0] || "";
         }, 60);
+    }
+
+    // Títulos alternativos (animes/mangas: inglés y español)
+    if (data.titulos_alt?.length) {
+        setTimeout(() => {
+            const suffix = formId === "fmm" ? "new" : formId === "inline" ? "inline" : "edit";
+            const cont   = document.getElementById(`titulos-alt-container-${suffix}`);
+            if (!cont) return;
+            // Solo añadir si el contenedor está vacío
+            if (cont.children.length > 0) return;
+            data.titulos_alt.forEach(t => {
+                if (!t) return;
+                if (typeof tituloAltContador === "undefined") window.tituloAltContador = 0;
+                const i = tituloAltContador++;
+                const div = document.createElement("div");
+                div.id = `titulo-alt-row-${i}`;
+                div.style.cssText = "display:flex;gap:0.5rem;align-items:center";
+                div.innerHTML = `
+                    <input type="text" id="titulo-alt-val-${i}" value="${t}"
+                        placeholder="Título alternativo" style="flex:1">
+                    <button type="button" onclick="document.getElementById('titulo-alt-row-${i}').remove()"
+                        style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
+                        border-radius:6px;padding:0.3rem 0.6rem;cursor:pointer;flex-shrink:0">✕</button>`;
+                cont.appendChild(div);
+            });
+        }, 100);
     }
 }
 
@@ -1102,3 +1136,290 @@ function _mostrarToast(msg, color = "#e8ff47") {
         });
     }
 })();
+
+// ═══════════════════════════════════════════════════════════════
+// ── BÚSQUEDA PARA FORMULARIO DE EDICIÓN ────────────────────────
+// Rellena solo los campos vacíos, sin sobreescribir los que
+// ya tienen datos.
+// ═══════════════════════════════════════════════════════════════
+
+async function apiEditBuscar(id) {
+    const btn     = document.getElementById(`btn-api-edit-${id}`);
+    const titInput = document.getElementById(`input-titulo-${id}`);
+    if (!titInput) return;
+
+    const query = titInput.value.trim();
+    if (query.length < 2) {
+        _mostrarToast("Escribe un título para buscar", "#ef4444");
+        return;
+    }
+
+    // Detectar tipo desde config global (cat-forms context)
+    const tipoActual = (typeof config !== "undefined" && config) ? (
+        Object.entries(CONFIG).find(([, v]) => v === config)?.[0]
+    ) : null;
+
+    if (!tipoActual || !API_ADAPTERS[tipoActual]) {
+        _mostrarToast("Búsqueda no disponible para este tipo", "#ef4444");
+        return;
+    }
+
+    // Estado de carga en el botón
+    if (btn) {
+        btn.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.5" stroke-linecap="round"
+            style="animation:api-spin 0.8s linear infinite">
+            <path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Buscando...`;
+        btn.disabled = true;
+    }
+
+    try {
+        const ctrl     = new AbortController();
+        const resultados = await API_ADAPTERS[tipoActual].buscar(query, ctrl.signal);
+
+        if (!btn) return;
+        btn.disabled = false;
+
+        if (!resultados?.length) {
+            _mostrarToast("Sin resultados para ese título", "#ef4444");
+            btn.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                <circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg> Buscar en APIs`;
+            return;
+        }
+
+        // Mostrar mini-dropdown de selección
+        _apiEditMostrarDropdown(id, tipoActual, resultados, btn);
+
+    } catch (err) {
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                <circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg> Buscar en APIs`;
+        }
+        if (err.name !== "AbortError") _mostrarToast("Error al buscar", "#ef4444");
+    }
+}
+
+function _apiEditMostrarDropdown(id, tipoActual, resultados, anchorBtn) {
+    // Eliminar dropdown previo si existe
+    document.getElementById("api-edit-dropdown")?.remove();
+
+    const color   = CONFIG[tipoActual]?.color ?? "#888";
+    const adapter = API_ADAPTERS[tipoActual];
+
+    const dropdown = document.createElement("div");
+    dropdown.id    = "api-edit-dropdown";
+    dropdown.style.cssText = `
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        right: 0;
+        background: #141720;
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 10px;
+        z-index: 99999;
+        max-height: 320px;
+        overflow-y: auto;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+        scrollbar-width: thin;
+    `;
+
+    resultados.slice(0, 8).forEach(r => {
+        const item = document.createElement("div");
+        item.style.cssText = `
+            display:flex;align-items:center;gap:0.75rem;
+            padding:0.6rem 0.85rem;cursor:pointer;
+            border-bottom:1px solid rgba(255,255,255,0.05);
+            transition:background 0.12s;
+        `;
+        item.onmouseover = () => item.style.background = "rgba(255,255,255,0.06)";
+        item.onmouseout  = () => item.style.background = "transparent";
+
+        const posterHTML = r.imagen
+            ? `<div style="width:32px;height:46px;border-radius:4px;overflow:hidden;flex-shrink:0">
+                <img src="${r.imagen}" style="width:100%;height:100%;object-fit:cover"
+                    onerror="this.style.display='none'">
+               </div>`
+            : `<div style="width:32px;height:46px;border-radius:4px;background:#1b2030;
+                flex-shrink:0;display:flex;align-items:center;justify-content:center;
+                font-size:1rem;opacity:0.4">${adapter.emoji}</div>`;
+
+        item.innerHTML = `
+            ${posterHTML}
+            <div style="flex:1;min-width:0">
+                <div style="font-family:'DM Sans',sans-serif;font-size:0.82rem;font-weight:500;
+                    color:#f0f2f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                    ${r.titulo}
+                </div>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;
+                    color:#6b7280;margin-top:2px">${r.meta || ""}</div>
+            </div>
+            ${r.badge ? `<span style="font-family:'JetBrains Mono',monospace;font-size:0.58rem;
+                padding:2px 7px;border-radius:99px;border:1px solid ${color}40;
+                color:${color};flex-shrink:0">${r.badge}</span>` : ""}
+        `;
+
+        item.addEventListener("click", async () => {
+            dropdown.remove();
+
+            // Para juegos: buscar póster vertical de Steam
+            if (tipoActual === "juegos" && r._rawgId) {
+                try {
+                    const dr = await fetch(`/api/rawg/detail/${r._rawgId}`);
+                    const dd = await dr.json();
+                    if (dd._steam_poster) r.imagen = dd._steam_poster;
+                    if (!r.creador && dd.developers?.[0]?.name) r.creador = dd.developers[0].name;
+                } catch (_) {}
+            }
+
+            _apiEditRellenarCampos(id, tipoActual, r);
+        });
+
+        dropdown.appendChild(item);
+    });
+
+    // Insertar el dropdown relativo al contenedor del título
+    const wrap = anchorBtn?.closest("div[style*='position:relative']") ?? anchorBtn?.parentElement;
+    if (wrap) {
+        wrap.style.position = "relative";
+        wrap.appendChild(dropdown);
+    }
+
+    // Cerrar al hacer click fuera
+    const cerrar = (e) => {
+        if (!dropdown.contains(e.target) && e.target !== anchorBtn) {
+            dropdown.remove();
+            document.removeEventListener("click", cerrar, true);
+        }
+    };
+    setTimeout(() => document.addEventListener("click", cerrar, true), 0);
+
+    // Restaurar texto del botón
+    if (anchorBtn) {
+        anchorBtn.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg> Buscar en APIs`;
+    }
+}
+
+function _apiEditRellenarCampos(id, tipoActual, data) {
+    // Solo rellena campos que estén vacíos — nunca sobreescribe
+
+    const fillIfEmpty = (elId, valor) => {
+        if (!valor) return;
+        const el = document.getElementById(elId);
+        if (el && !el.value.trim()) el.value = valor;
+    };
+
+    const fillSelectIfDefault = (elId, valor, defaultVals = ["0", ""]) => {
+        if (!valor) return;
+        const el = document.getElementById(elId);
+        if (el && defaultVals.includes(el.value)) {
+            for (const opt of el.options) {
+                if (opt.value === valor) { el.value = valor; break; }
+            }
+        }
+    };
+
+    // Imagen principal — solo si está vacía
+    fillIfEmpty(`input-imagen-${id}`, data.imagen);
+
+    // Año
+    fillIfEmpty(`input-anio-${id}`, data.anio);
+
+    // Creador
+    fillIfEmpty(`input-creador-${id}`, data.creador);
+
+    // Duración
+    fillIfEmpty(`input-duracion-${id}`, data.duracion);
+
+    // Estado de la obra
+    if (data.estadoSerie) fillSelectIfDefault(`estadoSerie-${id}`, data.estadoSerie);
+
+    // Páginas totales
+    fillIfEmpty(`paginasTotales-${id}`, data.paginasTotales);
+
+    // Capítulos totales
+    fillIfEmpty(`capitulosTotales-${id}`, data.capitulosTotales);
+
+    // Géneros — solo añadir los que faltan, no quitar los existentes
+    if (data.generos?.length) {
+        setTimeout(() => {
+            const color = CONFIG[tipoActual]?.color ?? "#888";
+            const chips = document.getElementById("generos-chips");
+            if (!chips) return;
+            chips.querySelectorAll(".genero-chip").forEach(chip => {
+                if (chip.classList.contains("seleccionado")) return; // ya está, no tocar
+                const genero = chip.getAttribute("data-genero") ?? "";
+                const match  = data.generos.some(g => {
+                    const gL = g.toLowerCase().trim();
+                    const cL = genero.toLowerCase().trim();
+                    return gL === cL || gL.includes(cL) || cL.includes(gL);
+                });
+                if (!match) return;
+                chip.classList.add("seleccionado");
+                chip.style.background  = color + "20";
+                chip.style.borderColor = color;
+                chip.style.color       = color;
+                chip.style.fontWeight  = "600";
+                chip.style.boxShadow   = `0 0 0 1px ${color}40`;
+                chip.setAttribute("data-seleccionado", "true");
+            });
+        }, 50);
+    }
+
+    // Plataformas — solo añadir las que faltan como chips
+    if (data.plataformas?.length && CONFIG[tipoActual]?.usaPlataforma) {
+        setTimeout(() => {
+            const chips = document.getElementById(`plat-chips-${id}`);
+            if (!chips) return;
+            data.plataformas.forEach(p => {
+                if (!p || p === "Otro") return;
+                if (chips.querySelector(`[id="plat-chip-${id}-${CSS.escape(p)}"]`)) return;
+                chips.insertAdjacentHTML("beforeend", renderPlataformaChip(p, id));
+            });
+        }, 50);
+    }
+
+    // Temporadas — solo si el contenedor está vacío
+    if (data.temporadas?.length) {
+        const cont = document.getElementById("temporadas-container");
+        if (cont && !cont.children.length) {
+            setTimeout(() => _fillTemporadas(data.temporadas, "edit"), 50);
+        }
+    }
+
+    // Tomos — solo si el contenedor está vacío
+    if (data.tomos?.length) {
+        const cont = document.getElementById("tomos-container");
+        if (cont && !cont.children.length) {
+            setTimeout(() => _fillTomos(data.tomos, "edit"), 50);
+        }
+    }
+
+    // Títulos alternativos — solo añadir si el contenedor está vacío
+    if (data.titulos_alt?.length) {
+        setTimeout(() => {
+            const cont = document.getElementById("titulos-alt-container-edit");
+            if (!cont || cont.children.length > 0) return;
+            data.titulos_alt.forEach(t => {
+                if (!t) return;
+                const i = tituloAltContador++;
+                const div = document.createElement("div");
+                div.id = `titulo-alt-row-${i}`;
+                div.style.cssText = "display:flex;gap:0.5rem;align-items:center";
+                div.innerHTML = `
+                    <input type="text" id="titulo-alt-val-${i}" value="${t}"
+                        placeholder="Título alternativo" style="flex:1">
+                    <button type="button" onclick="document.getElementById('titulo-alt-row-${i}').remove()"
+                        style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
+                        border-radius:6px;padding:0.3rem 0.6rem;cursor:pointer;flex-shrink:0">✕</button>`;
+                cont.appendChild(div);
+            });
+        }, 100);
+    }
+
+    _mostrarToast(`Datos de "${data.titulo}" aplicados a campos vacíos`, CONFIG[tipoActual]?.color);
+}
