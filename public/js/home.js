@@ -171,71 +171,82 @@ function shuffleArray(arr) {
 }
 
 function renderFondoBlur(imagenes) {
-  const fondo = document.getElementById("home-fondo-blur");
-  if (!fondo || !imagenes.length) return;
+    const fondo = document.getElementById("home-fondo-blur");
+    if (!fondo || !imagenes.length) return;
 
-  const grid = document.createElement("div");
-  grid.className = "home-fondo-grid";
-  fondo.appendChild(grid);
+    // Limitar a 20 imágenes únicas aleatorias — suficiente para el fondo
+    const MAX = 20;
+    const muestra = shuffleArray([...new Set(imagenes)]).slice(0, MAX);
+    if (!muestra.length) return;
 
-  const NUM_FILAS = 5;
-  const tracks    = [];
+    // Inyectar estilos de animación CSS una sola vez
+    if (!document.getElementById("fondo-blur-style")) {
+        const style = document.createElement("style");
+        style.id = "fondo-blur-style";
+        style.textContent = `
+            @keyframes fondo-izq {
+                0%   { transform: translateX(0); }
+                100% { transform: translateX(-50%); }
+            }
+            @keyframes fondo-der {
+                0%   { transform: translateX(-50%); }
+                100% { transform: translateX(0); }
+            }
+            .fondo-fila-izq {
+                animation: fondo-izq 40s linear infinite;
+                will-change: transform;
+            }
+            .fondo-fila-der {
+                animation: fondo-der 46s linear infinite;
+                will-change: transform;
+            }
+        `;
+        document.head.appendChild(style);
+    }
 
-  for (let f = 0; f < NUM_FILAS; f++) {
-    const fila = document.createElement("div");
-    fila.className = "home-fondo-fila";
-    grid.appendChild(fila);
+    const NUM_FILAS = 4;
+    const CARDS_POR_SET = muestra.length;
+    fondo.innerHTML = "";
 
-    const imgs = shuffleArray(imagenes);
-    [...imgs, ...imgs, ...imgs].forEach(src => {
-      const div = document.createElement("div");
-      div.className = "home-fondo-card";
-      div.style.backgroundImage = `url('${src}')`;
-      fila.appendChild(div);
+    const grid = document.createElement("div");
+    grid.className = "home-fondo-grid";
+    fondo.appendChild(grid);
+
+    for (let f = 0; f < NUM_FILAS; f++) {
+        const fila = document.createElement("div");
+        fila.className = "home-fondo-fila " + (f % 2 === 0 ? "fondo-fila-izq" : "fondo-fila-der");
+
+        // Solo duplicar una vez (2 sets) — el loop CSS se encarga del infinito
+        const orden = shuffleArray([...muestra]);
+        [...orden, ...orden].forEach(src => {
+            const div = document.createElement("div");
+            div.className = "home-fondo-card";
+            div.style.backgroundImage = `url('${src}')`;
+            fila.appendChild(div);
+        });
+
+        grid.appendChild(fila);
+    }
+
+    // Ajustar posición del fondo dinámicamente
+    function ajustarAltura() {
+        const padre = fondo.parentElement;
+        if (!padre) return;
+        const primerTitulo = document.querySelector(".home-cat-titulo");
+        if (!primerTitulo) return;
+        const padreRect   = padre.getBoundingClientRect();
+        const tituloRect  = primerTitulo.getBoundingClientRect();
+        const offsetTop   = tituloRect.bottom - padreRect.top + window.scrollY;
+        fondo.style.top    = `${offsetTop}px`;
+        fondo.style.bottom = "0";
+        fondo.style.height = "auto";
+    }
+
+    requestAnimationFrame(() => {
+        ajustarAltura();
+        const ro = new ResizeObserver(ajustarAltura);
+        ro.observe(fondo.parentElement);
     });
-
-    tracks.push({ el: fila, posX: 0, dir: f % 2 === 0 ? -1 : 1 });
-  }
-
-  const cardW    = 300 + 12;
-  const setWidth = imagenes.length * cardW;
-
-  // Ajustar altura del fondo al contenedor padre dinámicamente
-  function ajustarAltura() {
-    const padre = fondo.parentElement;
-    if (!padre) return;
-
-    const primerTitulo = document.querySelector(".home-cat-titulo");
-    const padreRect    = padre.getBoundingClientRect();
-    const tituloRect   = primerTitulo?.getBoundingClientRect();
-    const offsetTop    = primerTitulo
-      ? tituloRect.bottom - padreRect.top + window.scrollY
-      : 0;
-
-    fondo.style.top    = `${offsetTop}px`;
-    fondo.style.bottom = "0";
-    fondo.style.height = "auto";
-  }
-
-  // Ajustar al cargar y cuando el contenido cambie de tamaño
-  requestAnimationFrame(() => {
-    ajustarAltura();
-    // Observar cambios de tamaño del contenedor
-    const ro = new ResizeObserver(ajustarAltura);
-    ro.observe(fondo.parentElement);
-  });
-
-  function animar() {
-    tracks.forEach(t => {
-      t.posX += t.dir * 0.3;
-      if (t.dir === -1 && Math.abs(t.posX) >= setWidth) t.posX = 0;
-      if (t.dir ===  1 && t.posX >= 0) t.posX = -setWidth;
-      t.el.style.transform = `translateX(${t.posX}px)`;
-    });
-    requestAnimationFrame(animar);
-  }
-
-  requestAnimationFrame(animar);
 }
 
 async function enviarFooterForm(e, tipo) {
