@@ -204,7 +204,7 @@ function renderFondoBlur(imagenes) {
         document.head.appendChild(style);
     }
 
-    const NUM_FILAS = 4;
+    const NUM_FILAS = 5;
     const CARDS_POR_SET = muestra.length;
     fondo.innerHTML = "";
 
