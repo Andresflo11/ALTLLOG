@@ -1009,11 +1009,12 @@ function agregarFilaTomo(modo) {
         modo === "inline" ? "tomos-container-inline" :
                             "tomos-container-new"
     );
-    // Mismo patrón que agregarFilaDlc: formModalTipoActual en dashboard, config en categoria
+    if (!container) return;
     const _cfg = (typeof formModalTipoActual !== "undefined" && formModalTipoActual)
         ? CONFIG[formModalTipoActual]
         : (typeof config !== "undefined" ? config : {});
     const tomoLabel  = _cfg.tomoLabel     ? "Vol." : "Tomo";
+    const tomoNombre = _cfg.tomoLabel     ? "Volumen" : "Tomo";
     const capLabel   = _cfg.capituloLabel ?? "Cap.";
 
     const i      = tomoContador++;
@@ -1022,15 +1023,47 @@ function agregarFilaTomo(modo) {
     div.id          = `tomo-row-${i}`;
     div.style.cssText = "display:flex;gap:0.5rem;align-items:center;margin-top:0.4rem";
     div.innerHTML = `
-        <span style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);white-space:nowrap">${tomoLabel} ${numero}</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;
+            color:var(--muted);white-space:nowrap;min-width:48px">${tomoLabel} ${numero}</span>
         <input type="number" id="tomo-inicio-${i}" placeholder="${capLabel} inicio" min="1">
         <input type="number" id="tomo-fin-${i}"    placeholder="${capLabel} fin"   min="1">
-        <button type="button" onclick="eliminarFilaTomo(${i})" style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);border-radius:6px;padding:0.3rem 0.6rem;cursor:pointer">✕</button>`;
+        <button type="button" onclick="eliminarFilaTomo(${i});_eliminarFilaImagenTomo(${i})"
+            style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
+            border-radius:6px;padding:0.3rem 0.6rem;cursor:pointer">✕</button>`;
     container.appendChild(div);
+
+    // Añadir automáticamente la fila de imagen correspondiente
+    _agregarFilaImagenParaTomo(i, tomoNombre, modo);
 }
 
 function eliminarFilaTomo(i) {
     document.getElementById(`tomo-row-${i}`)?.remove();
+}
+
+function _agregarFilaImagenParaTomo(idx, tomoNombre, modo) {
+    const contId = modo === "edit"   ? "imagenes-container-edit"
+                 : modo === "inline" ? "imagenes-container-inline"
+                 :                    "imagenes-container-new";
+    const cont = document.getElementById(contId);
+    if (!cont) return;
+
+    const label  = `${tomoNombre} ${idx + 1}`;
+    if (typeof imagenContador === "undefined") window.imagenContador = 0;
+    const imgIdx = imagenContador++;
+
+    const fila = document.createElement("div");
+    fila.id = `imagen-row-tomo-${idx}`;
+    fila.style.cssText = "display:flex;gap:0.5rem;align-items:center;margin-top:0.4rem;grid-column:1/-1";
+    fila.innerHTML = `
+        <span style="font-family:'JetBrains Mono',monospace;font-size:0.62rem;
+            color:var(--muted);white-space:nowrap;min-width:90px">${label}</span>
+        <input type="url" id="imagen-url-${imgIdx}" placeholder="URL imagen para ${label}..."
+            style="flex:1;font-size:0.8rem">`;
+    cont.appendChild(fila);
+}
+
+function _eliminarFilaImagenTomo(idx) {
+    document.getElementById(`imagen-row-tomo-${idx}`)?.remove();
 }
 
 function leerTomosDeLForm(modo) {
@@ -1059,10 +1092,10 @@ let temporadaContador = 0;
 
 function agregarFilaTemporada(modo) {
     const container = document.getElementById(
-    modo === "edit"   ? "temporadas-container" :
-    modo === "inline" ? "temporadas-container-inline" :
-                        "temporadas-container-new"
-);
+        modo === "edit"   ? "temporadas-container" :
+        modo === "inline" ? "temporadas-container-inline" :
+                            "temporadas-container-new"
+    );
     if (!container) return;
 
     const i   = temporadaContador++;
@@ -1070,7 +1103,8 @@ function agregarFilaTemporada(modo) {
     div.id    = `temporada-row-${i}`;
     div.style.cssText = "display:flex;gap:0.5rem;align-items:center;margin-top:0.4rem";
     div.innerHTML = `
-        <select id="temp-tipo-${i}" style="flex-shrink:0;width:120px">
+        <select id="temp-tipo-${i}" style="flex-shrink:0;width:120px"
+            onchange="_actualizarLabelImagenTemporada(${i}, this.value)">
             <option value="normal">Temporada</option>
             <option value="ova">OVA</option>
             <option value="especial">Especial</option>
@@ -1078,13 +1112,66 @@ function agregarFilaTemporada(modo) {
             <option value="ona">ONA</option>
         </select>
         <input type="number" id="temp-caps-${i}" placeholder="Nº caps" min="1" style="flex:1">
-        <button type="button" onclick="eliminarFilaTemporada(${i})"
-            style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);border-radius:6px;padding:0.3rem 0.6rem;cursor:pointer">✕</button>`;
+        <button type="button" onclick="eliminarFilaTemporada(${i});_eliminarFilaImagenTemporada(${i})"
+            style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
+            border-radius:6px;padding:0.3rem 0.6rem;cursor:pointer">✕</button>`;
     container.appendChild(div);
+
+    // Añadir automáticamente la fila de imagen correspondiente
+    _agregarFilaImagenParaTemporada(i, "normal", modo);
 }
 
 function eliminarFilaTemporada(i) {
     document.getElementById(`temporada-row-${i}`)?.remove();
+}
+
+function _agregarFilaImagenParaTemporada(idx, tipo, modo) {
+    // Determinar el contenedor de imágenes según el modo
+    const contId = modo === "edit"   ? "imagenes-container-edit"
+                 : modo === "inline" ? "imagenes-container-inline"
+                 :                    "imagenes-container-new";
+    const cont = document.getElementById(contId);
+    if (!cont) return;
+
+    // Calcular el label según el tipo y número de temporada (idx + 1)
+    const num   = idx + 1;
+    const label = tipo === "ova"      ? `OVA ${num}`
+                : tipo === "especial" ? `Especial ${num}`
+                : tipo === "pelicula" ? `Película ${num}`
+                : tipo === "ona"      ? `ONA ${num}`
+                : `Temporada ${num}`;
+
+    // Usar imagenContador para el ID único
+    if (typeof imagenContador === "undefined") window.imagenContador = 0;
+    const imgIdx = imagenContador++;
+
+    const fila = document.createElement("div");
+    fila.id = `imagen-row-temp-${idx}`;  // ID vinculado al índice de temporada
+    fila.style.cssText = "display:flex;gap:0.5rem;align-items:center;margin-top:0.4rem;grid-column:1/-1";
+    fila.innerHTML = `
+        <span id="imagen-label-temp-${idx}"
+            style="font-family:'JetBrains Mono',monospace;font-size:0.62rem;
+            color:var(--muted);white-space:nowrap;min-width:90px">${label}</span>
+        <input type="url" id="imagen-url-${imgIdx}" placeholder="URL imagen para ${label}..."
+            style="flex:1;font-size:0.8rem">`;
+    cont.appendChild(fila);
+}
+
+function _actualizarLabelImagenTemporada(idx, tipo) {
+    const num   = idx + 1;
+    const label = tipo === "ova"      ? `OVA ${num}`
+                : tipo === "especial" ? `Especial ${num}`
+                : tipo === "pelicula" ? `Película ${num}`
+                : tipo === "ona"      ? `ONA ${num}`
+                : `Temporada ${num}`;
+    const labelEl = document.getElementById(`imagen-label-temp-${idx}`);
+    if (labelEl) labelEl.textContent = label;
+    const inputEl = document.getElementById(`imagen-url-${idx}`);
+    if (inputEl) inputEl.placeholder = `URL imagen para ${label}...`;
+}
+
+function _eliminarFilaImagenTemporada(idx) {
+    document.getElementById(`imagen-row-temp-${idx}`)?.remove();
 }
 
 function leerTemporadasDelForm(modo) {
@@ -1573,12 +1660,20 @@ function construirSeccionImagenes(item, modo) {
     const tomoLabel  = cfg.tomoLabel     ? "Vol." : "Tomo";
     const tomoNombre = cfg.tomoLabel     ? "Volumen" : "Tomo";
 
+    const subtitulo = tieneTemporadas
+        ? "Una imagen por temporada — se muestra automáticamente al cambiar de temporada"
+        : tieneTomos
+        ? "Una imagen por tomo — se muestra automáticamente al cambiar de tomo"
+        : "Imágenes adicionales del título";
+
     let html = `<div style="grid-column:1/-1;margin-top:0.5rem">
-        <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);
+            text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.25rem">
             Imágenes por ${tieneTemporadas ? "temporada" : tieneTomos ? tomoNombre.toLowerCase() : "sección"}
-            <span style="opacity:0.5;font-size:0.55rem;margin-left:0.5rem">(índice 0 = imagen principal)</span>
         </div>
-        <div id="imagenes-container-${modo}" style="display:flex;flex-direction:column;gap:0.25rem">`;
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;color:var(--muted);
+            opacity:0.6;margin-bottom:0.5rem">${subtitulo}</div>
+        <div id="imagenes-container-${modo}" style="display:flex;flex-direction:column;gap:0.3rem">`;
 
     if (tieneTemporadas) {
         item.temporadas.forEach((t, i) => {

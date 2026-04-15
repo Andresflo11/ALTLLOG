@@ -196,7 +196,7 @@ const API_ADAPTERS = {
         color: "#2e51a2",
         emoji: "⛩",
         async buscar(query, signal) {
-            const url = `https://api.jikan.moe/v4/anime?q=${encodeURIComponent(query)}&limit=8&sfw=true`;
+            const url = `/api/jikan/anime?q=${encodeURIComponent(query)}`;
             const r   = await fetch(url, { signal });
             const d   = await r.json();
             return (d.data || []).map(a => ({
@@ -254,7 +254,7 @@ const API_ADAPTERS = {
         color: "#e91e63",
         emoji: "📕",
         async buscar(query, signal) {
-            const url = `https://api.jikan.moe/v4/manga?q=${encodeURIComponent(query)}&limit=8&sfw=true`;
+            const url = `/api/jikan/manga?q=${encodeURIComponent(query)}`;
             const r   = await fetch(url, { signal });
             const d   = await r.json();
             return (d.data || []).map(m => ({

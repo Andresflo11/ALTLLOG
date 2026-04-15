@@ -18,14 +18,10 @@ app.use(cors({ origin: process.env.ALLOWED_ORIGIN || '*' }));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// ── Base de datos Turso ───────────────────────────────────
+// ── Base de datos ───────────────────────────────────
 const db = createClient({
-    url:       process.env.TURSO_URL        || 'file:database.db',
-    authToken: process.env.TURSO_AUTH_TOKEN || undefined
+    url:      'file:database.db',
 });
-
-console.log('TURSO_URL:', process.env.TURSO_URL);
-console.log('TOKEN length:', process.env.TURSO_AUTH_TOKEN?.length);
 
 async function dbRun(sql, args = []) { return db.execute({ sql, args }); }
 async function dbGet(sql, args = []) {
@@ -739,6 +735,41 @@ app.get('/api/tmdb/tv', async (req, res) => {
         const d   = await r.json();
         res.json(d);
     } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// ── Proxy Jikan (MyAnimeList) — evita CORS y añade reintentos ──
+app.get('/api/jikan/:tipo', async (req, res) => {
+    try {
+        const { tipo } = req.params; // "anime" o "manga"
+        const query    = req.query.q;
+        if (!query) return res.json({ data: [] });
+
+        const url = `https://api.jikan.moe/v4/${tipo}?q=${encodeURIComponent(query)}&limit=8&sfw=true`;
+
+        // Hasta 3 intentos con timeout de 8s cada uno
+        let ultimoError;
+        for (let intento = 0; intento < 3; intento++) {
+            try {
+                const controller = new AbortController();
+                const timeout    = setTimeout(() => controller.abort(), 8000);
+                const r          = await fetch(url, { signal: controller.signal });
+                clearTimeout(timeout);
+                if (r.ok) {
+                    const d = await r.json();
+                    return res.json(d);
+                }
+                ultimoError = `HTTP ${r.status}`;
+            } catch (err) {
+                ultimoError = err.message;
+                if (intento < 2) await new Promise(r => setTimeout(r, 1000 * (intento + 1)));
+            }
+        }
+        // Si todos los intentos fallaron, devolver array vacío en vez de error
+        console.warn(`Jikan falló tras 3 intentos: ${ultimoError}`);
+        res.json({ data: [] });
+    } catch (err) {
+        res.json({ data: [] });
+    }
 });
 
 app.get('/api/tmdb/genres/:type', async (req, res) => {
