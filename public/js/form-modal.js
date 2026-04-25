@@ -465,7 +465,7 @@ async function guardarFormModal(e, t) {
         ordenCronologico: parseInt(form.ordenCronologico?.value) || null,
         links:       leerLinksFmm(),
         titulos_alt: leerTitulosAlt('new'),
-        imagenes:    leerImagenesFmm()
+        imagenes:    leerImagenesFmm() ?? _extraerImagenesDeTemporadasTomos('new')
     };
 
     if (cfg.usalogros)       nuevo.logros      = form.logros?.value ?? "No tiene logros";

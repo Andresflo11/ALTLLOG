@@ -1423,3 +1423,197 @@ function _apiEditRellenarCampos(id, tipoActual, data) {
 
     _mostrarToast(`Datos de "${data.titulo}" aplicados a campos vacíos`, CONFIG[tipoActual]?.color);
 }
+
+// ═══════════════════════════════════════════════════════════════
+// ── BÚSQUEDA POR TEMPORADA / TOMO ───────────────────────────────
+// ═══════════════════════════════════════════════════════════════
+
+async function apiBuscarTemporada(idx, tipoActual, modo) {
+    const nombreInput = document.getElementById(`temp-nombre-${idx}`);
+    const btn         = document.getElementById(`btn-api-temp-${idx}`);
+    const dropdown    = document.getElementById(`api-temp-dropdown-${idx}`);
+    if (!nombreInput || !dropdown) return;
+
+    const query = nombreInput.value.trim();
+    if (query.length < 2) {
+        _mostrarToast("Escribe el nombre de la temporada para buscar", "#ef4444");
+        return;
+    }
+
+    const color   = CONFIG[tipoActual]?.color ?? "#888";
+    const adapter = API_ADAPTERS[tipoActual];
+    if (!adapter) return;
+
+    // Estado cargando
+    if (btn) { btn.innerHTML = `...`; btn.disabled = true; }
+    dropdown.style.display = "none";
+
+    try {
+        const ctrl       = new AbortController();
+        const resultados = await adapter.buscar(query, ctrl.signal);
+        if (btn) { btn.disabled = false; btn.innerHTML = `Buscar`; }
+
+        if (!resultados?.length) {
+            _mostrarToast("Sin resultados", "#ef4444");
+            return;
+        }
+
+        // Construir dropdown
+        dropdown.innerHTML = "";
+        resultados.slice(0, 8).forEach(r => {
+            const item = document.createElement("div");
+            item.style.cssText = `display:flex;align-items:center;gap:0.75rem;
+                padding:0.55rem 0.85rem;cursor:pointer;
+                border-bottom:1px solid rgba(255,255,255,0.05);transition:background 0.12s`;
+            item.onmouseover = () => item.style.background = "rgba(255,255,255,0.06)";
+            item.onmouseout  = () => item.style.background = "transparent";
+
+            const poster = r.imagen
+                ? `<img src="${r.imagen}" style="width:28px;height:40px;object-fit:cover;
+                    border-radius:4px;flex-shrink:0" onerror="this.style.display='none'">`
+                : `<span style="font-size:1rem;flex-shrink:0;opacity:0.4">${adapter.emoji}</span>`;
+
+            item.innerHTML = `
+                ${poster}
+                <div style="flex:1;min-width:0">
+                    <div style="font-size:0.8rem;font-weight:500;color:#f0f2f7;
+                        white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.titulo}</div>
+                    <div style="font-family:'JetBrains Mono',monospace;font-size:0.62rem;
+                        color:#6b7280;margin-top:2px">${r.meta || ""}</div>
+                </div>
+                ${r.badge ? `<span style="font-family:'JetBrains Mono',monospace;font-size:0.58rem;
+                    padding:2px 7px;border-radius:99px;border:1px solid ${color}40;
+                    color:${color};flex-shrink:0">${r.badge}</span>` : ""}`;
+
+            item.addEventListener("click", async () => {
+                dropdown.style.display = "none";
+
+                // Rellenar campos de la fila
+                if (nombreInput && !nombreInput.value.trim()) nombreInput.value = r.titulo;
+
+                // Episodios — si el resultado tiene temporadas, usar la primera
+                const caps = r.temporadas?.[0]?.episodios ?? null;
+                const capsInput = document.getElementById(`temp-caps-${idx}`);
+                if (capsInput && !capsInput.value && caps) capsInput.value = caps;
+
+                // Imagen
+                let imagen = r.imagen || null;
+                if (tipoActual === "juegos" && r._rawgId) {
+                    try {
+                        const dr = await fetch(`/api/rawg/detail/${r._rawgId}`);
+                        const dd = await dr.json();
+                        if (dd._steam_poster) imagen = dd._steam_poster;
+                    } catch (_) {}
+                }
+                const imgInput = document.getElementById(`temp-imagen-${idx}`);
+                if (imgInput && !imgInput.value.trim() && imagen) imgInput.value = imagen;
+
+                _mostrarToast(`Datos de "${r.titulo}" aplicados`, color);
+            });
+
+            dropdown.appendChild(item);
+        });
+
+        dropdown.style.display = "block";
+
+        // Cerrar al hacer click fuera
+        const cerrar = (e) => {
+            if (!dropdown.contains(e.target) && e.target?.id !== `btn-api-temp-${idx}`) {
+                dropdown.style.display = "none";
+                document.removeEventListener("click", cerrar, true);
+            }
+        };
+        setTimeout(() => document.addEventListener("click", cerrar, true), 0);
+
+    } catch (err) {
+        if (btn) { btn.disabled = false; btn.innerHTML = `Buscar`; }
+        if (err.name !== "AbortError") _mostrarToast("Error al buscar", "#ef4444");
+    }
+}
+
+async function apiBuscarTomo(idx, tipoActual, modo) {
+    const nombreInput = document.getElementById(`tomo-nombre-${idx}`);
+    const btn         = document.getElementById(`btn-api-tomo-${idx}`);
+    const dropdown    = document.getElementById(`api-tomo-dropdown-${idx}`);
+    if (!nombreInput || !dropdown) return;
+
+    const query = nombreInput.value.trim();
+    if (query.length < 2) {
+        _mostrarToast("Escribe el nombre para buscar", "#ef4444");
+        return;
+    }
+
+    const color   = CONFIG[tipoActual]?.color ?? "#888";
+    const adapter = API_ADAPTERS[tipoActual];
+    if (!adapter) return;
+
+    if (btn) { btn.innerHTML = `...`; btn.disabled = true; }
+    dropdown.style.display = "none";
+
+    try {
+        const ctrl       = new AbortController();
+        const resultados = await adapter.buscar(query, ctrl.signal);
+        if (btn) { btn.disabled = false; btn.innerHTML = `Buscar`; }
+
+        if (!resultados?.length) {
+            _mostrarToast("Sin resultados", "#ef4444");
+            return;
+        }
+
+        dropdown.innerHTML = "";
+        resultados.slice(0, 8).forEach(r => {
+            const item = document.createElement("div");
+            item.style.cssText = `display:flex;align-items:center;gap:0.75rem;
+                padding:0.55rem 0.85rem;cursor:pointer;
+                border-bottom:1px solid rgba(255,255,255,0.05);transition:background 0.12s`;
+            item.onmouseover = () => item.style.background = "rgba(255,255,255,0.06)";
+            item.onmouseout  = () => item.style.background = "transparent";
+
+            const poster = r.imagen
+                ? `<img src="${r.imagen}" style="width:28px;height:40px;object-fit:cover;
+                    border-radius:4px;flex-shrink:0" onerror="this.style.display='none'">`
+                : `<span style="font-size:1rem;flex-shrink:0;opacity:0.4">${adapter.emoji}</span>`;
+
+            item.innerHTML = `
+                ${poster}
+                <div style="flex:1;min-width:0">
+                    <div style="font-size:0.8rem;font-weight:500;color:#f0f2f7;
+                        white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.titulo}</div>
+                    <div style="font-family:'JetBrains Mono',monospace;font-size:0.62rem;
+                        color:#6b7280;margin-top:2px">${r.meta || ""}</div>
+                </div>
+                ${r.badge ? `<span style="font-family:'JetBrains Mono',monospace;font-size:0.58rem;
+                    padding:2px 7px;border-radius:99px;border:1px solid ${color}40;
+                    color:${color};flex-shrink:0">${r.badge}</span>` : ""}`;
+
+            item.addEventListener("click", () => {
+                dropdown.style.display = "none";
+
+                // Nombre
+                if (nombreInput && !nombreInput.value.trim()) nombreInput.value = r.titulo;
+
+                // Imagen
+                const imgInput = document.getElementById(`tomo-imagen-${idx}`);
+                if (imgInput && !imgInput.value.trim() && r.imagen) imgInput.value = r.imagen;
+
+                _mostrarToast(`Datos de "${r.titulo}" aplicados`, color);
+            });
+
+            dropdown.appendChild(item);
+        });
+
+        dropdown.style.display = "block";
+
+        const cerrar = (e) => {
+            if (!dropdown.contains(e.target) && e.target?.id !== `btn-api-tomo-${idx}`) {
+                dropdown.style.display = "none";
+                document.removeEventListener("click", cerrar, true);
+            }
+        };
+        setTimeout(() => document.addEventListener("click", cerrar, true), 0);
+
+    } catch (err) {
+        if (btn) { btn.disabled = false; btn.innerHTML = `Buscar`; }
+        if (err.name !== "AbortError") _mostrarToast("Error al buscar", "#ef4444");
+    }
+}

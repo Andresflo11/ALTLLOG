@@ -686,7 +686,7 @@ function guardarEdicionCompleta(id) {
         ordenCronologico: parseInt(document.getElementById(`input-orden-cron-${id}`)?.value) || null,
         links:       leerLinksDelForm('edit'),
         titulos_alt: leerTitulosAlt('edit'),
-        imagenes:    leerImagenesDelForm('edit')
+        imagenes:    leerImagenesDelForm('edit') ?? _extraerImagenesDeTemporadasTomos()
     };
 
     if (config.usaPlataforma) {
@@ -1010,6 +1010,7 @@ function agregarFilaTomo(modo) {
                             "tomos-container-new"
     );
     if (!container) return;
+
     const _cfg = (typeof formModalTipoActual !== "undefined" && formModalTipoActual)
         ? CONFIG[formModalTipoActual]
         : (typeof config !== "undefined" ? config : {});
@@ -1017,23 +1018,82 @@ function agregarFilaTomo(modo) {
     const tomoNombre = _cfg.tomoLabel     ? "Volumen" : "Tomo";
     const capLabel   = _cfg.capituloLabel ?? "Cap.";
 
+    const tipoActual = (typeof formModalTipoActual !== "undefined" && formModalTipoActual)
+        ? formModalTipoActual
+        : (typeof tipo !== "undefined" ? tipo : null);
+    const color  = CONFIG[tipoActual]?.color ?? "#888";
+
     const i      = tomoContador++;
     const numero = i + 1;
     const div    = document.createElement("div");
-    div.id          = `tomo-row-${i}`;
-    div.style.cssText = "display:flex;gap:0.5rem;align-items:center;margin-top:0.4rem";
-    div.innerHTML = `
-        <span style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;
-            color:var(--muted);white-space:nowrap;min-width:48px">${tomoLabel} ${numero}</span>
-        <input type="number" id="tomo-inicio-${i}" placeholder="${capLabel} inicio" min="1">
-        <input type="number" id="tomo-fin-${i}"    placeholder="${capLabel} fin"   min="1">
-        <button type="button" onclick="eliminarFilaTomo(${i});_eliminarFilaImagenTomo(${i})"
-            style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
-            border-radius:6px;padding:0.3rem 0.6rem;cursor:pointer">✕</button>`;
-    container.appendChild(div);
+    div.id       = `tomo-row-${i}`;
+    div.style.cssText = `background:var(--surface2);border:1px solid var(--border);
+        border-radius:10px;padding:0.65rem 0.75rem;margin-top:0.5rem;
+        display:flex;flex-direction:column;gap:0.5rem`;
 
-    // Añadir automáticamente la fila de imagen correspondiente
-    _agregarFilaImagenParaTomo(i, tomoNombre, modo);
+    div.innerHTML = `
+        <!-- Fila 1: label + eliminar -->
+        <div style="display:flex;align-items:center;gap:0.5rem">
+            <span style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;
+                color:${color};font-weight:600">${tomoLabel} ${numero}</span>
+            <div style="flex:1"></div>
+            <button type="button" onclick="eliminarFilaTomo(${i})"
+                style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
+                border-radius:6px;padding:0.25rem 0.5rem;cursor:pointer;font-size:0.8rem">✕</button>
+        </div>
+
+        <!-- Fila 2: nombre + buscar API -->
+        <div style="display:flex;gap:0.5rem;align-items:center;position:relative">
+            <input type="text" id="tomo-nombre-${i}"
+                placeholder="Nombre del ${tomoNombre.toLowerCase()} (opcional)"
+                style="flex:1;font-size:0.8rem">
+            <button type="button" id="btn-api-tomo-${i}"
+                onclick="apiBuscarTomo(${i}, '${tipoActual}', '${modo}')"
+                style="padding:0.3rem 0.65rem;border-radius:6px;border:1px solid ${color}40;
+                background:${color}15;color:${color};font-family:'JetBrains Mono',monospace;
+                font-size:0.6rem;cursor:pointer;white-space:nowrap;flex-shrink:0;
+                display:flex;align-items:center;gap:0.3rem;transition:all 0.15s"
+                onmouseover="this.style.background='${color}30'"
+                onmouseout="this.style.background='${color}15'">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.5" stroke-linecap="round">
+                    <circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+                Buscar
+            </button>
+            <div id="api-tomo-dropdown-${i}"
+                style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;
+                background:#141720;border:1px solid rgba(255,255,255,0.12);border-radius:10px;
+                z-index:9999;max-height:260px;overflow-y:auto;
+                box-shadow:0 8px 32px rgba(0,0,0,0.6)"></div>
+        </div>
+
+        <!-- Fila 3: capítulos + imagen -->
+        <div style="display:flex;gap:0.5rem;align-items:center">
+            <div style="flex:1">
+                <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;
+                    color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;
+                    margin-bottom:0.25rem">${capLabel} inicio</div>
+                <input type="number" id="tomo-inicio-${i}"
+                    placeholder="Cap. inicio" min="1" style="width:100%">
+            </div>
+            <div style="flex:1">
+                <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;
+                    color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;
+                    margin-bottom:0.25rem">${capLabel} fin</div>
+                <input type="number" id="tomo-fin-${i}"
+                    placeholder="Cap. fin" min="1" style="width:100%">
+            </div>
+            <div style="flex:2">
+                <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;
+                    color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;
+                    margin-bottom:0.25rem">Imagen de portada</div>
+                <input type="url" id="tomo-imagen-${i}"
+                    placeholder="URL imagen (opcional)"
+                    style="width:100%;font-size:0.8rem">
+            </div>
+        </div>`;
+
+    container.appendChild(div);
 }
 
 function eliminarFilaTomo(i) {
@@ -1098,27 +1158,84 @@ function agregarFilaTemporada(modo) {
     );
     if (!container) return;
 
-    const i   = temporadaContador++;
-    const div = document.createElement("div");
-    div.id    = `temporada-row-${i}`;
-    div.style.cssText = "display:flex;gap:0.5rem;align-items:center;margin-top:0.4rem";
-    div.innerHTML = `
-        <select id="temp-tipo-${i}" style="flex-shrink:0;width:120px"
-            onchange="_actualizarLabelImagenTemporada(${i}, this.value)">
-            <option value="normal">Temporada</option>
-            <option value="ova">OVA</option>
-            <option value="especial">Especial</option>
-            <option value="pelicula">Película</option>
-            <option value="ona">ONA</option>
-        </select>
-        <input type="number" id="temp-caps-${i}" placeholder="Nº caps" min="1" style="flex:1">
-        <button type="button" onclick="eliminarFilaTemporada(${i});_eliminarFilaImagenTemporada(${i})"
-            style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
-            border-radius:6px;padding:0.3rem 0.6rem;cursor:pointer">✕</button>`;
-    container.appendChild(div);
+    // Detectar tipo actual para la API
+    const tipoActual = (typeof formModalTipoActual !== "undefined" && formModalTipoActual)
+        ? formModalTipoActual
+        : (typeof tipo !== "undefined" ? tipo : null);
 
-    // Añadir automáticamente la fila de imagen correspondiente
-    _agregarFilaImagenParaTemporada(i, "normal", modo);
+    const color = CONFIG[tipoActual]?.color ?? "#888";
+    const i     = temporadaContador++;
+    const div   = document.createElement("div");
+    div.id      = `temporada-row-${i}`;
+    div.style.cssText = `background:var(--surface2);border:1px solid var(--border);
+        border-radius:10px;padding:0.65rem 0.75rem;margin-top:0.5rem;
+        display:flex;flex-direction:column;gap:0.5rem`;
+
+    div.innerHTML = `
+        <!-- Fila 1: tipo + número + botón eliminar -->
+        <div style="display:flex;align-items:center;gap:0.5rem">
+            <select id="temp-tipo-${i}" style="flex-shrink:0;width:110px;font-size:0.8rem"
+                onchange="_actualizarLabelImagenTemporada(${i}, this.value)">
+                <option value="normal">Temporada</option>
+                <option value="ova">OVA</option>
+                <option value="especial">Especial</option>
+                <option value="pelicula">Película</option>
+                <option value="ona">ONA</option>
+            </select>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:0.62rem;
+                color:var(--muted);white-space:nowrap">Nº ${i + 1}</span>
+            <div style="flex:1"></div>
+            <button type="button"
+                onclick="eliminarFilaTemporada(${i});_eliminarFilaImagenTemporada(${i})"
+                style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
+                border-radius:6px;padding:0.25rem 0.5rem;cursor:pointer;font-size:0.8rem">✕</button>
+        </div>
+
+        <!-- Fila 2: nombre de la temporada + buscar API -->
+        <div style="display:flex;gap:0.5rem;align-items:center;position:relative">
+            <input type="text" id="temp-nombre-${i}"
+                placeholder="Nombre de la temporada (opcional)"
+                style="flex:1;font-size:0.8rem">
+            <button type="button" id="btn-api-temp-${i}"
+                onclick="apiBuscarTemporada(${i}, '${tipoActual}', '${modo}')"
+                style="padding:0.3rem 0.65rem;border-radius:6px;border:1px solid ${color}40;
+                background:${color}15;color:${color};font-family:'JetBrains Mono',monospace;
+                font-size:0.6rem;cursor:pointer;white-space:nowrap;flex-shrink:0;
+                display:flex;align-items:center;gap:0.3rem;transition:all 0.15s"
+                onmouseover="this.style.background='${color}30'"
+                onmouseout="this.style.background='${color}15'">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.5" stroke-linecap="round">
+                    <circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+                Buscar
+            </button>
+            <div id="api-temp-dropdown-${i}"
+                style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;
+                background:#141720;border:1px solid rgba(255,255,255,0.12);border-radius:10px;
+                z-index:9999;max-height:260px;overflow-y:auto;
+                box-shadow:0 8px 32px rgba(0,0,0,0.6)"></div>
+        </div>
+
+        <!-- Fila 3: episodios + imagen -->
+        <div style="display:flex;gap:0.5rem;align-items:center">
+            <div style="flex:1">
+                <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;
+                    color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;
+                    margin-bottom:0.25rem">Episodios</div>
+                <input type="number" id="temp-caps-${i}"
+                    placeholder="Nº episodios" min="1" style="width:100%">
+            </div>
+            <div style="flex:2">
+                <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;
+                    color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;
+                    margin-bottom:0.25rem">Imagen de portada</div>
+                <input type="url" id="temp-imagen-${i}"
+                    placeholder="URL imagen (opcional)"
+                    style="width:100%;font-size:0.8rem">
+            </div>
+        </div>`;
+
+    container.appendChild(div);
 }
 
 function eliminarFilaTemporada(i) {
@@ -1186,23 +1303,26 @@ function leerTemporadasDelForm(modo) {
        ?? document.getElementById("temporadas-container-new");
     if (!container) return null;
 
-    const contadores = { normal: 0, ova: 0, especial: 0 , pelicula: 0, ona: 0};
+    const contadores = { normal: 0, ova: 0, especial: 0, pelicula: 0, ona: 0 };
     const temporadas = [];
 
     container.querySelectorAll("[id^='temp-caps-']").forEach(input => {
         const i       = input.id.split("-").pop();
         const caps    = parseInt(input.value);
         const tipoSel = document.getElementById(`temp-tipo-${i}`)?.value ?? "normal";
+        const nombre  = document.getElementById(`temp-nombre-${i}`)?.value.trim() || null;
+        const imagen  = document.getElementById(`temp-imagen-${i}`)?.value.trim() || null;
         if (isNaN(caps) || caps < 1) return;
 
         contadores[tipoSel]++;
         temporadas.push({
             numero:    contadores[tipoSel],
             capitulos: caps,
-            tipo:      tipoSel
+            tipo:      tipoSel,
+            nombre:    nombre,
+            imagen:    imagen
         });
     });
-
     return temporadas.length ? temporadas : null;
 }
 
@@ -1441,13 +1561,20 @@ function leerLinksDelForm(modo) {
     const container   = document.getElementById(containerId);
     if (!container) return null;
     const links = [];
-    container.querySelectorAll("[id^='link-url-']").forEach(input => {
-        const i          = input.id.split("-").pop();
-        const url        = input.value.trim();
-        if (!url) return;
-        const plataforma = document.getElementById(`link-plataforma-${i}`)?.value ?? "Otro";
-        const nombre     = document.getElementById(`link-nombre-${i}`)?.value.trim() || plataforma;
-        links.push({ plataforma, nombre, url });
+    container.querySelectorAll("[id^='tomo-inicio-']").forEach(input => {
+        const i      = input.id.split("-").pop();
+        const inicio = parseInt(input.value);
+        const fin    = parseInt(document.getElementById(`tomo-fin-${i}`)?.value);
+        const nombre = document.getElementById(`tomo-nombre-${i}`)?.value.trim() || null;
+        const imagen = document.getElementById(`tomo-imagen-${i}`)?.value.trim() || null;
+        if (isNaN(inicio) || isNaN(fin)) return;
+        links.push({
+            numero: links.length + 1,
+            capituloInicio: inicio,
+            capituloFin:    fin,
+            nombre:         nombre,
+            imagen:         imagen
+        });
     });
     return links.length ? links : null;
 }
@@ -1727,4 +1854,35 @@ function leerImagenesDelForm(modo) {
     while (urls.length && !urls[urls.length - 1]) urls.pop();
     const resultado = urls.map(u => u || null);
     return resultado.length ? resultado : null;
+}
+
+// Extrae el array de imágenes desde las filas de temporadas o tomos
+function _extraerImagenesDeTemporadasTomos(modo = 'edit') {
+    // Intentar desde temporadas
+    const tempCont = document.getElementById(
+        modo === 'new' ? 'temporadas-container-new' : 'temporadas-container'
+    );
+    if (tempCont) {
+        const imgs = [];
+        tempCont.querySelectorAll("[id^='temp-imagen-']").forEach(input => {
+            imgs.push(input.value.trim() || null);
+        });
+        const validas = imgs.filter(Boolean);
+        if (validas.length) return imgs;
+    }
+
+    // Intentar desde tomos
+    const tomoCont = document.getElementById(
+        modo === 'new' ? 'tomos-container-new' : 'tomos-container'
+    );
+    if (tomoCont) {
+        const imgs = [];
+        tomoCont.querySelectorAll("[id^='tomo-imagen-']").forEach(input => {
+            imgs.push(input.value.trim() || null);
+        });
+        const validas = imgs.filter(Boolean);
+        if (validas.length) return imgs;
+    }
+
+    return null;
 }
