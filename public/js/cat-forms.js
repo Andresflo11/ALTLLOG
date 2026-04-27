@@ -379,20 +379,42 @@ function activarEdicionEnModal(id) {
         temporadaContador = temp.length;
         const tempRows = temp.map((t, i) => `
             <div id="temporada-row-${i}"
-                style="display:flex;gap:0.4rem;align-items:center;padding:0.4rem 0;
-                border-bottom:1px solid var(--border)">
-                <select id="temp-tipo-${i}" style="flex-shrink:0;width:110px;font-size:0.8rem">
-                    <option value="normal"   ${(t.tipo ?? "normal") === "normal"   ? "selected" : ""}>Temporada</option>
-                    <option value="ova"      ${t.tipo === "ova"      ? "selected" : ""}>OVA</option>
-                    <option value="especial" ${t.tipo === "especial" ? "selected" : ""}>Especial</option>
-                    <option value="pelicula" ${t.tipo === "pelicula" ? "selected" : ""}>Película</option>
-                    <option value="ona"      ${t.tipo === "ona"      ? "selected" : ""}>ONA</option>
-                </select>
-                <input type="number" id="temp-caps-${i}" value="${t.capitulos ?? ""}"
-                    placeholder="Episodios" min="1" style="flex:1">
-                <button type="button" onclick="eliminarFilaTemporada(${i})"
-                    style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
-                    border-radius:6px;padding:0.3rem 0.5rem;cursor:pointer">✕</button>
+                style="background:var(--surface2);border:1px solid var(--border);
+                border-radius:10px;padding:0.65rem 0.75rem;margin-top:0.5rem;
+                display:flex;flex-direction:column;gap:0.5rem">
+                <div style="display:flex;align-items:center;gap:0.5rem">
+                    <select id="temp-tipo-${i}" style="flex-shrink:0;width:110px;font-size:0.8rem"
+                        onchange="_actualizarLabelImagenTemporada(${i}, this.value)">
+                        <option value="normal"   ${(t.tipo ?? "normal") === "normal"   ? "selected" : ""}>Temporada</option>
+                        <option value="ova"      ${t.tipo === "ova"      ? "selected" : ""}>OVA</option>
+                        <option value="especial" ${t.tipo === "especial" ? "selected" : ""}>Especial</option>
+                        <option value="pelicula" ${t.tipo === "pelicula" ? "selected" : ""}>Película</option>
+                        <option value="ona"      ${t.tipo === "ona"      ? "selected" : ""}>ONA</option>
+                    </select>
+                    <span style="font-family:'JetBrains Mono',monospace;font-size:0.62rem;
+                        color:var(--muted);white-space:nowrap">Nº ${i + 1}</span>
+                    <div style="flex:1"></div>
+                    <button type="button" onclick="eliminarFilaTemporada(${i})"
+                        style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
+                        border-radius:6px;padding:0.25rem 0.5rem;cursor:pointer;font-size:0.8rem">✕</button>
+                </div>
+                <div style="display:flex;gap:0.5rem;align-items:center">
+                    <div style="flex:1">
+                        <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;
+                            color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;
+                            margin-bottom:0.25rem">Episodios</div>
+                        <input type="number" id="temp-caps-${i}" value="${t.capitulos ?? ""}"
+                            placeholder="Nº episodios" min="1" style="width:100%">
+                    </div>
+                    <div style="flex:2">
+                        <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;
+                            color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;
+                            margin-bottom:0.25rem">Imagen de portada</div>
+                        <input type="url" id="temp-imagen-${i}" value="${esc(t.imagen ?? "")}"
+                            placeholder="URL imagen (opcional)"
+                            style="width:100%;font-size:0.8rem">
+                    </div>
+                </div>
             </div>`).join("");
         temporadasHTML = `<div style="grid-column:1/-1">
             ${lbl("Temporadas / OVAs / Especiales / Películas / ONAs")}
@@ -419,24 +441,49 @@ function activarEdicionEnModal(id) {
     let tomosHTML = "";
     if (config.usaTomos) {
         const tomos = Array.isArray(item.tomos) ? item.tomos : [];
+        const imagenes = Array.isArray(item.imagenes) ? item.imagenes : [];
         tomoContador = tomos.length;
         const tomoLabel  = config.tomoLabel ? "Vol." : "Tomo";
+        const tomoNombre = config.tomoLabel ? "Volumen" : "Tomo";
         const capLabel   = config.capituloLabel ?? "Cap.";
         const tomoRows = tomos.map((t, i) => `
             <div id="tomo-row-${i}"
-                style="display:flex;gap:0.4rem;align-items:center;padding:0.4rem 0;
-                border-bottom:1px solid var(--border)">
-                <span style="font-family:'JetBrains Mono',monospace;font-size:0.62rem;
-                    color:var(--muted);white-space:nowrap;min-width:48px">
-                    ${tomoLabel} ${t.numero}
-                </span>
-                <input type="number" id="tomo-inicio-${i}" value="${t.capituloInicio ?? ""}"
-                    placeholder="${capLabel} inicio" min="1" style="flex:1">
-                <input type="number" id="tomo-fin-${i}"    value="${t.capituloFin ?? ""}"
-                    placeholder="${capLabel} fin"   min="1" style="flex:1">
-                <button type="button" onclick="eliminarFilaTomo(${i})"
-                    style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
-                    border-radius:6px;padding:0.3rem 0.5rem;cursor:pointer">✕</button>
+                style="background:var(--surface2);border:1px solid var(--border);
+                border-radius:10px;padding:0.65rem 0.75rem;margin-top:0.5rem;
+                display:flex;flex-direction:column;gap:0.5rem">
+                <div style="display:flex;align-items:center;gap:0.5rem">
+                    <span style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;
+                        color:var(--muted);font-weight:600">${tomoLabel} ${t.numero}</span>
+                    <div style="flex:1"></div>
+                    <button type="button" onclick="eliminarFilaTomo(${i})"
+                        style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
+                        border-radius:6px;padding:0.25rem 0.5rem;cursor:pointer;font-size:0.8rem">✕</button>
+                </div>
+                <div style="display:flex;gap:0.5rem;align-items:center">
+                    <div style="flex:1">
+                        <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;
+                            color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;
+                            margin-bottom:0.25rem">${capLabel} inicio</div>
+                        <input type="number" id="tomo-inicio-${i}" value="${t.capituloInicio ?? ""}"
+                            placeholder="${capLabel} inicio" min="1" style="width:100%">
+                    </div>
+                    <div style="flex:1">
+                        <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;
+                            color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;
+                            margin-bottom:0.25rem">${capLabel} fin</div>
+                        <input type="number" id="tomo-fin-${i}" value="${t.capituloFin ?? ""}"
+                            placeholder="${capLabel} fin" min="1" style="width:100%">
+                    </div>
+                    <div style="flex:2">
+                        <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;
+                            color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;
+                            margin-bottom:0.25rem">Imagen de portada</div>
+                        <input type="url" id="tomo-imagen-${i}"
+                            value="${esc(t.imagen || imagenes[i] || "")}"
+                            placeholder="URL imagen (opcional)"
+                            style="width:100%;font-size:0.8rem">
+                    </div>
+                </div>
             </div>`).join("");
         tomosHTML = `<div style="grid-column:1/-1">
             ${lbl(config.tomoLabel ? "Volúmenes" : "Tomos")}
@@ -540,9 +587,6 @@ function activarEdicionEnModal(id) {
         </div>
     </div>`;
 
-    // Imágenes
-    const imagenesHTML = construirSeccionImagenes(item, 'edit');
-
     // ════════════════════════════════════════════
     // ENSAMBLAR EL FORMULARIO POR SECCIONES
     // ════════════════════════════════════════════
@@ -581,14 +625,12 @@ function activarEdicionEnModal(id) {
         </div>
         ${logrosHTML}
 
-        ${sec("Imagen", "Portada principal y por temporada/tomo")}
+        ${sec("Imagen", "Portada principal")}
         <div style="grid-column:1/-1">
             ${lbl("URL imagen principal")}
             <input type="url" id="input-imagen-${id}" value="${esc(item.imagen ?? "")}"
                 placeholder="https://..." style="width:100%;box-sizing:border-box">
         </div>
-        ${imagenesHTML}
-
         ${sec("Detalles de la obra", "Información pública del título")}
         <div>
             ${lbl(config.creadorLabel ?? "Creador")}
@@ -686,7 +728,13 @@ function guardarEdicionCompleta(id) {
         ordenCronologico: parseInt(document.getElementById(`input-orden-cron-${id}`)?.value) || null,
         links:       leerLinksDelForm('edit'),
         titulos_alt: leerTitulosAlt('edit'),
-        imagenes:    leerImagenesDelForm('edit') ?? _extraerImagenesDeTemporadasTomos()
+        imagenes:    (() => {
+            const ts = leerTemporadasDelForm('edit');
+            if (ts?.length) return ts.map(t => t.imagen || null);
+            const tm = leerTomosDeLForm('edit');
+            if (tm?.length) return tm.map(t => t.imagen || null);
+            return null;
+        })()
     };
 
     if (config.usaPlataforma) {
@@ -1143,7 +1191,8 @@ function leerTomosDeLForm(modo) {
         const inicio = parseInt(input.value);
         const fin    = parseInt(document.getElementById(`tomo-fin-${i}`)?.value);
         if (isNaN(inicio) || isNaN(fin)) return; // ignorar filas incompletas
-        tomos.push({ numero: tomos.length + 1, capituloInicio: inicio, capituloFin: fin });
+        const imagen = document.getElementById(`tomo-imagen-${i}`)?.value.trim() || null;
+        tomos.push({ numero: tomos.length + 1, capituloInicio: inicio, capituloFin: fin, imagen });
     });
     return tomos.length ? tomos : null;
 }
