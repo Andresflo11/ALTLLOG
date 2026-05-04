@@ -385,6 +385,17 @@ const pctGlobal = capMax > 0 ? Math.min(100, Math.round((capActual / capMax) * 1
             }).catch(() => {});
     }
 
+     // ── Opiniones ─────────────────────────────────────────
+    const _uOp = (() => { try { return JSON.parse(localStorage.getItem("nexus_user")) || JSON.parse(sessionStorage.getItem("nexus_user")); } catch { return null; } })();
+    if (_uOp) {
+        fetch(`/progreso/${_uOp.id}/${item.id}`)
+            .then(r => r.json())
+            .then(prog => {
+                const opinion = prog?.opinion ? (typeof prog.opinion === "string" ? JSON.parse(prog.opinion) : prog.opinion) : {};
+                meRenderOpiniones(item, opinion, color, _uOp.id);
+            }).catch(() => meRenderOpiniones(item, {}, color, _uOp.id));
+    }
+
     // ── Relacionados ──────────────────────────────────────
     const secRel = document.getElementById("me-relacionados");
     const relacionados = Array.isArray(item.relacionados) ? item.relacionados : [];
@@ -748,6 +759,7 @@ function meRenderTabContenido(color = config.color) {
 function meCambiarTab(i) {
     meTabActual = i;
     meRenderTabs();
+    meActualizarOpinionSeccion(i);
     // Cambiar imagen según la temporada seleccionada
     if (meItemActual) {
         const imagen = _getImagenParaSeccion(meItemActual, i);
@@ -948,6 +960,7 @@ function meCambiarTabManga(idx) {
         btn.style.color        = activo ? "#000" : "";
     });
     meRenderTabManga(idx);
+    meActualizarOpinionSeccion(idx);
     // Cambiar imagen según el tomo seleccionado
     if (meItemActual) {
         const imagen = _getImagenParaSeccion(meItemActual, idx);
@@ -1056,4 +1069,91 @@ async function meGuardarDlcUsuario(userId, itemId, idx, campo, valor) {
     meDatosUsuario.dlcs_usuario[idx][campo] = valor;
     await fetch(`/mi-dashboard/${userId}/${itemId}`, { method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ dlcs_usuario: meDatosUsuario.dlcs_usuario }) });
 }
+}
+
+// ── Opiniones por temporada/tomo y general ────────────
+function meRenderOpiniones(item, opinion, color, userId) {
+    const sec = document.getElementById("me-opiniones");
+    if (!sec) return;
+
+    const cfg2      = CONFIG[item.tipo] ?? {};
+    const secciones = cfg2.usaEpisodios ? (item.temporadas ?? []) : cfg2.usaTomos ? (item.tomos ?? []) : [];
+    const tomoLabel = cfg2.tomoLabel ? "Vol." : "Tomo";
+    const labelStyle = `font-family:'JetBrains Mono',monospace;font-size:0.56rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:0.35rem`;
+    const textareaStyle = `width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.55rem 0.75rem;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.82rem;resize:vertical;min-height:72px;outline:none;transition:border-color 0.15s;box-sizing:border-box`;
+
+    // Calcular índice de sección activa inicial
+    const idxInicial = cfg2.usaEpisodios ? meTabActual : (() => {
+        if (!cfg2.usaTomos || !item.tomos?.length) return 0;
+        const cap = item.progresoManga?.capituloActual ?? 0;
+        const ti  = item.tomos.findIndex(t => cap >= t.capituloInicio && cap <= t.capituloFin);
+        return ti >= 0 ? ti : 0;
+    })();
+
+    // Generar todos los textareas de sección pero ocultos
+    const seccionesHTML = secciones.map((s, i) => {
+        const label = cfg2.usaEpisodios
+            ? (s.tipo === "ova" ? `OVA ${s.numero}` : s.tipo === "especial" ? `Especial ${s.numero}` : s.tipo === "pelicula" ? `Película ${s.numero}` : s.tipo === "ona" ? `ONA ${s.numero}` : `Temporada ${s.numero}`)
+            : `${tomoLabel} ${s.numero}`;
+        const val = esc(opinion[`sec_${i}`] ?? "");
+        return `<div id="op-sec-wrap-${i}" style="margin-bottom:0.75rem;display:${i === idxInicial ? 'block' : 'none'}">
+            <div style="${labelStyle}">${label}</div>
+            <textarea id="op-sec-${i}" style="${textareaStyle}"
+                placeholder="¿Qué te pareció?"
+                onfocus="this.style.borderColor='${color}'"
+                onblur="this.style.borderColor='var(--border)';meGuardarOpinion(${item.id},${userId})">${val}</textarea>
+        </div>`;
+    }).join("");
+
+    sec.innerHTML = `
+        <div style="border-top:1px solid var(--border);padding-top:1.25rem">
+            <div style="font-family:'Bebas Neue',cursive;font-size:1rem;letter-spacing:2px;color:${color};margin-bottom:1rem">
+                OPINIONES
+            </div>
+            ${seccionesHTML}
+            <div>
+                <div style="${labelStyle}">Opinión general</div>
+                <textarea id="op-general" style="${textareaStyle}"
+                    placeholder="Tu opinión general sobre esta obra..."
+                    onfocus="this.style.borderColor='${color}'"
+                    onblur="this.style.borderColor='var(--border)';meGuardarOpinion(${item.id},${userId})"
+                    >${esc(opinion.general ?? "")}</textarea>
+            </div>
+        </div>`;
+    sec.classList.remove("oculto");
+}
+
+function meActualizarOpinionSeccion(idx) {
+    const wraps = document.querySelectorAll("[id^='op-sec-wrap-']");
+    wraps.forEach((el, i) => {
+        el.style.display = i === idx ? "block" : "none";
+    });
+}
+
+async function meGuardarOpinion(itemId, userId) {
+    const general = document.getElementById("op-general")?.value ?? "";
+    const opinion = { general };
+
+    let i = 0;
+    while (document.getElementById(`op-sec-${i}`)) {
+        opinion[`sec_${i}`] = document.getElementById(`op-sec-${i}`).value;
+        i++;
+    }
+
+    const progRes = await fetch(`/progreso/${userId}/${itemId}`);
+    const prog    = progRes.ok ? await progRes.json() : {};
+
+    await fetch(`/progreso/${userId}/${itemId}`, {
+        method:  "PUT",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify({
+            estado:         prog?.estado         ?? null,
+            valoracion:     prog?.valoracion     ?? 0,
+            capituloActual: prog?.capituloActual ?? null,
+            paginaActual:   prog?.paginaActual   ?? null,
+            progresoManga:  prog?.progresoManga  ?? null,
+            progreso:       prog?.progreso       ?? null,
+            opinion
+        })
+    });
 }

@@ -81,6 +81,9 @@ async function initDB() {
         `ALTER TABLE items ADD COLUMN imagenes         TEXT`,
     ]) { try { await dbRun(sql); } catch (_) {} }
 
+    // Migración opiniones en usuario_progreso
+    try { await dbRun(`ALTER TABLE usuario_progreso ADD COLUMN opinion TEXT`); } catch (_) {}
+
     await dbRun(`CREATE TABLE IF NOT EXISTS usuarios (
         id       INTEGER PRIMARY KEY AUTOINCREMENT,
         username TEXT    NOT NULL UNIQUE,
@@ -606,17 +609,18 @@ app.get('/progreso/:userId/:itemId', async (req, res) => {
 app.put('/progreso/:userId/:itemId', async (req, res) => {
     try {
         const { userId, itemId } = req.params;
-        const { estado, valoracion, capituloActual, paginaActual, progresoManga, progreso } = req.body;
+        const { estado, valoracion, capituloActual, paginaActual, progresoManga, progreso, opinion } = req.body;
         await dbRun(
-            `INSERT INTO usuario_progreso (usuario_id, item_id, estado, valoracion, capituloActual, paginaActual, progresoManga, progreso)
-             VALUES (?,?,?,?,?,?,?,?)
+            `INSERT INTO usuario_progreso (usuario_id, item_id, estado, valoracion, capituloActual, paginaActual, progresoManga, progreso, opinion)
+             VALUES (?,?,?,?,?,?,?,?,?)
              ON CONFLICT(usuario_id, item_id) DO UPDATE SET
                  estado=excluded.estado,
                  valoracion=excluded.valoracion,
                  capituloActual=excluded.capituloActual,
                  paginaActual=excluded.paginaActual,
                  progresoManga=excluded.progresoManga,
-                 progreso=excluded.progreso`,
+                 progreso=excluded.progreso,
+                 opinion=excluded.opinion`,
             [
                 userId, itemId,
                 estado         ?? null,
@@ -624,7 +628,8 @@ app.put('/progreso/:userId/:itemId', async (req, res) => {
                 capituloActual ?? null,
                 paginaActual   ?? null,
                 progresoManga  ? JSON.stringify(progresoManga) : null,
-                progreso       ? JSON.stringify(progreso)      : null
+                progreso       ? JSON.stringify(progreso)      : null,
+                opinion        ? JSON.stringify(opinion)       : null
             ]
         );
         res.json({ ok: true });
