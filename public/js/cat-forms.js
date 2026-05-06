@@ -34,7 +34,7 @@ form.setAttribute("autocomplete", "off");
     });
     form.appendChild(selectEstado);
 
-    add(`<input type="date" name="fecha" required>`);
+    add(`<input type="date" name="fecha">`);
     setTimeout(() => { initDatePickers(); wrapNumberInputs(); }, 0);
     add(`<input type="text" name="imagen" placeholder="URL imagen (opcional)">`);
     add(`<select name="valoracion">
@@ -137,7 +137,7 @@ form.setAttribute("autocomplete", "off");
 }
 
 // ── Enviar formulario de añadir ───────────────────────────
-function agregarItem(e) {
+async function agregarItem(e) {
     e.preventDefault();
     const form = e.target;
 
@@ -186,6 +186,14 @@ function agregarItem(e) {
     nuevo.tomos         = leerTomosDeLForm();
     nuevo.progresoManga = { capituloActual: parseInt(form.capituloActualManga?.value) || 0 };
 }
+
+    if (!nuevo.fecha) {
+        _mostrarToast("La fecha de agregado es obligatoria", "#ef4444");
+        return;
+    }
+
+    const confirmar = await verificarDuplicado(nuevo.titulo, nuevo.tipo, nuevo.imagen);
+    if (!confirmar) return;
 
     fetch("/items", {
         method: "POST",
@@ -1934,4 +1942,61 @@ function _extraerImagenesDeTemporadasTomos(modo = 'edit') {
     }
 
     return null;
+}
+
+// ── Verificar duplicados antes de guardar ─────────────
+async function verificarDuplicado(titulo, tipoItem, imagen) {
+    try {
+        const res  = await fetch(`/items/${tipoItem}`);
+        const items = await res.json();
+        const tituloLower = titulo.toLowerCase().trim();
+        const duplicados = items.filter(i =>
+            i.titulo.toLowerCase().trim() === tituloLower ||
+            (Array.isArray(i.titulos_alt) && i.titulos_alt.some(a => a?.toLowerCase().trim() === tituloLower))
+        );
+        if (!duplicados.length) return true;
+        return mostrarModalDuplicado(duplicados, titulo);
+    } catch {
+        return true; // Si falla la consulta, dejar pasar
+    }
+}
+
+function mostrarModalDuplicado(duplicados, tituloNuevo) {
+    return new Promise(resolve => {
+        const overlay = document.createElement("div");
+        overlay.style.cssText = `position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(8px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1rem`;
+
+        const color = config?.color ?? "#e8ff47";
+
+        const cardsHTML = duplicados.map(d => `
+            <div style="display:flex;align-items:center;gap:0.75rem;padding:0.65rem;background:var(--surface2);border:1px solid var(--border);border-radius:10px">
+                ${d.imagen
+                    ? `<img src="${esc(d.imagen)}" style="width:40px;height:58px;object-fit:cover;border-radius:6px;flex-shrink:0">`
+                    : `<div style="width:40px;height:58px;background:var(--surface);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0">${tipoEmoji(d.tipo)}</div>`}
+                <div style="min-width:0">
+                    <div style="font-size:0.85rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(d.titulo)}</div>
+                    <div style="font-family:'JetBrains Mono',monospace;font-size:0.62rem;color:var(--muted);margin-top:0.15rem">${esc(d.estado ?? "")} ${d.anio ? "· " + d.anio : ""}</div>
+                </div>
+            </div>`).join("");
+
+        overlay.innerHTML = `
+            <div style="background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:2rem;max-width:420px;width:100%">
+                <div style="font-size:2rem;text-align:center;margin-bottom:0.75rem">⚠️</div>
+                <div style="font-family:'Bebas Neue',cursive;font-size:1.3rem;letter-spacing:2px;text-align:center;margin-bottom:0.5rem">TÍTULO DUPLICADO</div>
+                <p style="font-size:0.82rem;color:var(--muted);text-align:center;margin-bottom:1.25rem;line-height:1.5">
+                    Ya existe ${duplicados.length === 1 ? "un item" : `${duplicados.length} items`} con el nombre
+                    <strong style="color:var(--text)">"${esc(tituloNuevo)}"</strong> en esta categoría:
+                </p>
+                <div style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1.5rem">${cardsHTML}</div>
+                <div style="display:flex;gap:0.75rem">
+                    <button id="dup-cancelar" style="flex:1;padding:0.65rem;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.88rem">Cancelar</button>
+                    <button id="dup-confirmar" style="flex:1;padding:0.65rem;background:${color};border:none;border-radius:8px;color:#000;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.88rem;font-weight:600">Añadir igualmente</button>
+                </div>
+            </div>`;
+
+        document.body.appendChild(overlay);
+        overlay.querySelector("#dup-confirmar").onclick = () => { overlay.remove(); resolve(true); };
+        overlay.querySelector("#dup-cancelar").onclick  = () => { overlay.remove(); resolve(false); };
+        overlay.onclick = (e) => { if (e.target === overlay) { overlay.remove(); resolve(false); } };
+    });
 }

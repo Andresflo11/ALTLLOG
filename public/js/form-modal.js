@@ -107,7 +107,7 @@ function buildFormModalCampos(t) {
     });
     form.appendChild(selEstado);
 
-    add(`<input type="date" name="fecha" placeholder="Fecha agregada *" required>`);
+    add(`<input type="date" name="fecha" placeholder="Fecha agregada *">`);
 
     add(`<select name="valoracion" title="Tu valoración">
         <option value="0">Sin valorar</option>
@@ -497,7 +497,15 @@ async function guardarFormModal(e, t) {
     if (cfg.usaDlcs) nuevo.dlcs = leerDlcsDelForm();
     else             nuevo.dlcs = null;
 
+    if (!nuevo.fecha) {
+        _mostrarToast("La fecha de agregado es obligatoria", "#ef4444");
+        return;
+    }
+
     try {
+        const confirmar = await verificarDuplicado(nuevo.titulo, nuevo.tipo, nuevo.imagen);
+        if (!confirmar) return;
+
         await fetch("/items", {
             method:  "POST",
             headers: { "Content-Type": "application/json" },
