@@ -172,6 +172,9 @@ app.get('/', (req, res) => {
 app.get('/categoria', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'pages', 'categoria.html'));
 });
+app.get('/wrapped', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'pages', 'wrapped.html'));
+});
 
 // ── API: GET items por lista de IDs (relacionados) ────────
 // ⚠️ Esta ruta va ANTES de /items/:tipo para que no la capture
@@ -785,6 +788,123 @@ app.get('/api/tmdb/genres/:type', async (req, res) => {
         const r    = await fetch(url);
         const d    = await r.json();
         res.json(d);
+    } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// ── API: Wrapped anual ────────────────────────────────────
+app.get('/wrapped/:userId/:anio', async (req, res) => {
+    try {
+        const { userId, anio } = req.params;
+        const año = parseInt(anio);
+
+        // Detectar si es admin
+        const usuarioRow = await dbGet(`SELECT rol FROM usuarios WHERE id = ?`, [userId]);
+        const esAdmin    = usuarioRow?.rol === 'admin';
+
+        let items = [];
+
+        if (esAdmin) {
+            // Admin: usa todos los items filtrados por año de la fecha del item
+            const rows = await dbAll(
+                `SELECT * FROM items WHERE strftime('%Y', fecha) = ?`,
+                [String(año)]
+            );
+            items = rows.map(i => ({
+                ...i,
+                generos:    i.generos    ? JSON.parse(i.generos)    : [],
+                titulos_alt: i.titulos_alt ? JSON.parse(i.titulos_alt) : [],
+            }));
+        } else {
+            // Usuario normal: usa dashboard_usuario con fecha_agregado
+            const dashItems = await dbAll(
+                `SELECT items.*, dashboard_usuario.fecha_agregado
+                 FROM items
+                 JOIN dashboard_usuario ON items.id = dashboard_usuario.item_id
+                 WHERE dashboard_usuario.usuario_id = ?
+                 AND strftime('%Y', dashboard_usuario.fecha_agregado) = ?`,
+                [userId, String(año)]
+            );
+
+            const progRows = await dbAll(
+                `SELECT * FROM usuario_progreso WHERE usuario_id = ?`, [userId]
+            );
+            const progMap = {};
+            progRows.forEach(r => { progMap[r.item_id] = r; });
+
+            items = dashItems.map(i => ({
+                ...i,
+                generos:    i.generos    ? JSON.parse(i.generos)    : [],
+                titulos_alt: i.titulos_alt ? JSON.parse(i.titulos_alt) : [],
+                valoracion: progMap[i.id]?.valoracion ?? i.valoracion ?? 0,
+                estado:     progMap[i.id]?.estado     ?? i.estado    ?? null,
+            }));
+        }
+
+        // Stats por categoría
+        const porCategoria = {};
+        items.forEach(i => {
+            if (!porCategoria[i.tipo]) porCategoria[i.tipo] = 0;
+            porCategoria[i.tipo]++;
+        });
+
+        // Categoría más activa
+        const categoriaMasActiva = Object.entries(porCategoria).sort((a,b) => b[1]-a[1])[0] ?? null;
+
+        // Top 5 valorados
+        const topValorados = [...items]
+            .filter(i => i.valoracion > 0)
+            .sort((a,b) => b.valoracion - a.valoracion)
+            .slice(0, 5);
+
+        // Géneros más consumidos
+        const generosCount = {};
+        items.forEach(i => {
+            (i.generos || []).forEach(g => {
+                if (!generosCount[g]) generosCount[g] = 0;
+                generosCount[g]++;
+            });
+        });
+        const topGeneros = Object.entries(generosCount).sort((a,b) => b[1]-a[1]).slice(0, 5);
+
+        // Completados vs en progreso
+        const COMPLETADOS = ["Completado","Vista","Leído","Visto"];
+        const completados = items.filter(i => COMPLETADOS.includes(i.estado)).length;
+        const enProgreso  = items.filter(i => ["Jugando","Viendo","Leyendo"].includes(i.estado)).length;
+
+        // Item más antiguo y más reciente por año de lanzamiento
+        const conAnio    = items.filter(i => i.anio);
+        const masAntiguo  = conAnio.length ? conAnio.reduce((a,b) => a.anio < b.anio ? a : b) : null;
+        const masReciente = conAnio.length ? conAnio.reduce((a,b) => a.anio > b.anio ? a : b) : null;
+
+        // Años disponibles
+        let añosRows;
+        if (esAdmin) {
+            añosRows = await dbAll(
+                `SELECT DISTINCT strftime('%Y', fecha) as año FROM items WHERE fecha IS NOT NULL ORDER BY año DESC`
+            );
+        } else {
+            añosRows = await dbAll(
+                `SELECT DISTINCT strftime('%Y', fecha_agregado) as año
+                 FROM dashboard_usuario WHERE usuario_id = ? AND fecha_agregado IS NOT NULL
+                 ORDER BY año DESC`,
+                [userId]
+            );
+        }
+        const añosDisponibles = añosRows.map(r => parseInt(r.año)).filter(Boolean);
+
+        res.json({
+            año,
+            total: items.length,
+            porCategoria,
+            categoriaMasActiva,
+            topValorados: topValorados.map(i => ({ id: i.id, titulo: i.titulo, imagen: i.imagen, tipo: i.tipo, valoracion: i.valoracion, anio: i.anio })),
+            topGeneros,
+            completados,
+            enProgreso,
+            masAntiguo:  masAntiguo  ? { id: masAntiguo.id,  titulo: masAntiguo.titulo,  imagen: masAntiguo.imagen,  anio: masAntiguo.anio,  tipo: masAntiguo.tipo  } : null,
+            masReciente: masReciente ? { id: masReciente.id, titulo: masReciente.titulo, imagen: masReciente.imagen, anio: masReciente.anio, tipo: masReciente.tipo } : null,
+            añosDisponibles
+        });
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 

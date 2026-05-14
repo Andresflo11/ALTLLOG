@@ -13,6 +13,10 @@
                 </a>
                 <div style="height:1px;background:var(--border)"></div>
             </div>
+            <a href="/wrapped" style="width:100%;padding:0.65rem 1rem;background:none;border:none;color:var(--text);cursor:pointer;text-align:left;font-size:0.85rem;display:flex;align-items:center;gap:0.5rem;text-decoration:none;box-sizing:border-box" onmouseover="this.style.background='var(--border)'" onmouseout="this.style.background='none'">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                Mi Wrapped
+            </a>
             <button onclick="abrirModalCuenta()" style="width:100%;padding:0.65rem 1rem;background:none;border:none;color:var(--text);cursor:pointer;text-align:left;font-size:0.85rem;display:flex;align-items:center;gap:0.5rem" onmouseover="this.style.background='var(--border)'" onmouseout="this.style.background='none'">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
                 Cuenta

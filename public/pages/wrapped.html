@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS — Wrapped</title>
+<link rel="stylesheet" href="/css/main.css">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23080a0f'/><text x='50' y='72' font-family='Arial Black,sans-serif' font-size='62' font-weight='900' text-anchor='middle' fill='%23e8ff47'>N</text></svg>">
+<style>
+.wrapped-page {
+    min-height: 100vh;
+    background: var(--bg);
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* Fondo animado */
+.wrapped-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+.wrapped-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 20% 20%, rgba(232,255,71,0.04) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 80%, rgba(124,92,252,0.05) 0%, transparent 60%);
+}
+
+.wrapped-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(8,10,15,0.88);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 2rem;
+    height: 56px;
+    gap: 1rem;
+}
+.wrapped-topbar .logo {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.5rem;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, var(--accent) 0%, #fff 70%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-decoration: none;
+}
+.wrapped-topbar .logo span { -webkit-text-fill-color: var(--accent); }
+
+.wrapped-body {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 3rem 2rem 5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Hero */
+.wrapped-hero {
+    text-align: center;
+    padding: 3rem 2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+}
+.wrapped-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center top, rgba(232,255,71,0.06) 0%, transparent 65%);
+    pointer-events: none;
+}
+.wrapped-hero-año {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 7rem;
+    letter-spacing: 8px;
+    background: linear-gradient(135deg, var(--accent) 0%, #fff 60%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    margin-bottom: 0.25rem;
+}
+.wrapped-hero-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+}
+.wrapped-hero-total {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.2rem;
+    letter-spacing: 3px;
+    color: var(--text);
+}
+.wrapped-hero-total span {
+    color: var(--accent);
+    font-size: 2rem;
+}
+
+/* Selector de año */
+.wrapped-año-select {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+    flex-wrap: wrap;
+}
+.wrapped-año-btn {
+    padding: 0.3rem 0.85rem;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.wrapped-año-btn:hover { border-color: var(--accent); color: var(--accent); }
+.wrapped-año-btn.activo {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+    font-weight: 700;
+}
+
+/* Tarjetas de sección */
+.wrapped-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+}
+.wrapped-card-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+    margin-bottom: 1rem;
+}
+.wrapped-card-titulo {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.6rem;
+    letter-spacing: 2px;
+    color: var(--text);
+    margin-bottom: 0.25rem;
+    line-height: 1;
+}
+
+/* Categorías */
+.wrapped-cats {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+.wrapped-cat-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+.wrapped-cat-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    color: var(--text);
+    min-width: 100px;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+.wrapped-cat-bar-wrap {
+    flex: 1;
+    height: 8px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+}
+.wrapped-cat-bar {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.8s cubic-bezier(0.16,1,0.3,1);
+}
+.wrapped-cat-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    min-width: 24px;
+    text-align: right;
+}
+
+/* Top valorados */
+.wrapped-top-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+.wrapped-top-item {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.6rem 0.75rem;
+    background: var(--surface2);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    text-decoration: none;
+    transition: border-color 0.15s, transform 0.12s;
+    cursor: pointer;
+}
+.wrapped-top-item:hover {
+    transform: translateX(4px);
+}
+.wrapped-top-num {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.4rem;
+    letter-spacing: 1px;
+    color: var(--muted);
+    min-width: 28px;
+    text-align: center;
+    line-height: 1;
+}
+.wrapped-top-poster {
+    width: 36px;
+    height: 52px;
+    border-radius: 6px;
+    object-fit: cover;
+    background: var(--surface);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    overflow: hidden;
+}
+.wrapped-top-poster img { width: 100%; height: 100%; object-fit: cover; }
+.wrapped-top-info { flex: 1; min-width: 0; }
+.wrapped-top-titulo {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.wrapped-top-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--muted);
+    margin-top: 0.15rem;
+}
+.wrapped-val-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    padding: 0.18rem 0.55rem;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+/* Géneros */
+.wrapped-generos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.wrapped-genero-chip {
+    padding: 0.35rem 0.85rem;
+    border-radius: 99px;
+    font-size: 0.8rem;
+    font-family: 'DM Sans', sans-serif;
+    border: 1px solid;
+    transition: transform 0.15s;
+}
+.wrapped-genero-chip:hover { transform: scale(1.05); }
+
+/* Stats dobles */
+.wrapped-stats-duo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+.wrapped-stat-big {
+    text-align: center;
+    padding: 1.25rem;
+    background: var(--surface2);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+}
+.wrapped-stat-big-num {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 3rem;
+    letter-spacing: 2px;
+    line-height: 1;
+    margin-bottom: 0.25rem;
+}
+.wrapped-stat-big-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+}
+
+/* Item destacado (más antiguo/reciente) */
+.wrapped-destac-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+.wrapped-destac-item {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.75rem;
+    background: var(--surface2);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.12s;
+}
+.wrapped-destac-item:hover { transform: translateY(-2px); }
+.wrapped-destac-poster {
+    width: 44px;
+    height: 64px;
+    border-radius: 7px;
+    object-fit: cover;
+    background: var(--surface);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    overflow: hidden;
+}
+.wrapped-destac-poster img { width: 100%; height: 100%; object-fit: cover; }
+.wrapped-destac-info { min-width: 0; }
+.wrapped-destac-sublabel {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.55rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 0.2rem;
+}
+.wrapped-destac-titulo {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text);
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-height: 1.3;
+}
+.wrapped-destac-anio {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.1rem;
+    letter-spacing: 1px;
+    margin-top: 0.2rem;
+}
+
+/* Empty */
+.wrapped-empty {
+    text-align: center;
+    padding: 5rem 2rem;
+    color: var(--muted);
+}
+.wrapped-empty-icon { font-size: 4rem; margin-bottom: 1rem; opacity: 0.3; }
+.wrapped-empty h3 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.6rem;
+    letter-spacing: 2px;
+    color: var(--text);
+    opacity: 0.4;
+    margin-bottom: 0.5rem;
+}
+
+/* Loading */
+.wrapped-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 60vh;
+    color: var(--muted);
+    flex-direction: column;
+    gap: 1rem;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 600px) {
+    .wrapped-hero-año { font-size: 4.5rem; }
+    .wrapped-stats-duo { grid-template-columns: 1fr; }
+    .wrapped-destac-grid { grid-template-columns: 1fr; }
+    .wrapped-body { padding: 1.5rem 1rem 4rem; }
+}
+</style>
+</head>
+<body class="wrapped-page">
+
+<div class="wrapped-bg"></div>
+
+<div class="wrapped-topbar">
+    <a href="/" class="logo">NEXUS<span>.</span></a>
+    <a href="/dashboard.html" style="margin-left:auto;display:flex;align-items:center;gap:0.4rem;font-size:0.78rem;color:var(--muted);text-decoration:none;padding:0.3rem 0.8rem;border-radius:8px;border:1px solid var(--border);background:transparent;font-family:'DM Sans',sans-serif;transition:color 0.15s,background 0.15s" onmouseover="this.style.color='var(--text)';this.style.background='var(--surface)'" onmouseout="this.style.color='var(--muted)';this.style.background='transparent'">
+        ← Dashboard
+    </a>
+</div>
+
+<div class="wrapped-body" id="wrapped-body">
+    <div class="wrapped-loading" id="wrapped-loading">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.35" style="animation:spin 1.2s linear infinite">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+        </svg>
+        Generando tu wrapped...
+    </div>
+</div>
+
+<style>
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+
+<script src="/js/config.js"></script>
+<script src="/js/auth-header.js"></script>
+<script src="/js/auth-header-html.js"></script>
+<script>
+(function() {
+    const user = (() => { try { return JSON.parse(localStorage.getItem("nexus_user")) || JSON.parse(sessionStorage.getItem("nexus_user")); } catch { return null; } })();
+    if (!user) { window.location.href = "/"; return; }
+    window._wrappedUser = user;
+})();
+
+let _wrappedAñoActual = new Date().getFullYear();
+let _wrappedData      = null;
+
+async function cargarWrapped(año) {
+    const user = window._wrappedUser;
+    if (!user) return;
+
+    _wrappedAñoActual = año;
+
+    const body = document.getElementById("wrapped-body");
+    body.innerHTML = `<div class="wrapped-loading"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.35" style="animation:spin 1.2s linear infinite"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>Generando tu wrapped...</div>`;
+
+    try {
+        const res  = await fetch(`/wrapped/${user.id}/${año}`);
+        _wrappedData = await res.json();
+        renderWrapped(_wrappedData);
+    } catch(e) {
+        document.getElementById("wrapped-body").innerHTML = `<div class="wrapped-empty"><div class="wrapped-empty-icon">⚠️</div><h3>Error al cargar</h3><p>No se pudo generar tu wrapped.</p></div>`;
+    }
+}
+
+function renderWrapped(d) {
+    const body = document.getElementById("wrapped-body");
+
+    if (!d.total && !d.añosDisponibles?.length) {
+        body.innerHTML = `<div class="wrapped-empty"><div class="wrapped-empty-icon">📭</div><h3>Sin datos</h3><p>No tienes items agregados todavía.</p></div>`;
+        return;
+    }
+
+    if (!d.total) {
+        body.innerHTML = heroHTML(d) + `<div class="wrapped-empty" style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:3rem"><div class="wrapped-empty-icon">🗓</div><h3>Sin actividad en ${d.año}</h3><p style="font-size:0.82rem">No agregaste ningún item este año. Prueba con otro año.</p></div>`;
+        return;
+    }
+
+    body.innerHTML = heroHTML(d) + seccionesHTML(d);
+
+    // Animar barras después de render
+    setTimeout(() => {
+        document.querySelectorAll(".wrapped-cat-bar[data-pct]").forEach(bar => {
+            bar.style.width = bar.dataset.pct + "%";
+        });
+    }, 100);
+}
+
+function heroHTML(d) {
+    const añosBtns = (d.añosDisponibles ?? []).map(a => `
+        <button class="wrapped-año-btn ${a === d.año ? "activo" : ""}" onclick="cargarWrapped(${a})">${a}</button>
+    `).join("");
+
+    return `
+    <div class="wrapped-hero">
+        <div class="wrapped-hero-año">${d.año}</div>
+        <div class="wrapped-hero-sub">Tu año en NEXUS</div>
+        ${d.total ? `<div class="wrapped-hero-total">Agregaste <span>${d.total}</span> elemento${d.total !== 1 ? "s" : ""}</div>` : ""}
+        ${añosBtns ? `<div class="wrapped-año-select">${añosBtns}</div>` : ""}
+    </div>`;
+}
+
+function seccionesHTML(d) {
+    let html = "";
+
+    // ── Categoría más activa ─────────────────────────
+    if (d.categoriaMasActiva) {
+        const [tipo, cnt] = d.categoriaMasActiva;
+        const cfg   = CONFIG[tipo] ?? {};
+        const color = cfg.color ?? "#888";
+        html += `
+        <div class="wrapped-card" style="border-color:${color}30">
+            <div class="wrapped-card-label">Tu categoría estrella</div>
+            <div style="display:flex;align-items:center;gap:0.75rem">
+                ${tipoSVG(tipo, 36)}
+                <div>
+                    <div class="wrapped-card-titulo" style="color:${color}">${cfg.label?.slice(2) ?? tipo}</div>
+                    <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--muted)">${cnt} elemento${cnt !== 1 ? "s" : ""} agregado${cnt !== 1 ? "s" : ""}</div>
+                </div>
+            </div>
+        </div>`;
+    }
+
+    // ── Por categoría ────────────────────────────────
+    const catEntries = Object.entries(d.porCategoria).sort((a,b) => b[1]-a[1]);
+    const maxCat     = catEntries[0]?.[1] ?? 1;
+    if (catEntries.length > 1) {
+        const rows = catEntries.map(([tipo, cnt]) => {
+            const cfg   = CONFIG[tipo] ?? {};
+            const color = cfg.color ?? "#888";
+            const pct   = Math.round((cnt / maxCat) * 100);
+            return `
+            <div class="wrapped-cat-row">
+                <div class="wrapped-cat-label">
+                    ${tipoSVG(tipo, 14)}
+                    <span>${cfg.label?.slice(2) ?? tipo}</span>
+                </div>
+                <div class="wrapped-cat-bar-wrap">
+                    <div class="wrapped-cat-bar" data-pct="${pct}" style="width:0%;background:${color}"></div>
+                </div>
+                <div class="wrapped-cat-num">${cnt}</div>
+            </div>`;
+        }).join("");
+        html += `<div class="wrapped-card"><div class="wrapped-card-label">Desglose por categoría</div><div class="wrapped-cats">${rows}</div></div>`;
+    }
+
+    // ── Completados vs en progreso ───────────────────
+    html += `
+    <div class="wrapped-card">
+        <div class="wrapped-card-label">Estado de tu colección</div>
+        <div class="wrapped-stats-duo">
+            <div class="wrapped-stat-big">
+                <div class="wrapped-stat-big-num" style="color:#22c55e">${d.completados}</div>
+                <div class="wrapped-stat-big-label">Completados</div>
+            </div>
+            <div class="wrapped-stat-big">
+                <div class="wrapped-stat-big-num" style="color:var(--accent)">${d.enProgreso}</div>
+                <div class="wrapped-stat-big-label">En progreso</div>
+            </div>
+        </div>
+    </div>`;
+
+    // ── Top valorados ────────────────────────────────
+    if (d.topValorados?.length) {
+        const LABELS = {5:"Me Encanta",4:"Me gustó",3:"Indiferente",2:"No me gustó",1:"Pésimo"};
+        const COLORS = {5:"#00c853",4:"#64dd17",3:"#ffd600",2:"#ff6d00",1:"#d50000"};
+        const items = d.topValorados.map((it, i) => {
+            const cfg   = CONFIG[it.tipo] ?? {};
+            const color = cfg.color ?? "#888";
+            return `
+            <div class="wrapped-top-item" onclick="window.location.href='/pages/item.html?id=${it.id}'" style="--hc:${color}">
+                <div class="wrapped-top-num" style="color:${i===0?'var(--accent)':'var(--muted)'}">${i+1}</div>
+                <div class="wrapped-top-poster">
+                    ${it.imagen ? `<img src="${it.imagen}" alt="">` : tipoEmoji(it.tipo)}
+                </div>
+                <div class="wrapped-top-info">
+                    <div class="wrapped-top-titulo">${esc(it.titulo)}</div>
+                    <div class="wrapped-top-meta">${cfg.label?.slice(2) ?? it.tipo}${it.anio ? " · " + it.anio : ""}</div>
+                </div>
+                <div class="wrapped-val-badge" style="background:${COLORS[it.valoracion]}20;color:${COLORS[it.valoracion]}">${LABELS[it.valoracion] ?? "—"}</div>
+            </div>`;
+        }).join("");
+        html += `<div class="wrapped-card"><div class="wrapped-card-label">Tus favoritos del año</div><div class="wrapped-top-list">${items}</div></div>`;
+    }
+
+    // ── Top géneros ──────────────────────────────────
+    if (d.topGeneros?.length) {
+        const maxG   = d.topGeneros[0][1];
+        const chips  = d.topGeneros.map(([g, cnt], i) => {
+            const opacidad = Math.max(0.4, 1 - i * 0.15);
+            return `<div class="wrapped-genero-chip" style="border-color:rgba(232,255,71,${opacidad * 0.4});background:rgba(232,255,71,${opacidad * 0.08});color:rgba(232,255,71,${opacidad});font-size:${0.85 - i * 0.04}rem">${esc(g)} <span style="opacity:0.5;font-size:0.7em">${cnt}</span></div>`;
+        }).join("");
+        html += `<div class="wrapped-card"><div class="wrapped-card-label">Tus géneros más consumidos</div><div class="wrapped-generos">${chips}</div></div>`;
+    }
+
+    // ── Más antiguo y más reciente ───────────────────
+    if (d.masAntiguo || d.masReciente) {
+        const destac = (item, sublabel) => {
+            if (!item) return `<div class="wrapped-destac-item" style="opacity:0.3;cursor:default"><div class="wrapped-destac-info"><div class="wrapped-destac-sublabel">${sublabel}</div><div class="wrapped-destac-titulo" style="color:var(--muted)">Sin datos</div></div></div>`;
+            const cfg   = CONFIG[item.tipo] ?? {};
+            const color = cfg.color ?? "#888";
+            return `
+            <div class="wrapped-destac-item" onclick="window.location.href='/pages/item.html?id=${item.id}'" style="border-color:${color}30">
+                <div class="wrapped-destac-poster">
+                    ${item.imagen ? `<img src="${item.imagen}" alt="">` : tipoEmoji(item.tipo)}
+                </div>
+                <div class="wrapped-destac-info">
+                    <div class="wrapped-destac-sublabel">${sublabel}</div>
+                    <div class="wrapped-destac-titulo">${esc(item.titulo)}</div>
+                    <div class="wrapped-destac-anio" style="color:${color}">${item.anio}</div>
+                </div>
+            </div>`;
+        };
+        html += `
+        <div class="wrapped-card">
+            <div class="wrapped-card-label">Extremos de tu colección</div>
+            <div class="wrapped-destac-grid">
+                ${destac(d.masReciente, "Más reciente")}
+                ${destac(d.masAntiguo, "Más antiguo")}
+            </div>
+        </div>`;
+    }
+
+    return html;
+}
+
+function esc(str) {
+    return String(str ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    const user = window._wrappedUser;
+    if (user) cargarWrapped(new Date().getFullYear());
+});
+</script>
+</body>
+</html>
