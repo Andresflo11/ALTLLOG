@@ -796,26 +796,22 @@ app.get('/wrapped/:userId/:anio', async (req, res) => {
     try {
         const { userId, anio } = req.params;
         const año = parseInt(anio);
-
-        // Detectar si es admin
         const usuarioRow = await dbGet(`SELECT rol FROM usuarios WHERE id = ?`, [userId]);
         const esAdmin    = usuarioRow?.rol === 'admin';
 
         let items = [];
 
         if (esAdmin) {
-            // Admin: usa todos los items filtrados por año de la fecha del item
             const rows = await dbAll(
-                `SELECT * FROM items WHERE strftime('%Y', fecha) = ?`,
-                [String(año)]
+                `SELECT * FROM items WHERE strftime('%Y', fecha) = ?`, [String(año)]
             );
             items = rows.map(i => ({
                 ...i,
                 generos:    i.generos    ? JSON.parse(i.generos)    : [],
-                titulos_alt: i.titulos_alt ? JSON.parse(i.titulos_alt) : [],
+                temporadas: i.temporadas ? JSON.parse(i.temporadas) : [],
+                tomos:      i.tomos      ? JSON.parse(i.tomos)      : [],
             }));
         } else {
-            // Usuario normal: usa dashboard_usuario con fecha_agregado
             const dashItems = await dbAll(
                 `SELECT items.*, dashboard_usuario.fecha_agregado
                  FROM items
@@ -824,54 +820,123 @@ app.get('/wrapped/:userId/:anio', async (req, res) => {
                  AND strftime('%Y', dashboard_usuario.fecha_agregado) = ?`,
                 [userId, String(año)]
             );
-
-            const progRows = await dbAll(
-                `SELECT * FROM usuario_progreso WHERE usuario_id = ?`, [userId]
-            );
-            const progMap = {};
+            const progRows = await dbAll(`SELECT * FROM usuario_progreso WHERE usuario_id = ?`, [userId]);
+            const progMap  = {};
             progRows.forEach(r => { progMap[r.item_id] = r; });
 
             items = dashItems.map(i => ({
                 ...i,
                 generos:    i.generos    ? JSON.parse(i.generos)    : [],
-                titulos_alt: i.titulos_alt ? JSON.parse(i.titulos_alt) : [],
+                temporadas: i.temporadas ? JSON.parse(i.temporadas) : [],
+                tomos:      i.tomos      ? JSON.parse(i.tomos)      : [],
                 valoracion: progMap[i.id]?.valoracion ?? i.valoracion ?? 0,
                 estado:     progMap[i.id]?.estado     ?? i.estado    ?? null,
             }));
         }
 
-        // Stats por categoría
+        // ── Stats generales ──────────────────────────
+        const TIPOS = ["juegos","peliculas","series","animes","mangas","comics","libros"];
+        const COMPLETADOS_MAP = {
+            juegos: ["Completado"], peliculas: ["Vista"], series: ["Vista"],
+            animes: ["Vista"], mangas: ["Leído"], comics: ["Leído"], libros: ["Leído"]
+        };
+        const EN_PROGRESO_MAP = {
+            juegos: ["Jugando"], peliculas: [], series: ["Viendo"],
+            animes: ["Viendo"], mangas: ["Leyendo"], comics: ["Leyendo"], libros: ["Leyendo"]
+        };
+
         const porCategoria = {};
+        TIPOS.forEach(t => { porCategoria[t] = { total: 0, completados: 0, enProgreso: 0, pendiente: 0, abandonado: 0, items: [] }; });
         items.forEach(i => {
-            if (!porCategoria[i.tipo]) porCategoria[i.tipo] = 0;
-            porCategoria[i.tipo]++;
+            if (!porCategoria[i.tipo]) return;
+            const cat = porCategoria[i.tipo];
+            cat.total++;
+            cat.items.push(i);
+            if ((COMPLETADOS_MAP[i.tipo] ?? []).includes(i.estado)) cat.completados++;
+            else if ((EN_PROGRESO_MAP[i.tipo] ?? []).includes(i.estado)) cat.enProgreso++;
+            else if (i.estado === "Pendiente") cat.pendiente++;
+            else if (i.estado === "Abandonado") cat.abandonado++;
         });
 
-        // Categoría más activa
-        const categoriaMasActiva = Object.entries(porCategoria).sort((a,b) => b[1]-a[1])[0] ?? null;
+        // Filtrar solo categorías con items
+        const catActivas = Object.fromEntries(
+            Object.entries(porCategoria).filter(([,v]) => v.total > 0)
+        );
 
-        // Top 5 valorados
+        // Categoría más activa
+        const categoriaMasActiva = Object.entries(catActivas).sort((a,b) => b[1].total - a[1].total)[0]?.[0] ?? null;
+
+        // Top 5 valorados general
         const topValorados = [...items]
             .filter(i => i.valoracion > 0)
             .sort((a,b) => b.valoracion - a.valoracion)
-            .slice(0, 5);
+            .slice(0, 5)
+            .map(i => ({ id: i.id, titulo: i.titulo, imagen: i.imagen, tipo: i.tipo, valoracion: i.valoracion, anio: i.anio }));
 
-        // Géneros más consumidos
+        // Top valorado por categoría
+        const topPorCategoria = {};
+        Object.entries(catActivas).forEach(([tipo, cat]) => {
+            const top = [...cat.items]
+                .filter(i => i.valoracion > 0)
+                .sort((a,b) => b.valoracion - a.valoracion)
+                .slice(0, 3)
+                .map(i => ({ id: i.id, titulo: i.titulo, imagen: i.imagen, valoracion: i.valoracion, anio: i.anio }));
+            topPorCategoria[tipo] = top;
+        });
+
+        // Géneros más consumidos general y por categoría
         const generosCount = {};
+        const generosPorCat = {};
         items.forEach(i => {
+            if (!generosPorCat[i.tipo]) generosPorCat[i.tipo] = {};
             (i.generos || []).forEach(g => {
-                if (!generosCount[g]) generosCount[g] = 0;
-                generosCount[g]++;
+                if (!g) return;
+                generosCount[g] = (generosCount[g] || 0) + 1;
+                generosPorCat[i.tipo][g] = (generosPorCat[i.tipo][g] || 0) + 1;
             });
         });
-        const topGeneros = Object.entries(generosCount).sort((a,b) => b[1]-a[1]).slice(0, 5);
+        const topGeneros = Object.entries(generosCount).sort((a,b) => b[1]-a[1]).slice(0, 6);
+        const topGenerosPorCat = {};
+        Object.entries(generosPorCat).forEach(([tipo, gc]) => {
+            topGenerosPorCat[tipo] = Object.entries(gc).sort((a,b) => b[1]-a[1]).slice(0, 4);
+        });
 
-        // Completados vs en progreso
-        const COMPLETADOS = ["Completado","Vista","Leído","Visto"];
-        const completados = items.filter(i => COMPLETADOS.includes(i.estado)).length;
-        const enProgreso  = items.filter(i => ["Jugando","Viendo","Leyendo"].includes(i.estado)).length;
+        // Creadores más frecuentes
+        const creadoresCount = {};
+        items.forEach(i => {
+            if (i.creador) creadoresCount[i.creador] = (creadoresCount[i.creador] || 0) + 1;
+        });
+        const topCreadores = Object.entries(creadoresCount).sort((a,b) => b[1]-a[1]).slice(0, 5);
 
-        // Item más antiguo y más reciente por año de lanzamiento
+        // Episodios totales vistos (series/animes)
+        let episodiosTotales = 0;
+        items.forEach(i => {
+            if (["series","animes"].includes(i.tipo) && Array.isArray(i.temporadas)) {
+                const prog = typeof i.progreso === "string" ? JSON.parse(i.progreso || "{}") : (i.progreso || {});
+                const temp = i.temporadas[prog.temporada - 1];
+                if (temp) {
+                    const anterioRes = i.temporadas.slice(0, prog.temporada - 1).reduce((s,t) => s + (t.capitulos||0), 0);
+                    episodiosTotales += anterioRes + (prog.capitulo || 0);
+                }
+            }
+        });
+
+        // Capítulos de manga/cómic leídos
+        let capitulosTotales = 0;
+        items.forEach(i => {
+            if (["mangas","comics"].includes(i.tipo)) {
+                const pm = typeof i.progresoManga === "string" ? JSON.parse(i.progresoManga || "{}") : (i.progresoManga || {});
+                capitulosTotales += pm.capituloActual || 0;
+            }
+        });
+
+        // Páginas leídas (libros)
+        let paginasTotales = 0;
+        items.filter(i => i.tipo === "libros").forEach(i => {
+            paginasTotales += i.paginaActual || 0;
+        });
+
+        // Antiguo/reciente por lanzamiento
         const conAnio    = items.filter(i => i.anio);
         const masAntiguo  = conAnio.length ? conAnio.reduce((a,b) => a.anio < b.anio ? a : b) : null;
         const masReciente = conAnio.length ? conAnio.reduce((a,b) => a.anio > b.anio ? a : b) : null;
@@ -879,33 +944,48 @@ app.get('/wrapped/:userId/:anio', async (req, res) => {
         // Años disponibles
         let añosRows;
         if (esAdmin) {
-            añosRows = await dbAll(
-                `SELECT DISTINCT strftime('%Y', fecha) as año FROM items WHERE fecha IS NOT NULL ORDER BY año DESC`
-            );
+            añosRows = await dbAll(`SELECT DISTINCT strftime('%Y', fecha) as año FROM items WHERE fecha IS NOT NULL ORDER BY año DESC`);
         } else {
             añosRows = await dbAll(
-                `SELECT DISTINCT strftime('%Y', fecha_agregado) as año
-                 FROM dashboard_usuario WHERE usuario_id = ? AND fecha_agregado IS NOT NULL
-                 ORDER BY año DESC`,
+                `SELECT DISTINCT strftime('%Y', fecha_agregado) as año FROM dashboard_usuario WHERE usuario_id = ? AND fecha_agregado IS NOT NULL ORDER BY año DESC`,
                 [userId]
             );
         }
         const añosDisponibles = añosRows.map(r => parseInt(r.año)).filter(Boolean);
 
+        // Saga con más items ese año
+        const sagasCount = {};
+        items.forEach(i => { if (i.saga) sagasCount[i.saga] = (sagasCount[i.saga] || 0) + 1; });
+        const topSaga = Object.entries(sagasCount).sort((a,b) => b[1]-a[1])[0] ?? null;
+
+        // Racha: mes con más items
+        const porMes = {};
+        items.forEach(i => {
+            const fecha = i.fecha_agregado || i.fecha;
+            if (!fecha) return;
+            const mes = fecha.slice(0, 7); // YYYY-MM
+            porMes[mes] = (porMes[mes] || 0) + 1;
+        });
+        const mesPico = Object.entries(porMes).sort((a,b) => b[1]-a[1])[0] ?? null;
+
         res.json({
-            año,
-            total: items.length,
-            porCategoria,
+            año, total: items.length, esAdmin,
+            porCategoria: catActivas,
             categoriaMasActiva,
-            topValorados: topValorados.map(i => ({ id: i.id, titulo: i.titulo, imagen: i.imagen, tipo: i.tipo, valoracion: i.valoracion, anio: i.anio })),
-            topGeneros,
-            completados,
-            enProgreso,
+            topValorados, topPorCategoria,
+            topGeneros, topGenerosPorCat,
+            topCreadores, topSaga,
+            episodiosTotales, capitulosTotales, paginasTotales,
+            mesPico,
             masAntiguo:  masAntiguo  ? { id: masAntiguo.id,  titulo: masAntiguo.titulo,  imagen: masAntiguo.imagen,  anio: masAntiguo.anio,  tipo: masAntiguo.tipo  } : null,
             masReciente: masReciente ? { id: masReciente.id, titulo: masReciente.titulo, imagen: masReciente.imagen, anio: masReciente.anio, tipo: masReciente.tipo } : null,
             añosDisponibles
         });
     } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+app.get('/wrapped', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'wrapped.html'));
 });
 
 // ── Arrancar servidor ─────────────────────────────────────
