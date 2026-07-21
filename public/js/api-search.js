@@ -191,31 +191,34 @@ const API_ADAPTERS = {
         }
     },
 
-    // ── ANIMES → JIKAN ─────────────────────────────────────────
+     // ── ANIMES → MyAnimeList API oficial ────────────────────────
     animes: {
         color: "#2e51a2",
         emoji: "⛩",
         async buscar(query, signal) {
-            const url = `/api/jikan/anime?q=${encodeURIComponent(query)}`;
+            const url = `/api/mal/anime?q=${encodeURIComponent(query)}`;
             const r   = await fetch(url, { signal });
             const d   = await r.json();
-            return (d.data || []).map(a => ({
-                titulo:     a.title,  // título japonés en romaji (principal)
-                titulos_alt: [
-                    a.title_english,
-                    a.title_spanish
-                ].filter(Boolean).filter(t => t !== a.title), // alternativos: inglés y español si existen
-                imagen:     a.images?.jpg?.large_image_url || a.images?.jpg?.image_url || null,
-                anio:       a.year || (a.aired?.from ? new Date(a.aired.from).getFullYear() : null),
-                creador:    a.studios?.[0]?.name || null,
-                generos:    (a.genres || []).map(x => _mapGenreAnime(x.name)),
-                estadoSerie: _mapStatusAnime(a.status),
-                temporadas: _buildTemporadasAnime(a),
-                duracion:   a.episodes ? `${a.episodes} eps` : null,
-                meta:       `${a.type || "TV"} · ${a.episodes ? a.episodes + " eps" : "—"} · ⭐ ${a.score?.toFixed(1) || "—"}`,
-                badge:      a.type || null,
-                rawData:    a
-            }));
+            return (d.data || []).map(item => {
+                const a = item.node ?? {};
+                return {
+                    titulo:      a.title,
+                    titulos_alt: [
+                        a.alternative_titles?.en,
+                        a.alternative_titles?.ja
+                    ].filter(Boolean).filter(t => t !== a.title),
+                    imagen:      a.main_picture?.large || a.main_picture?.medium || null,
+                    anio:        a.start_date ? parseInt(a.start_date.split("-")[0]) : null,
+                    creador:     a.studios?.[0]?.name || null,
+                    generos:     (a.genres || []).map(x => _mapGenreAnime(x.name)),
+                    estadoSerie: _mapStatusAnime(a.status),
+                    temporadas:  _buildTemporadasAnime(a),
+                    duracion:    a.num_episodes ? `${a.num_episodes} eps` : null,
+                    meta:        `${a.media_type?.toUpperCase() || "TV"} · ${a.num_episodes ? a.num_episodes + " eps" : "—"} · ⭐ ${a.mean?.toFixed(1) || "—"}`,
+                    badge:       a.media_type ? a.media_type.toUpperCase() : null,
+                    rawData:     a
+                };
+            });
         }
     },
 
@@ -249,31 +252,38 @@ const API_ADAPTERS = {
         }
     },
 
-    // ── MANGAS → JIKAN ─────────────────────────────────────────
+     // ── MANGAS → MyAnimeList API oficial ────────────────────────
     mangas: {
         color: "#e91e63",
         emoji: "📕",
         async buscar(query, signal) {
-            const url = `/api/jikan/manga?q=${encodeURIComponent(query)}`;
+            const url = `/api/mal/manga?q=${encodeURIComponent(query)}`;
             const r   = await fetch(url, { signal });
             const d   = await r.json();
-            return (d.data || []).map(m => ({
-                titulo:     m.title,  // título japonés en romaji (principal)
-                titulos_alt: [
-                    m.title_english,
-                    m.title_spanish
-                ].filter(Boolean).filter(t => t !== m.title), // alternativos: inglés y español si existen
-                imagen:     m.images?.jpg?.large_image_url || m.images?.jpg?.image_url || null,
-                anio:       m.published?.from ? new Date(m.published.from).getFullYear() : null,
-                creador:    m.authors?.[0]?.name || null,
-                generos:    (m.genres || []).map(x => _mapGenreManga(x.name)),
-                estadoSerie: _mapStatusManga(m.status),
-                tomos:      _buildTomosManga(m),
-                duracion:   m.volumes ? `${m.volumes} vols.` : (m.chapters ? `${m.chapters} caps.` : null),
-                meta:       `${m.type || "Manga"} · ${m.volumes ? m.volumes + " vols" : "—"} · ⭐ ${m.score?.toFixed(1) || "—"}`,
-                badge:      m.type || null,
-                rawData:    m
-            }));
+            return (d.data || []).map(item => {
+                const m     = item.node ?? {};
+                const autor = m.authors?.[0]?.node;
+                const nombreAutor = autor
+                    ? `${autor.first_name || ""} ${autor.last_name || ""}`.trim() || null
+                    : null;
+                return {
+                    titulo:      m.title,
+                    titulos_alt: [
+                        m.alternative_titles?.en,
+                        m.alternative_titles?.ja
+                    ].filter(Boolean).filter(t => t !== m.title),
+                    imagen:      m.main_picture?.large || m.main_picture?.medium || null,
+                    anio:        m.start_date ? parseInt(m.start_date.split("-")[0]) : null,
+                    creador:     nombreAutor,
+                    generos:     (m.genres || []).map(x => _mapGenreManga(x.name)),
+                    estadoSerie: _mapStatusManga(m.status),
+                    tomos:       _buildTomosManga(m),
+                    duracion:    m.num_volumes ? `${m.num_volumes} vols.` : (m.num_chapters ? `${m.num_chapters} caps.` : null),
+                    meta:        `${m.media_type?.toUpperCase() || "Manga"} · ${m.num_volumes ? m.num_volumes + " vols" : "—"} · ⭐ ${m.mean?.toFixed(1) || "—"}`,
+                    badge:       m.media_type ? m.media_type.toUpperCase() : null,
+                    rawData:     m
+                };
+            });
         }
     },
 
@@ -446,43 +456,42 @@ function _mapGenreManga(name) {
     return _mapGenreAnime(name);
 }
 
-// Estado de serie Jikan → estado del proyecto
+// Estado de serie MAL API → estado del proyecto
 function _mapStatusAnime(status) {
     if (!status) return null;
-    const s = status.toLowerCase();
-    if (s.includes("currently airing") || s.includes("publishing")) return "En emisión";
-    if (s.includes("finished"))   return "Finalizada";
-    if (s.includes("not yet"))    return "Temporada confirmada";
+    if (status === "currently_airing") return "En emisión";
+    if (status === "finished_airing")  return "Finalizada";
+    if (status === "not_yet_aired")    return "Temporada confirmada";
     return "En emisión";
 }
 
 function _mapStatusManga(status) {
     if (!status) return null;
-    const s = status.toLowerCase();
-    if (s.includes("publishing") || s.includes("ongoing")) return "Publicación";
-    if (s.includes("finished") || s.includes("complete"))  return "Finalizada";
-    if (s.includes("hiatus"))    return "Temporada sin confirmar";
+    if (status === "currently_publishing") return "Publicación";
+    if (status === "finished")             return "Finalizada";
+    if (status === "not_yet_published")    return "Temporada confirmada";
+    if (status === "on_hiatus")            return "Temporada sin confirmar";
     return "Publicación";
 }
 
-// Construir estructura de temporadas desde anime Jikan
+// Construir estructura de temporadas desde anime MAL API
 function _buildTemporadasAnime(a) {
-    if (!a.episodes) return null;
+    if (!a.num_episodes) return null;
     return [{
         tipo:      "Temporada",
-        nombre:    a.title_spanish || a.title_english || a.title,
-        episodios: a.episodes
+        nombre:    a.alternative_titles?.en || a.title,
+        episodios: a.num_episodes
     }];
 }
 
-// Construir estructura básica de tomos desde manga Jikan
+// Construir estructura básica de tomos desde manga MAL API
 function _buildTomosManga(m) {
-    if (!m.volumes) return null;
+    if (!m.num_volumes) return null;
     const tomos = [];
-    for (let i = 1; i <= Math.min(m.volumes, 50); i++) {
+    for (let i = 1; i <= Math.min(m.num_volumes, 50); i++) {
         tomos.push({
             nombre:     `Vol. ${i}`,
-            capitulos:  m.chapters ? Math.ceil(m.chapters / m.volumes) : null
+            capitulos:  m.num_chapters ? Math.ceil(m.num_chapters / m.num_volumes) : null
         });
     }
     return tomos;

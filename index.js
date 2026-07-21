@@ -745,14 +745,26 @@ app.get('/api/tmdb/tv', async (req, res) => {
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// ── Proxy Jikan (MyAnimeList) — evita CORS y añade reintentos ──
-app.get('/api/jikan/:tipo', async (req, res) => {
+// ── Proxy MyAnimeList API oficial — evita CORS, oculta el Client ID y añade reintentos ──
+app.get('/api/mal/:tipo', async (req, res) => {
     try {
         const { tipo } = req.params; // "anime" o "manga"
         const query    = req.query.q;
         if (!query) return res.json({ data: [] });
+        if (!['anime', 'manga'].includes(tipo)) return res.json({ data: [] });
 
-        const url = `https://api.jikan.moe/v4/${tipo}?q=${encodeURIComponent(query)}&limit=8&sfw=true`;
+        const clientId = process.env.MAL_CLIENT_ID;
+        if (!clientId) {
+            console.warn('MAL_CLIENT_ID no configurado en .env');
+            return res.json({ data: [] });
+        }
+
+        const camposAnime = 'id,title,main_picture,alternative_titles,start_date,genres,studios,num_episodes,status,mean,media_type';
+        const camposManga = 'id,title,main_picture,alternative_titles,start_date,genres,authors{first_name,last_name},num_volumes,num_chapters,status,mean,media_type';
+        const campos      = tipo === 'anime' ? camposAnime : camposManga;
+
+        const params = new URLSearchParams({ q: query, limit: '15', fields: campos, nsfw: 'true' });
+        const url    = `https://api.myanimelist.net/v2/${tipo}?${params.toString()}`;
 
         // Hasta 3 intentos con timeout de 8s cada uno
         let ultimoError;
@@ -760,7 +772,10 @@ app.get('/api/jikan/:tipo', async (req, res) => {
             try {
                 const controller = new AbortController();
                 const timeout    = setTimeout(() => controller.abort(), 8000);
-                const r          = await fetch(url, { signal: controller.signal });
+                const r = await fetch(url, {
+                    signal:  controller.signal,
+                    headers: { 'X-MAL-Client-ID': clientId }
+                });
                 clearTimeout(timeout);
                 if (r.ok) {
                     const d = await r.json();
@@ -772,8 +787,7 @@ app.get('/api/jikan/:tipo', async (req, res) => {
                 if (intento < 2) await new Promise(r => setTimeout(r, 1000 * (intento + 1)));
             }
         }
-        // Si todos los intentos fallaron, devolver array vacío en vez de error
-        console.warn(`Jikan falló tras 3 intentos: ${ultimoError}`);
+        console.warn(`MAL API falló tras 3 intentos: ${ultimoError}`);
         res.json({ data: [] });
     } catch (err) {
         res.json({ data: [] });
@@ -997,3 +1011,4 @@ initDB().then(() => {
     console.error('Error al inicializar la BD:', err);
     process.exit(1);
 });
+
