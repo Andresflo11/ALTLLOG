@@ -174,6 +174,92 @@
 .item-saga-carrusel::-webkit-scrollbar { height: 3px; }
 .item-saga-carrusel::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
 
+/* ── Línea de tiempo de saga (una fila por categoría) ─── */
+.saga-tl-wrap {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 0.5rem;
+}
+.saga-tl-track {
+  position: relative;
+  width: 100%;
+  padding: 0 55px;
+  box-sizing: border-box;
+}
+.saga-tl-row {
+  position: relative;
+  height: 168px;
+  margin-bottom: 10px;
+}
+.saga-tl-row-label {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.saga-tl-row-line {
+  position: absolute;
+  top: 138px; left: 0; right: 0;
+  height: 1px;
+}
+.saga-tl-barra {
+  position: absolute;
+  top: 136px;
+  height: 4px;
+  border-radius: 99px;
+  opacity: 0.55;
+  transform: translateX(0);
+}
+.saga-tl-item {
+  position: absolute;
+  top: 28px;
+  width: 80px;
+  transform: translateX(-50%);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.saga-tl-item:hover { transform: translateX(-50%) translateY(-3px); }
+.saga-tl-item.actual { cursor: default; }
+.saga-tl-item.actual:hover { transform: translateX(-50%); }
+.saga-tl-item::after {
+  content: ''; position: absolute; left: 50%; top: 104px; width: 1px; height: 12px;
+  background: var(--border2); transform: translateX(-50%);
+}
+.saga-tl-poster {
+  width: 80px; height: 104px; border-radius: 8px;
+  overflow: hidden; position: relative;
+  background: var(--surface2);
+  border: 2px solid transparent;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem;
+}
+.saga-tl-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.saga-tl-tag {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: rgba(8,10,15,0.75); backdrop-filter: blur(4px);
+  padding: 3px 4px; text-align: center;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.58rem; color: #fff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.saga-tl-anio-grupo {
+  position: absolute;
+  transform: translateX(-50%);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
 .saga-card {
   flex-shrink: 0; width: 115px; scroll-snap-align: start;
   cursor: pointer; transition: transform 0.18s;

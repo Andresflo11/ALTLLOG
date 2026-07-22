@@ -262,7 +262,9 @@ function renderColumnaDerecha(color) {
   if (item.relacionados?.length) col.appendChild(buildSeccionRelacionados(color));
 }
 
-// ── Saga — carrusel horizontal ────────────────────────────
+// ── Saga — línea de tiempo (una fila por categoría) ────────
+
+const _SAGA_TIPOS_ORDEN = ["juegos", "peliculas", "series", "animes", "mangas", "comics", "libros"];
 
 async function renderSeccionSaga(col, color) {
   const sec = document.createElement("div");
@@ -280,67 +282,186 @@ async function renderSeccionSaga(col, color) {
           onclick="cambiarModoSaga('cronologico')">Cronológico</button>
       </div>
     </div>
-    <div class="item-saga-carrusel" id="saga-carrusel">
-      <div style="color:var(--muted);font-size:0.78rem;padding:0.25rem 0">Cargando saga...</div>
+    <div class="saga-tl-wrap" id="saga-tl-wrap">
+      <div style="color:var(--muted);font-size:0.78rem;padding:0.25rem 0">Cargando línea de tiempo...</div>
     </div>`;
   col.appendChild(sec);
 
   try {
     const res  = await fetch(`/items`);
     const todo = await res.json();
-    window._sagaCache = todo.filter(i =>
-      i.saga === item.saga && (i.ordenPublicacion != null || i.ordenCronologico != null)
-    );
-    renderCarruselSaga(window._sagaCache, color);
+    window._sagaCache = todo.filter(i => i.saga === item.saga);
+    renderLineaTiempoSaga(window._sagaCache, color);
   } catch {
-    const c = document.getElementById("saga-carrusel");
+    const c = document.getElementById("saga-tl-wrap");
     if (c) c.innerHTML = `<div style="color:var(--muted);font-size:0.78rem">No se pudo cargar la saga</div>`;
   }
 }
 
-function renderCarruselSaga(items, color) {
-  const carrusel = document.getElementById("saga-carrusel");
-  if (!carrusel) return;
+// Construye la lista de "segmentos" (una temporada, un tomo, o un item entero
+// si no tiene ninguno) con su rango inicio-fin según el modo activo.
+function construirSegmentosSaga(items, modo) {
+  const campoIni = modo === "cronologico" ? "cronoInicio" : "pubInicio";
+  const campoFin = modo === "cronologico" ? "cronoFin"    : "pubFin";
+  const segmentos = [];
 
-  const campo    = modoSaga === "cronologico" ? "ordenCronologico" : "ordenPublicacion";
-  const ordenados = [...items].filter(i => i[campo] != null).sort((a, b) => a[campo] - b[campo]);
+  items.forEach(it => {
+    const cfg2 = CONFIG[it.tipo];
+    if (!cfg2) return;
 
-  if (!ordenados.length) {
-    carrusel.innerHTML = `<div style="color:var(--muted);font-size:0.78rem">Sin entradas con orden definido</div>`;
+    if (cfg2.usaEpisodios && Array.isArray(it.temporadas) && it.temporadas.length) {
+      const idxActual = it.id === item.id ? (item.progreso?.temporada ?? 1) - 1 : -1;
+      it.temporadas.forEach((t, idx) => {
+        const ini = t[campoIni], fin = t[campoFin];
+        if (ini == null || fin == null) return;
+        const label = t.tipo === "ova"      ? `OVA ${t.numero}`
+                    : t.tipo === "especial" ? `Especial ${t.numero}`
+                    : t.tipo === "pelicula" ? `Película ${t.numero}`
+                    : t.tipo === "ona"      ? `ONA ${t.numero}`
+                    : `Temp ${t.numero}`;
+        segmentos.push({
+          itemId: it.id, tipo: it.tipo,
+          imagen: t.imagen || it.imagen || null,
+          label, anio: t.anio ?? null,
+          inicio: ini, fin: fin,
+          esActual: it.id === item.id && idx === idxActual
+        });
+      });
+    } else if (cfg2.usaTomos && Array.isArray(it.tomos) && it.tomos.length) {
+      const capActualItem = it.progresoManga?.capituloActual ?? 0;
+      const idxActualTomo = it.tomos.findIndex(t => capActualItem >= t.capituloInicio && capActualItem <= t.capituloFin);
+      const tomoLabel = cfg2.tomoLabel ? "Vol." : "Tomo";
+      it.tomos.forEach((t, idx) => {
+        const ini = t[campoIni], fin = t[campoFin];
+        if (ini == null || fin == null) return;
+        segmentos.push({
+          itemId: it.id, tipo: it.tipo,
+          imagen: t.imagen || it.imagen || null,
+          label: `${tomoLabel} ${t.numero}`, anio: t.anio ?? null,
+          inicio: ini, fin: fin,
+          esActual: it.id === item.id && idx === idxActualTomo
+        });
+      });
+    } else {
+      const ini = it[campoIni], fin = it[campoFin];
+      if (ini == null || fin == null) return;
+      segmentos.push({
+        itemId: it.id, tipo: it.tipo,
+        imagen: it.imagen || null,
+        label: cfg2.label?.slice(2)?.trim() ?? it.tipo, anio: it.anio ?? null,
+        inicio: ini, fin: fin,
+        esActual: it.id === item.id
+      });
+    }
+  });
+
+  segmentos.sort((a, b) => a.inicio - b.inicio);
+  segmentos.forEach((s, i) => { s._idx = i; });
+  return segmentos;
+}
+
+function renderLineaTiempoSaga(items, color) {
+  const wrap = document.getElementById("saga-tl-wrap");
+  if (!wrap) return;
+
+  const segmentos = construirSegmentosSaga(items, modoSaga);
+  if (!segmentos.length) {
+    wrap.innerHTML = `<div style="color:var(--muted);font-size:0.78rem;padding:0.25rem 0">
+      Sin datos de línea de tiempo ${modoSaga === "cronologico" ? "cronológica" : "de publicación"} — añade rangos de inicio/fin al editar cada título.
+    </div>`;
     return;
   }
 
-  carrusel.innerHTML = ordenados.map(entry => {
-    const esActual = entry.id === item.id;
-    const cfg2     = CONFIG[entry.tipo];
-    const c2       = cfg2?.color ?? "#888";
-    const num      = entry[campo];
+  // Posiciones por RANKING de puntos distintos (no proporcional al valor numérico)
+  // — así los huecos grandes entre puntos no separan visualmente las cards.
+  const todosValores = [...new Set(segmentos.flatMap(s => [s.inicio, s.fin]))].sort((a, b) => a - b);
+  const totalPos = Math.max(todosValores.length - 1, 1);
+  const pct = v => (todosValores.indexOf(v) / totalPos) * 100;
 
-    return `<div class="saga-card ${esActual ? "saga-card-actual" : ""}"
-        onclick="${esActual ? "" : `window.location.href='/pages/item.html?id=${entry.id}'`}">
-        <div class="saga-poster" style="border-color:${esActual ? color : "transparent"}">
-          ${entry.imagen
-            ? `<img src="${esc(entry.imagen)}" alt="${esc(entry.titulo)}">`
-            : `<span style="color:${c2}">${cfg2?.label.split(" ")[0] ?? "?"}</span>`}
-          <div class="saga-num-badge">${num}</div>
-          ${esActual ? `<div class="saga-aqui-badge" style="color:${color};border-color:${color}50">← aquí</div>` : ""}
+  const tiposPresentes = _SAGA_TIPOS_ORDEN.filter(t => segmentos.some(s => s.tipo === t));
+
+  const filasHTML = tiposPresentes.map(t => {
+    const segsFila  = segmentos.filter(s => s.tipo === t);
+    const cfg2      = CONFIG[t];
+    const colorFila = cfg2?.color ?? color;
+
+    const nodosHTML = segsFila.map(s => {
+      const left  = pct(s.inicio);
+      const width = Math.max(pct(s.fin) - pct(s.inicio), 0.6);
+      return `
+      <div class="saga-tl-barra" style="left:${left}%;width:${width}%;background:${colorFila}"></div>
+      <div class="saga-tl-item ${s.esActual ? "actual" : ""}"
+          data-seg-idx="${s._idx}" style="left:${left}%"
+          ${s.esActual ? "" : `onclick="window.location.href='/pages/item.html?id=${s.itemId}'"`}>
+          <div class="saga-tl-poster" style="border-color:${s.esActual ? colorFila : "transparent"}">
+              ${s.imagen ? `<img src="${esc(s.imagen)}" alt="">` : `<span>${cfg2?.label.split(" ")[0] ?? "?"}</span>`}
+              <div class="saga-tl-tag">${esc(s.label)}</div>
+          </div>
+      </div>`;
+    }).join("");
+
+    return `<div class="saga-tl-row">
+        <div class="saga-tl-row-label" style="color:${colorFila};border-color:${colorFila}40;background:${colorFila}14">
+          ${tipoSVG(t, 12)}<span>${cfg2?.label.slice(2).trim() ?? t}</span>
         </div>
-        <div class="saga-info">
-          <div class="saga-tipo-label" style="color:${c2}">${cfg2?.label.slice(2).trim() ?? entry.tipo}</div>
-          <div class="saga-titulo" style="color:${esActual ? color : "var(--text)"}">${esc(entry.titulo)}</div>
-          ${entry.anio ? `<div class="saga-anio">${entry.anio}</div>` : ""}
-        </div>
+        <div class="saga-tl-row-line" style="background:${colorFila}30"></div>
+        ${nodosHTML}
       </div>`;
   }).join("");
 
-  // Scroll al item actual si no está al inicio
-  setTimeout(() => {
-    const idx = ordenados.findIndex(e => e.id === item.id);
-    if (idx > 2) {
-      const cards = carrusel.querySelectorAll(".saga-card");
-      cards[idx]?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-    }
-  }, 120);
+  const anchoTrack = Math.max(todosValores.length * 110, 500);
+  wrap.innerHTML = `<div class="saga-tl-track" id="saga-tl-track" style="min-width:${anchoTrack}px">
+    ${filasHTML}
+  </div>`;
+
+  if (modoSaga === "publicacion") {
+    setTimeout(() => {
+      const track = document.getElementById("saga-tl-track");
+      track?.querySelectorAll(".saga-tl-anio-grupo").forEach(el => el.remove());
+      tiposPresentes.forEach(t => {
+        const grupos = _agruparAniosLineaTiempo(segmentos.filter(s => s.tipo === t));
+        _posicionarAniosLineaTiempo(grupos);
+      });
+    }, 20);
+  }
+}
+
+// Agrupa segmentos consecutivos (dentro de una misma fila/categoría) que
+// comparten año, para pintar una sola etiqueta de año centrada sobre el grupo.
+function _agruparAniosLineaTiempo(segmentosFila) {
+  const grupos = [];
+  let actual = null;
+  segmentosFila.forEach(s => {
+    if (s.anio == null) { actual = null; return; }
+    if (actual && actual.anio === s.anio) actual.segmentos.push(s);
+    else { actual = { anio: s.anio, segmentos: [s] }; grupos.push(actual); }
+  });
+  return grupos;
+}
+
+// Mide las posiciones reales en pantalla de los pósters extremos de cada
+// grupo de año y centra la etiqueta entre ellos.
+function _posicionarAniosLineaTiempo(grupos) {
+  const track = document.getElementById("saga-tl-track");
+  if (!track) return;
+  const trackRect = track.getBoundingClientRect();
+
+  grupos.forEach(g => {
+    const primero = track.querySelector(`[data-seg-idx="${g.segmentos[0]._idx}"] .saga-tl-poster`);
+    const ultimo  = track.querySelector(`[data-seg-idx="${g.segmentos[g.segmentos.length - 1]._idx}"] .saga-tl-poster`);
+    if (!primero || !ultimo) return;
+    const r1 = primero.getBoundingClientRect();
+    const r2 = ultimo.getBoundingClientRect();
+    const centerPx = ((r1.left + r1.width / 2) + (r2.left + r2.width / 2)) / 2 - trackRect.left;
+    const topPx    = r1.bottom - trackRect.top + 4;
+
+    const label = document.createElement("div");
+    label.className = "saga-tl-anio-grupo";
+    label.style.left = `${centerPx}px`;
+    label.style.top  = `${topPx}px`;
+    label.textContent = g.anio;
+    track.appendChild(label);
+  });
 }
 
 function cambiarModoSaga(modo) {
@@ -352,10 +473,10 @@ function cambiarModoSaga(modo) {
   const activo = modo === "publicacion" ? btnPub : btnCron;
   if (activo) { activo.classList.add("activo"); activo.style.background=color; activo.style.color="#000"; activo.style.borderColor=color; }
 
-  if (window._sagaCache) renderCarruselSaga(window._sagaCache, color);
+  if (window._sagaCache) renderLineaTiempoSaga(window._sagaCache, color);
   else fetch(`/items`).then(r=>r.json()).then(todo => {
-    window._sagaCache = todo.filter(i => i.saga===item.saga && (i.ordenPublicacion!=null||i.ordenCronologico!=null));
-    renderCarruselSaga(window._sagaCache, color);
+    window._sagaCache = todo.filter(i => i.saga === item.saga);
+    renderLineaTiempoSaga(window._sagaCache, color);
   });
 }
 

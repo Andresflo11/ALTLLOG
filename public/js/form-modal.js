@@ -296,20 +296,30 @@ function buildFormModalCampos(t) {
     add(`<div class="number-wrap"><input type="number" name="ordenCronologico"
         placeholder="Orden cronológico" min="1" title="Nº en el orden cronológico de la saga"></div>`);
 
-    add(`<div style="grid-column:1/-1">
-        <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:var(--muted);
-            text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem">
-            Títulos alternativos
-            <span style="opacity:0.5;margin-left:0.4rem">(título en japonés, inglés, etc.)</span>
-        </div>
-        <div id="titulos-alt-container-new" style="display:flex;flex-direction:column;gap:0.35rem"></div>
-        <button type="button" onclick="agregarTituloAlt('new')"
-            style="margin-top:0.4rem;padding:0.35rem 0.9rem;border-radius:7px;
-            border:1px dashed var(--border2);background:transparent;color:var(--muted);
-            font-family:'DM Sans',sans-serif;font-size:0.8rem;cursor:pointer;width:100%">
-            + Añadir título alternativo
-        </button>
-    </div>`);
+    if (!cfg.usaEpisodios && !cfg.usaTomos) {
+        add(`<div style="grid-column:1/-1">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:var(--muted);
+                text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem">Línea de tiempo de la saga</div>
+            <div style="display:flex;gap:0.5rem">
+                <div style="flex:1">
+                    <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;color:var(--muted);
+                        text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.25rem">Publicación (inicio-fin)</div>
+                    <div style="display:flex;gap:0.3rem">
+                        <input type="number" name="pubInicio" placeholder="Inicio" step="0.1">
+                        <input type="number" name="pubFin" placeholder="Fin" step="0.1">
+                    </div>
+                </div>
+                <div style="flex:1">
+                    <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;color:var(--muted);
+                        text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.25rem">Cronológico (inicio-fin)</div>
+                    <div style="display:flex;gap:0.3rem">
+                        <input type="number" name="cronoInicio" placeholder="Inicio" step="0.1">
+                        <input type="number" name="cronoFin" placeholder="Fin" step="0.1">
+                    </div>
+                </div>
+            </div>
+        </div>`);
+    }
 
     // ══════════════════════════════════════════════
     // SECCIÓN 6 — LINKS
@@ -467,6 +477,17 @@ async function guardarFormModal(e, t) {
         titulos_alt: leerTitulosAlt('new'),
         imagenes:    leerImagenesFmm() ?? _extraerImagenesDeTemporadasTomos('new')
     };
+
+    if (!cfg.usaEpisodios && !cfg.usaTomos) {
+        nuevo.pubInicio   = parseFloat(form.pubInicio?.value);
+        nuevo.pubFin      = parseFloat(form.pubFin?.value);
+        nuevo.cronoInicio = parseFloat(form.cronoInicio?.value);
+        nuevo.cronoFin    = parseFloat(form.cronoFin?.value);
+        if (isNaN(nuevo.pubInicio))   nuevo.pubInicio   = null;
+        if (isNaN(nuevo.pubFin))      nuevo.pubFin      = null;
+        if (isNaN(nuevo.cronoInicio)) nuevo.cronoInicio = null;
+        if (isNaN(nuevo.cronoFin))    nuevo.cronoFin    = null;
+    }
 
     if (cfg.usalogros)       nuevo.logros      = form.logros?.value ?? "No tiene logros";
     if (cfg.usaEstadoSerie)  nuevo.estadoSerie = form.estadoSerie?.value || null;

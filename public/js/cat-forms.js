@@ -77,6 +77,27 @@ form.setAttribute("autocomplete", "off");
     add(`<input type="text" name="saga" placeholder="Saga / Franquicia (opcional)">`);
     add(`<input type="number" name="ordenPublicacion" placeholder="Nº en orden de publicación" min="1">`);
     add(`<input type="number" name="ordenCronologico" placeholder="Nº en orden cronológico" min="1">`);
+    if (!config.usaEpisodios && !config.usaTomos) {
+        add(`<div style="grid-column:1/-1">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem">Línea de tiempo de la saga</div>
+            <div style="display:flex;gap:0.5rem">
+                <div style="flex:1">
+                    <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.25rem">Publicación (inicio-fin)</div>
+                    <div style="display:flex;gap:0.3rem">
+                        <input type="number" name="pubInicio" placeholder="Inicio" step="0.1">
+                        <input type="number" name="pubFin" placeholder="Fin" step="0.1">
+                    </div>
+                </div>
+                <div style="flex:1">
+                    <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.25rem">Cronológico (inicio-fin)</div>
+                    <div style="display:flex;gap:0.3rem">
+                        <input type="number" name="cronoInicio" placeholder="Inicio" step="0.1">
+                        <input type="number" name="cronoFin" placeholder="Fin" step="0.1">
+                    </div>
+                </div>
+            </div>
+        </div>`);
+    }
 
     // Links
     add(`<div style="grid-column:1/-1">
@@ -158,6 +179,17 @@ async function agregarItem(e) {
         links:       leerLinksDelForm('inline'),
         titulos_alt: leerTitulosAlt('inline')
     };
+
+    if (!config.usaEpisodios && !config.usaTomos) {
+        nuevo.pubInicio   = parseFloat(form.pubInicio?.value);
+        nuevo.pubFin      = parseFloat(form.pubFin?.value);
+        nuevo.cronoInicio = parseFloat(form.cronoInicio?.value);
+        nuevo.cronoFin    = parseFloat(form.cronoFin?.value);
+        if (isNaN(nuevo.pubInicio))   nuevo.pubInicio   = null;
+        if (isNaN(nuevo.pubFin))      nuevo.pubFin      = null;
+        if (isNaN(nuevo.cronoInicio)) nuevo.cronoInicio = null;
+        if (isNaN(nuevo.cronoFin))    nuevo.cronoFin    = null;
+    }
 
     if (config.usaPlataforma) nuevo.plataforma = form.plataforma?.value.trim() || null;
     if (config.usalogros) nuevo.logros = form.logros?.value ?? 'No tiene logros';
@@ -423,6 +455,32 @@ function activarEdicionEnModal(id) {
                             style="width:100%;font-size:0.8rem">
                     </div>
                 </div>
+                <div style="display:flex;gap:0.5rem;align-items:center">
+                    <div style="flex:1">
+                        <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;
+                            color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;
+                            margin-bottom:0.25rem">Año</div>
+                        <input type="number" id="temp-anio-${i}" value="${t.anio ?? ""}" placeholder="Año" style="width:100%">
+                    </div>
+                    <div style="flex:2">
+                        <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;
+                            color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;
+                            margin-bottom:0.25rem">Línea publicación</div>
+                        <div style="display:flex;gap:0.3rem">
+                            <input type="number" id="temp-pub-inicio-${i}" value="${t.pubInicio ?? ""}" placeholder="Inicio" step="0.1" style="width:100%">
+                            <input type="number" id="temp-pub-fin-${i}" value="${t.pubFin ?? ""}" placeholder="Fin" step="0.1" style="width:100%">
+                        </div>
+                    </div>
+                    <div style="flex:2">
+                        <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;
+                            color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;
+                            margin-bottom:0.25rem">Línea cronológica</div>
+                        <div style="display:flex;gap:0.3rem">
+                            <input type="number" id="temp-crono-inicio-${i}" value="${t.cronoInicio ?? ""}" placeholder="Inicio" step="0.1" style="width:100%">
+                            <input type="number" id="temp-crono-fin-${i}" value="${t.cronoFin ?? ""}" placeholder="Fin" step="0.1" style="width:100%">
+                        </div>
+                    </div>
+                </div>
             </div>`).join("");
         temporadasHTML = `<div style="grid-column:1/-1">
             ${lbl("Temporadas / OVAs / Especiales / Películas / ONAs")}
@@ -490,6 +548,32 @@ function activarEdicionEnModal(id) {
                             value="${esc(t.imagen || imagenes[i] || "")}"
                             placeholder="URL imagen (opcional)"
                             style="width:100%;font-size:0.8rem">
+                    </div>
+                </div>
+                <div style="display:flex;gap:0.5rem;align-items:center">
+                    <div style="flex:1">
+                        <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;
+                            color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;
+                            margin-bottom:0.25rem">Año</div>
+                        <input type="number" id="tomo-anio-${i}" value="${t.anio ?? ""}" placeholder="Año" style="width:100%">
+                    </div>
+                    <div style="flex:2">
+                        <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;
+                            color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;
+                            margin-bottom:0.25rem">Línea publicación</div>
+                        <div style="display:flex;gap:0.3rem">
+                            <input type="number" id="tomo-pub-inicio-${i}" value="${t.pubInicio ?? ""}" placeholder="Inicio" step="0.1" style="width:100%">
+                            <input type="number" id="tomo-pub-fin-${i}" value="${t.pubFin ?? ""}" placeholder="Fin" step="0.1" style="width:100%">
+                        </div>
+                    </div>
+                    <div style="flex:2">
+                        <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;
+                            color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;
+                            margin-bottom:0.25rem">Línea cronológica</div>
+                        <div style="display:flex;gap:0.3rem">
+                            <input type="number" id="tomo-crono-inicio-${i}" value="${t.cronoInicio ?? ""}" placeholder="Inicio" step="0.1" style="width:100%">
+                            <input type="number" id="tomo-crono-fin-${i}" value="${t.cronoFin ?? ""}" placeholder="Fin" step="0.1" style="width:100%">
+                        </div>
                     </div>
                 </div>
             </div>`).join("");
@@ -689,6 +773,26 @@ function activarEdicionEnModal(id) {
                     value="${item.ordenCronologico ?? ""}" min="1">
             </div>
         </div>
+        ${(!config.usaEpisodios && !config.usaTomos) ? `
+        <div style="grid-column:1/-1">
+            ${lbl("Línea de tiempo de la saga")}
+            <div style="display:flex;gap:0.5rem">
+                <div style="flex:1">
+                    <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.25rem">Publicación (inicio-fin)</div>
+                    <div style="display:flex;gap:0.3rem">
+                        <input type="number" id="input-pub-inicio-${id}" value="${item.pubInicio ?? ""}" placeholder="Inicio" step="0.1">
+                        <input type="number" id="input-pub-fin-${id}" value="${item.pubFin ?? ""}" placeholder="Fin" step="0.1">
+                    </div>
+                </div>
+                <div style="flex:1">
+                    <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.25rem">Cronológico (inicio-fin)</div>
+                    <div style="display:flex;gap:0.3rem">
+                        <input type="number" id="input-crono-inicio-${id}" value="${item.cronoInicio ?? ""}" placeholder="Inicio" step="0.1">
+                        <input type="number" id="input-crono-fin-${id}" value="${item.cronoFin ?? ""}" placeholder="Fin" step="0.1">
+                    </div>
+                </div>
+            </div>
+        </div>` : ""}
         ${titulosAltHTML}
         ${relacionadosSection}
 
@@ -747,6 +851,16 @@ function guardarEdicionCompleta(id) {
 
     if (config.usaPlataforma) {
         actualizado.plataforma = leerPlataformasChips(id);
+    }
+    if (!config.usaEpisodios && !config.usaTomos) {
+        const pI = parseFloat(document.getElementById(`input-pub-inicio-${id}`)?.value);
+        const pF = parseFloat(document.getElementById(`input-pub-fin-${id}`)?.value);
+        const cI = parseFloat(document.getElementById(`input-crono-inicio-${id}`)?.value);
+        const cF = parseFloat(document.getElementById(`input-crono-fin-${id}`)?.value);
+        actualizado.pubInicio   = isNaN(pI) ? null : pI;
+        actualizado.pubFin      = isNaN(pF) ? null : pF;
+        actualizado.cronoInicio = isNaN(cI) ? null : cI;
+        actualizado.cronoFin    = isNaN(cF) ? null : cF;
     }
     if (config.usalogros)
         actualizado.logros = document.getElementById(`input-logros-${id}`)?.value ?? 'No tiene logros';
@@ -1147,6 +1261,34 @@ function agregarFilaTomo(modo) {
                     placeholder="URL imagen (opcional)"
                     style="width:100%;font-size:0.8rem">
             </div>
+        </div>
+
+        <!-- Fila 4: línea de tiempo -->
+        <div style="display:flex;gap:0.5rem;align-items:center">
+            <div style="flex:1">
+                <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;
+                    color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;
+                    margin-bottom:0.25rem">Año</div>
+                <input type="number" id="tomo-anio-${i}" placeholder="Año" style="width:100%">
+            </div>
+            <div style="flex:2">
+                <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;
+                    color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;
+                    margin-bottom:0.25rem">Línea publicación</div>
+                <div style="display:flex;gap:0.3rem">
+                    <input type="number" id="tomo-pub-inicio-${i}" placeholder="Inicio" step="0.1" style="width:100%">
+                    <input type="number" id="tomo-pub-fin-${i}" placeholder="Fin" step="0.1" style="width:100%">
+                </div>
+            </div>
+            <div style="flex:2">
+                <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;
+                    color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;
+                    margin-bottom:0.25rem">Línea cronológica</div>
+                <div style="display:flex;gap:0.3rem">
+                    <input type="number" id="tomo-crono-inicio-${i}" placeholder="Inicio" step="0.1" style="width:100%">
+                    <input type="number" id="tomo-crono-fin-${i}" placeholder="Fin" step="0.1" style="width:100%">
+                </div>
+            </div>
         </div>`;
 
     container.appendChild(div);
@@ -1199,8 +1341,23 @@ function leerTomosDeLForm(modo) {
         const inicio = parseInt(input.value);
         const fin    = parseInt(document.getElementById(`tomo-fin-${i}`)?.value);
         if (isNaN(inicio) || isNaN(fin)) return; // ignorar filas incompletas
-        const imagen = document.getElementById(`tomo-imagen-${i}`)?.value.trim() || null;
-        tomos.push({ numero: tomos.length + 1, capituloInicio: inicio, capituloFin: fin, imagen });
+        const imagen  = document.getElementById(`tomo-imagen-${i}`)?.value.trim() || null;
+        const anioVal = parseInt(document.getElementById(`tomo-anio-${i}`)?.value);
+        const pubIni  = parseFloat(document.getElementById(`tomo-pub-inicio-${i}`)?.value);
+        const pubFin  = parseFloat(document.getElementById(`tomo-pub-fin-${i}`)?.value);
+        const croIni  = parseFloat(document.getElementById(`tomo-crono-inicio-${i}`)?.value);
+        const croFin  = parseFloat(document.getElementById(`tomo-crono-fin-${i}`)?.value);
+        tomos.push({
+            numero:         tomos.length + 1,
+            capituloInicio: inicio,
+            capituloFin:    fin,
+            imagen,
+            anio:        isNaN(anioVal) ? null : anioVal,
+            pubInicio:   isNaN(pubIni)  ? null : pubIni,
+            pubFin:      isNaN(pubFin)  ? null : pubFin,
+            cronoInicio: isNaN(croIni)  ? null : croIni,
+            cronoFin:    isNaN(croFin)  ? null : croFin
+        });
     });
     return tomos.length ? tomos : null;
 }
@@ -1290,6 +1447,34 @@ function agregarFilaTemporada(modo) {
                     placeholder="URL imagen (opcional)"
                     style="width:100%;font-size:0.8rem">
             </div>
+        </div>
+
+        <!-- Fila 4: línea de tiempo -->
+        <div style="display:flex;gap:0.5rem;align-items:center">
+            <div style="flex:1">
+                <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;
+                    color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;
+                    margin-bottom:0.25rem">Año</div>
+                <input type="number" id="temp-anio-${i}" placeholder="Año" style="width:100%">
+            </div>
+            <div style="flex:2">
+                <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;
+                    color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;
+                    margin-bottom:0.25rem">Línea publicación</div>
+                <div style="display:flex;gap:0.3rem">
+                    <input type="number" id="temp-pub-inicio-${i}" placeholder="Inicio" step="0.1" style="width:100%">
+                    <input type="number" id="temp-pub-fin-${i}" placeholder="Fin" step="0.1" style="width:100%">
+                </div>
+            </div>
+            <div style="flex:2">
+                <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;
+                    color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;
+                    margin-bottom:0.25rem">Línea cronológica</div>
+                <div style="display:flex;gap:0.3rem">
+                    <input type="number" id="temp-crono-inicio-${i}" placeholder="Inicio" step="0.1" style="width:100%">
+                    <input type="number" id="temp-crono-fin-${i}" placeholder="Fin" step="0.1" style="width:100%">
+                </div>
+            </div>
         </div>`;
 
     container.appendChild(div);
@@ -1369,15 +1554,25 @@ function leerTemporadasDelForm(modo) {
         const tipoSel = document.getElementById(`temp-tipo-${i}`)?.value ?? "normal";
         const nombre  = document.getElementById(`temp-nombre-${i}`)?.value.trim() || null;
         const imagen  = document.getElementById(`temp-imagen-${i}`)?.value.trim() || null;
+        const anioVal = parseInt(document.getElementById(`temp-anio-${i}`)?.value);
+        const pubIni  = parseFloat(document.getElementById(`temp-pub-inicio-${i}`)?.value);
+        const pubFin  = parseFloat(document.getElementById(`temp-pub-fin-${i}`)?.value);
+        const croIni  = parseFloat(document.getElementById(`temp-crono-inicio-${i}`)?.value);
+        const croFin  = parseFloat(document.getElementById(`temp-crono-fin-${i}`)?.value);
         if (isNaN(caps) || caps < 1) return;
 
         contadores[tipoSel]++;
         temporadas.push({
-            numero:    contadores[tipoSel],
-            capitulos: caps,
-            tipo:      tipoSel,
-            nombre:    nombre,
-            imagen:    imagen
+            numero:      contadores[tipoSel],
+            capitulos:   caps,
+            tipo:        tipoSel,
+            nombre:      nombre,
+            imagen:      imagen,
+            anio:        isNaN(anioVal) ? null : anioVal,
+            pubInicio:   isNaN(pubIni)  ? null : pubIni,
+            pubFin:      isNaN(pubFin)  ? null : pubFin,
+            cronoInicio: isNaN(croIni)  ? null : croIni,
+            cronoFin:    isNaN(croFin)  ? null : croFin
         });
     });
     return temporadas.length ? temporadas : null;

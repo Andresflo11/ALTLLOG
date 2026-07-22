@@ -79,6 +79,10 @@ async function initDB() {
         `ALTER TABLE items ADD COLUMN links            TEXT`,
         `ALTER TABLE items ADD COLUMN titulos_alt      TEXT`,
         `ALTER TABLE items ADD COLUMN imagenes         TEXT`,
+        `ALTER TABLE items ADD COLUMN pubInicio        REAL`,
+        `ALTER TABLE items ADD COLUMN pubFin           REAL`,
+        `ALTER TABLE items ADD COLUMN cronoInicio      REAL`,
+        `ALTER TABLE items ADD COLUMN cronoFin         REAL`,
     ]) { try { await dbRun(sql); } catch (_) {} }
 
     // Migración opiniones en usuario_progreso
@@ -233,15 +237,17 @@ app.post('/items', async (req, res) => {
             paginasTotales,   paginaActual,
             valoracion, dlcs, tomos, progresoManga,
             saga, ordenPublicacion, ordenCronologico,
-            generos, creador, anio, duracion, links, titulos_alt
+            generos, creador, anio, duracion, links, titulos_alt,
+            pubInicio, pubFin, cronoInicio, cronoFin
         } = req.body;
 
         const sql = `INSERT INTO items
             (tipo, titulo, estado, fecha, imagen, imagenes, plataforma, logros, temporadas, progreso,
              estadoSerie, capitulosTotales, capituloActual, paginasTotales, paginaActual,
              valoracion, dlcs, tomos, progresoManga,
-             saga, ordenPublicacion, ordenCronologico, generos, creador, anio, duracion, links, titulos_alt
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+             saga, ordenPublicacion, ordenCronologico, generos, creador, anio, duracion, links, titulos_alt,
+             pubInicio, pubFin, cronoInicio, cronoFin
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
         const result = await dbRun(sql, [
             tipo, titulo, estado, fecha,
@@ -268,7 +274,11 @@ app.post('/items', async (req, res) => {
             anio     ?? null,
             duracion ?? null,
             JSON.stringify(links ?? null),
-            JSON.stringify(titulos_alt ?? null)
+            JSON.stringify(titulos_alt ?? null),
+            pubInicio   ?? null,
+            pubFin      ?? null,
+            cronoInicio ?? null,
+            cronoFin    ?? null
         ]);
         res.json({ id: Number(result.lastInsertRowid), message: 'Item añadido ✓' });
     } catch (err) { res.status(500).json({ error: err.message }); }
