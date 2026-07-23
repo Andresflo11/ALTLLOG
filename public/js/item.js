@@ -29,8 +29,8 @@ const params    = new URLSearchParams(window.location.search);
 const itemId    = parseInt(params.get("id"));
 let   item      = null;
 let   cfg       = null;
-let   tabActual = 0;
-let   modoSaga  = "publicacion";
+let tabActual = 0;
+let modoSaga  = "cronologico";
 
 // ── Carga ─────────────────────────────────────────────────
 
@@ -248,9 +248,18 @@ function renderColumnaDerecha(color) {
   
 
   // ── Progreso ──────────────────────────────────────────
+  // Si venimos desde la línea de tiempo de la saga con &temporada= o &tomo=,
+  // abrir directamente esa sección en vez del punto de progreso por defecto.
+  const paramTemporada = parseInt(params.get("temporada"));
+  const paramTomo      = parseInt(params.get("tomo"));
+  if (cfg.usaEpisodios && !isNaN(paramTemporada)) tabActual = Math.max(0, paramTemporada - 1);
+
   if (cfg.usaEpisodios && item.temporadas?.length)  col.appendChild(buildSeccionEpisodios(color));
-  if (cfg.usaTomos && item.tomos?.length)            col.appendChild(buildSeccionManga(color, undefined));
+  if (cfg.usaTomos && item.tomos?.length)            col.appendChild(buildSeccionManga(color, !isNaN(paramTomo) ? Math.max(0, paramTomo - 1) : undefined));
   if (cfg.usaCapitulos && item.capitulosTotales)     col.appendChild(buildSeccionCapitulos(color));
+
+  if (cfg.usaEpisodios && !isNaN(paramTemporada)) _actualizarPosterItem(tabActual);
+  else if (cfg.usaTomos && !isNaN(paramTomo))      _actualizarPosterItem(Math.max(0, paramTomo - 1));
 
   // ── Saga ──────────────────────────────────────────────
   if (item.saga) renderSeccionSaga(col, color);
@@ -274,12 +283,12 @@ async function renderSeccionSaga(col, color) {
       <div class="item-section-label" style="margin-bottom:0">
         Saga: <span style="color:${color};letter-spacing:0;font-size:0.72rem;font-weight:600">${esc(item.saga)}</span>
       </div>
-      <div class="item-saga-toggle">
-        <button id="saga-btn-pub" class="item-saga-btn activo"
+       <div class="item-saga-toggle">
+        <button id="saga-btn-cron" class="item-saga-btn activo"
           style="background:${color};color:#000;border-color:${color}"
-          onclick="cambiarModoSaga('publicacion')">Publicación</button>
-        <button id="saga-btn-cron" class="item-saga-btn"
           onclick="cambiarModoSaga('cronologico')">Cronológico</button>
+        <button id="saga-btn-pub" class="item-saga-btn"
+          onclick="cambiarModoSaga('publicacion')">Publicación</button>
       </div>
     </div>
     <div class="saga-tl-wrap" id="saga-tl-wrap">
@@ -324,7 +333,8 @@ function construirSegmentosSaga(items, modo) {
           imagen: t.imagen || it.imagen || null,
           label, anio: t.anio ?? null,
           inicio: ini, fin: fin,
-          esActual: it.id === item.id && idx === idxActual
+          esActual: it.id === item.id && idx === idxActual,
+          seccionTipo: "temporada", seccionIdx: idx
         });
       });
     } else if (cfg2.usaTomos && Array.isArray(it.tomos) && it.tomos.length) {
@@ -339,7 +349,8 @@ function construirSegmentosSaga(items, modo) {
           imagen: t.imagen || it.imagen || null,
           label: `${tomoLabel} ${t.numero}`, anio: t.anio ?? null,
           inicio: ini, fin: fin,
-          esActual: it.id === item.id && idx === idxActualTomo
+          esActual: it.id === item.id && idx === idxActualTomo,
+          seccionTipo: "tomo", seccionIdx: idx
         });
       });
     } else {
@@ -350,7 +361,8 @@ function construirSegmentosSaga(items, modo) {
         imagen: it.imagen || null,
         label: cfg2.label?.slice(2)?.trim() ?? it.tipo, anio: it.anio ?? null,
         inicio: ini, fin: fin,
-        esActual: it.id === item.id
+        esActual: it.id === item.id,
+        seccionTipo: null, seccionIdx: null
       });
     }
   });
@@ -388,12 +400,15 @@ function renderLineaTiempoSaga(items, color) {
     const nodosHTML = segsFila.map(s => {
       const left  = pct(s.inicio);
       const width = Math.max(pct(s.fin) - pct(s.inicio), 0.6);
+      const url   = s.seccionTipo === "temporada" ? `/pages/item.html?id=${s.itemId}&temporada=${s.seccionIdx + 1}`
+                  : s.seccionTipo === "tomo"       ? `/pages/item.html?id=${s.itemId}&tomo=${s.seccionIdx + 1}`
+                  : `/pages/item.html?id=${s.itemId}`;
       return `
       <div class="saga-tl-barra" style="left:${left}%;width:${width}%;background:${colorFila}"></div>
-      <div class="saga-tl-item ${s.esActual ? "actual" : ""}"
+      <div class="saga-tl-item"
           data-seg-idx="${s._idx}" style="left:${left}%"
-          ${s.esActual ? "" : `onclick="window.location.href='/pages/item.html?id=${s.itemId}'"`}>
-          <div class="saga-tl-poster" style="border-color:${s.esActual ? colorFila : "transparent"}">
+          onclick="window.location.href='${url}'">
+          <div class="saga-tl-poster">
               ${s.imagen ? `<img src="${esc(s.imagen)}" alt="">` : `<span>${cfg2?.label.split(" ")[0] ?? "?"}</span>`}
               <div class="saga-tl-tag">${esc(s.label)}</div>
           </div>
@@ -409,7 +424,7 @@ function renderLineaTiempoSaga(items, color) {
       </div>`;
   }).join("");
 
-  const anchoTrack = Math.max(todosValores.length * 110, 500);
+  const anchoTrack = Math.max(todosValores.length * 88, 460);
   wrap.innerHTML = `<div class="saga-tl-track" id="saga-tl-track" style="min-width:${anchoTrack}px">
     ${filasHTML}
   </div>`;
@@ -453,7 +468,7 @@ function _posicionarAniosLineaTiempo(grupos) {
     const r1 = primero.getBoundingClientRect();
     const r2 = ultimo.getBoundingClientRect();
     const centerPx = ((r1.left + r1.width / 2) + (r2.left + r2.width / 2)) / 2 - trackRect.left;
-    const topPx    = r1.bottom - trackRect.top + 4;
+    const topPx    = r1.bottom - trackRect.top + 12;
 
     const label = document.createElement("div");
     label.className = "saga-tl-anio-grupo";

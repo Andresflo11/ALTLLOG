@@ -882,7 +882,7 @@ function cambiarPagina(id, delta) {
 function parchearProgresoEpisodio(id) {
     const item = dataOriginal.find(i => i.id === id);
     const card = document.getElementById(`card-${id}`);
-    if (!item || !card) return;
+    if (!item || !card || !card.querySelector(".progress-wrap")) return;
 
     const totalCaps = item.temporadas.reduce((s, t) => s + t.capitulos, 0);
     const capActual = item.temporadas

@@ -291,11 +291,6 @@ function buildFormModalCampos(t) {
     add(`<input type="text" name="saga" placeholder="Saga / Franquicia (ej: Marvel, Dark Souls...)"
         style="grid-column:1/-1">`);
 
-    add(`<div class="number-wrap"><input type="number" name="ordenPublicacion"
-        placeholder="Orden de publicación" min="1" title="Nº en el orden de publicación de la saga"></div>`);
-    add(`<div class="number-wrap"><input type="number" name="ordenCronologico"
-        placeholder="Orden cronológico" min="1" title="Nº en el orden cronológico de la saga"></div>`);
-
     if (!cfg.usaEpisodios && !cfg.usaTomos) {
         add(`<div style="grid-column:1/-1">
             <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:var(--muted);
@@ -471,8 +466,6 @@ async function guardarFormModal(e, t) {
         duracion:   form.duracion?.value.trim() || null,
         generos:    leerGenerosSeleccionados(),
         saga:             form.saga?.value.trim() || null,
-        ordenPublicacion: parseInt(form.ordenPublicacion?.value) || null,
-        ordenCronologico: parseInt(form.ordenCronologico?.value) || null,
         links:       leerLinksFmm(),
         titulos_alt: leerTitulosAlt('new'),
         imagenes:    leerImagenesFmm() ?? _extraerImagenesDeTemporadasTomos('new')

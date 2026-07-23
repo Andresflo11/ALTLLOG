@@ -75,8 +75,6 @@ form.setAttribute("autocomplete", "off");
         </button>
     </div>`);
     add(`<input type="text" name="saga" placeholder="Saga / Franquicia (opcional)">`);
-    add(`<input type="number" name="ordenPublicacion" placeholder="Nº en orden de publicación" min="1">`);
-    add(`<input type="number" name="ordenCronologico" placeholder="Nº en orden cronológico" min="1">`);
     if (!config.usaEpisodios && !config.usaTomos) {
         add(`<div style="grid-column:1/-1">
             <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem">Línea de tiempo de la saga</div>
@@ -174,8 +172,6 @@ async function agregarItem(e) {
         duracion:   form.duracion?.value.trim() || null,
         generos:    leerGenerosSeleccionados(),
         saga:             form.saga?.value.trim() || null,
-        ordenPublicacion: parseInt(form.ordenPublicacion?.value) || null,
-        ordenCronologico: parseInt(form.ordenCronologico?.value) || null,
         links:       leerLinksDelForm('inline'),
         titulos_alt: leerTitulosAlt('inline')
     };
@@ -759,21 +755,7 @@ function activarEdicionEnModal(id) {
             <input type="text" id="input-saga-${id}" value="${esc(item.saga ?? "")}"
                 placeholder="Ej: Marvel, Dark Souls...">
         </div>
-        <div>
-            ${lbl("Orden de publicación")}
-            <div class="number-wrap">
-                <input type="number" id="input-orden-pub-${id}"
-                    value="${item.ordenPublicacion ?? ""}" min="1">
-            </div>
-        </div>
-        <div>
-            ${lbl("Orden cronológico")}
-            <div class="number-wrap">
-                <input type="number" id="input-orden-cron-${id}"
-                    value="${item.ordenCronologico ?? ""}" min="1">
-            </div>
-        </div>
-        ${(!config.usaEpisodios && !config.usaTomos) ? `
+         ${(!config.usaEpisodios && !config.usaTomos) ? `
         <div style="grid-column:1/-1">
             ${lbl("Línea de tiempo de la saga")}
             <div style="display:flex;gap:0.5rem">
@@ -836,8 +818,6 @@ function guardarEdicionCompleta(id) {
         duracion:   document.getElementById(`input-duracion-${id}`)?.value.trim() || null,
         generos:    leerGenerosSeleccionados(),
         saga:             document.getElementById(`input-saga-${id}`)?.value.trim() || null,
-        ordenPublicacion: parseInt(document.getElementById(`input-orden-pub-${id}`)?.value) || null,
-        ordenCronologico: parseInt(document.getElementById(`input-orden-cron-${id}`)?.value) || null,
         links:       leerLinksDelForm('edit'),
         titulos_alt: leerTitulosAlt('edit'),
         imagenes:    (() => {
@@ -1034,7 +1014,23 @@ if (metaEl) metaEl.innerHTML = `
         }
     }
 
-    // Progreso
+     // Progreso — si la estructura de progreso cambió (ej: se añadieron temporadas
+    // o tomos a un item que antes no los tenía), la card no tiene en el DOM los
+    // elementos que se esperan parchear. En ese caso regeneramos la card entera
+    // en vez de intentar parchear piezas que nunca se renderizaron.
+    const necesitaProgreso =
+        (config.usaEpisodios && item.temporadas?.length) ||
+        (config.usaCapitulos && item.capitulosTotales)   ||
+        (config.usaPaginas   && item.paginasTotales)     ||
+        (config.usaTomos     && item.tomos?.length);
+    const tieneBloqueProgreso = !!card.querySelector(".progress-wrap");
+
+    if (necesitaProgreso && !tieneBloqueProgreso) {
+        const idx = dataOriginal.findIndex(i => i.id === id);
+        card.outerHTML = renderCard(item, idx >= 0 ? idx : 0);
+        return;
+    }
+
     if (config.usaEpisodios && item.temporadas?.length) parchearProgresoEpisodio(id);
     if (config.usaCapitulos && item.capitulosTotales)   parchearProgresoCapitulo(id);
     if (config.usaPaginas   && item.paginasTotales)     parchearProgresoPagina(id);
