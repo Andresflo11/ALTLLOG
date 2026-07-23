@@ -216,6 +216,9 @@ function abrirModalExpandido(id) {
     // Select de valoración
     document.getElementById("me-valoracion").value = item.valoracion ?? 0;
 
+    // Contador de veces vista/jugada/leída + botón reiniciar
+    meRenderContadorReinicio(item, color);
+
     // Botón "Marcar como completado"
     const btnCompletar  = document.getElementById("me-btn-completar");
     const estadoComp    = config.estadosCompletados?.[0];
@@ -649,6 +652,96 @@ function meCompletarRapido() {
     const nuevoEstado = yaCompleto ? config.estados[0] : estadoComp;
     document.getElementById("me-estado").value = nuevoEstado;
     meGuardarCampo("estado", nuevoEstado);
+}
+
+// ── Contador de "veces completado" + botón reiniciar ──────
+function _labelVecesTipo(t) {
+    if (t === "juegos") return "jugado";
+    if (["mangas", "comics", "libros"].includes(t)) return "leído";
+    return "vista"; // peliculas, series, animes
+}
+
+function meRenderContadorReinicio(item, color) {
+    const acciones = document.querySelector("#modal-expandido .me-acciones");
+    if (!acciones) return;
+
+    let wrap = document.getElementById("me-veces-wrap");
+    if (!wrap) {
+        wrap = document.createElement("div");
+        wrap.id = "me-veces-wrap";
+        wrap.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:0.5rem;padding:0.5rem 0.65rem;background:rgba(0,0,0,0.3);border:1px solid var(--border2);border-radius:8px";
+        const selValoracion = acciones.querySelector("#me-valoracion");
+        if (selValoracion) selValoracion.insertAdjacentElement("afterend", wrap);
+        else acciones.appendChild(wrap);
+    }
+
+    const label = _labelVecesTipo(item.tipo);
+    const veces = item.vecesCompletado ?? 0;
+
+    wrap.innerHTML = `
+        <span style="font-family:'DM Sans',sans-serif;font-size:0.78rem;color:var(--text)">
+            Veces ${label}: <strong style="color:${color}">${veces}</strong>
+        </span>
+        <button type="button" onclick="meReiniciarProgreso()"
+            style="padding:0.3rem 0.6rem;border-radius:6px;border:1px solid var(--border2);background:transparent;
+            color:var(--muted);font-family:'DM Sans',sans-serif;font-size:0.72rem;cursor:pointer;
+            display:flex;align-items:center;gap:0.3rem;transition:all 0.15s;white-space:nowrap"
+            onmouseover="this.style.borderColor='${color}';this.style.color='${color}'"
+            onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--muted)'">
+            ↻ Reiniciar
+        </button>`;
+}
+
+// Confirmación propia (self-contained) — cat-modal.js se carga en categoria.html,
+// dashboard.html e index.html, y no todas cargan cat-core.js, así que no podemos
+// depender de mostrarConfirmacionQuitar().
+function _confirmarAccionModal(mensaje) {
+    return new Promise(resolve => {
+        const overlay = document.createElement("div");
+        overlay.style.cssText = `position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:99999;display:flex;align-items:center;justify-content:center;padding:1rem`;
+        overlay.innerHTML = `
+            <div style="background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:1.75rem;max-width:360px;width:90%;text-align:center">
+                <div style="font-family:'Bebas Neue',cursive;font-size:1.3rem;letter-spacing:2px;margin-bottom:0.6rem">REINICIAR PROGRESO</div>
+                <div style="font-family:'DM Sans',sans-serif;font-size:0.85rem;color:var(--muted);margin-bottom:1.5rem;line-height:1.5">${mensaje}</div>
+                <div style="display:flex;gap:0.75rem;justify-content:center">
+                    <button id="rp-cancelar" style="padding:0.55rem 1.25rem;border-radius:8px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:0.85rem;cursor:pointer">Cancelar</button>
+                    <button id="rp-confirmar" style="padding:0.55rem 1.25rem;border-radius:8px;border:none;background:var(--accent);color:#000;font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:600;cursor:pointer">Sí, reiniciar</button>
+                </div>
+            </div>`;
+        document.body.appendChild(overlay);
+        overlay.querySelector("#rp-confirmar").onclick = () => { overlay.remove(); resolve(true); };
+        overlay.querySelector("#rp-cancelar").onclick  = () => { overlay.remove(); resolve(false); };
+        overlay.onclick = (e) => { if (e.target === overlay) { overlay.remove(); resolve(false); } };
+    });
+}
+
+function meReiniciarProgreso() {
+    if (!meItemActual) return;
+    const label = _labelVecesTipo(meItemActual.tipo);
+
+    _confirmarAccionModal(
+        `El progreso volverá a cero, el estado pasará a "${config.estados[0]}" y el contador de veces ${label} subirá en +1. ¿Continuar?`
+    ).then(ok => {
+        if (!ok) return;
+        const id  = meItemActual.id;
+        const idx = dataOriginal.findIndex(i => i.id === id);
+        if (idx === -1) return;
+
+        const item = { ...dataOriginal[idx] };
+        item.estado = config.estados[0];
+        if (config.usaEpisodios) item.progreso       = { temporada: 1, capitulo: 0 };
+        if (config.usaTomos)     item.progresoManga   = { capituloActual: 0 };
+        if (config.usaCapitulos) item.capituloActual  = 0;
+        if (config.usaPaginas)   item.paginaActual    = 0;
+        item.vecesCompletado = (item.vecesCompletado ?? 0) + 1;
+
+        dataOriginal[idx] = item;
+        meItemActual = item;
+
+        actualizarItemSilencioso(item);
+        parchearCard(id);
+        abrirModalExpandido(id); // fuerza un re-render completo y consistente del modal
+    });
 }
 
 // ── Actualizar barra de progreso de episodios ─────────────

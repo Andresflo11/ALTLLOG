@@ -711,6 +711,12 @@ function activarEdicionEnModal(id) {
             ${lbl("Valoración")}
             <select id="input-valoracion-${id}" style="width:100%">${valOpts}</select>
         </div>
+        <div>
+            ${lbl(`Veces ${_labelVecesTipo(item.tipo)}`)}
+            <div class="number-wrap">
+                <input type="number" id="input-veces-${id}" value="${item.vecesCompletado ?? 0}" min="0">
+            </div>
+        </div>
         ${logrosHTML}
 
         ${sec("Imagen", "Portada principal")}
@@ -812,7 +818,8 @@ function guardarEdicionCompleta(id) {
         estado:     document.getElementById(`input-estado-${id}`).value,
         fecha:      document.getElementById(`edit-fecha-${id}`).value,
         imagen:     document.getElementById(`input-imagen-${id}`).value.trim() || null,
-        valoracion: parseInt(document.getElementById(`input-valoracion-${id}`).value),
+        valoracion:      parseInt(document.getElementById(`input-valoracion-${id}`).value),
+        vecesCompletado: parseInt(document.getElementById(`input-veces-${id}`)?.value) || 0,
         creador:    document.getElementById(`input-creador-${id}`)?.value.trim() || null,
         anio:       parseInt(document.getElementById(`input-anio-${id}`)?.value) || null,
         duracion:   document.getElementById(`input-duracion-${id}`)?.value.trim() || null,
@@ -1863,6 +1870,10 @@ function activarEdicionUsuario(itemId, userId) {
         <div style="grid-column:1/-1">
             <div style="${labelStyle}">Fecha agregada</div>
             <input type="date" id="ue-fecha" value="${meDatosUsuario?.fecha_agregado ?? ""}">
+        </div>
+        <div style="grid-column:1/-1">
+            <div style="${labelStyle}">Veces ${_labelVecesTipo(item.tipo)}</div>
+            <input type="number" id="ue-veces" min="0" value="${item.vecesCompletado ?? 0}">
         </div>`;
 
     // Logros generales (juegos)
@@ -1948,6 +1959,7 @@ function ueSeleccionarChip(inputId, valor, colorActivo, btnPulsado) {
 
 async function guardarEdicionUsuario(itemId, userId) {
     const fecha = document.getElementById("ue-fecha")?.value ?? null;
+    const veces = parseInt(document.getElementById("ue-veces")?.value);
     const item  = dataOriginal.find(i => i.id === itemId);
     const dlcs  = Array.isArray(item?.dlcs) ? item.dlcs : [];
     const dlcsU = {};
@@ -1966,6 +1978,30 @@ async function guardarEdicionUsuario(itemId, userId) {
     if (!window._dashDatosUsuario) window._dashDatosUsuario = {};
     if (!window._dashDatosUsuario[itemId]) window._dashDatosUsuario[itemId] = {};
     window._dashDatosUsuario[itemId].logros = logros || null;
+
+    // Guardar el contador editado manualmente — se hace fetch del progreso actual
+    // primero para no pisar estado/valoracion/opinion ya guardados del usuario.
+    if (!isNaN(veces)) {
+        const progRes = await fetch(`/progreso/${userId}/${itemId}`);
+        const prog    = progRes.ok ? await progRes.json() : {};
+        await fetch(`/progreso/${userId}/${itemId}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                estado:          prog?.estado          ?? null,
+                valoracion:      prog?.valoracion       ?? 0,
+                capituloActual:  prog?.capituloActual   ?? null,
+                paginaActual:    prog?.paginaActual     ?? null,
+                progresoManga:   prog?.progresoManga    ? JSON.parse(prog.progresoManga)    : null,
+                progreso:        prog?.progreso         ? JSON.parse(prog.progreso)         : null,
+                opinion:         prog?.opinion          ? JSON.parse(prog.opinion)          : null,
+                vecesCompletado: veces
+            })
+        });
+        if (item) item.vecesCompletado = veces;
+        const gi = dataOriginal.findIndex(i => i.id === itemId);
+        if (gi !== -1) dataOriginal[gi].vecesCompletado = veces;
+    }
 
     parchearCard(itemId); // ← actualizar la card con el nuevo valor antes de volver
     meDatosUsuario = null;

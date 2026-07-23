@@ -83,10 +83,12 @@ async function initDB() {
         `ALTER TABLE items ADD COLUMN pubFin           REAL`,
         `ALTER TABLE items ADD COLUMN cronoInicio      REAL`,
         `ALTER TABLE items ADD COLUMN cronoFin         REAL`,
+        `ALTER TABLE items ADD COLUMN vecesCompletado  INTEGER DEFAULT 0`,
     ]) { try { await dbRun(sql); } catch (_) {} }
 
     // Migración opiniones en usuario_progreso
     try { await dbRun(`ALTER TABLE usuario_progreso ADD COLUMN opinion TEXT`); } catch (_) {}
+    try { await dbRun(`ALTER TABLE usuario_progreso ADD COLUMN vecesCompletado INTEGER DEFAULT 0`); } catch (_) {}
 
     await dbRun(`CREATE TABLE IF NOT EXISTS usuarios (
         id       INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -622,10 +624,10 @@ app.get('/progreso/:userId/:itemId', async (req, res) => {
 app.put('/progreso/:userId/:itemId', async (req, res) => {
     try {
         const { userId, itemId } = req.params;
-        const { estado, valoracion, capituloActual, paginaActual, progresoManga, progreso, opinion } = req.body;
+        const { estado, valoracion, capituloActual, paginaActual, progresoManga, progreso, opinion, vecesCompletado } = req.body;
         await dbRun(
-            `INSERT INTO usuario_progreso (usuario_id, item_id, estado, valoracion, capituloActual, paginaActual, progresoManga, progreso, opinion)
-             VALUES (?,?,?,?,?,?,?,?,?)
+            `INSERT INTO usuario_progreso (usuario_id, item_id, estado, valoracion, capituloActual, paginaActual, progresoManga, progreso, opinion, vecesCompletado)
+             VALUES (?,?,?,?,?,?,?,?,?,?)
              ON CONFLICT(usuario_id, item_id) DO UPDATE SET
                  estado=excluded.estado,
                  valoracion=excluded.valoracion,
@@ -633,16 +635,18 @@ app.put('/progreso/:userId/:itemId', async (req, res) => {
                  paginaActual=excluded.paginaActual,
                  progresoManga=excluded.progresoManga,
                  progreso=excluded.progreso,
-                 opinion=excluded.opinion`,
+                 opinion=excluded.opinion,
+                 vecesCompletado=excluded.vecesCompletado`,
             [
                 userId, itemId,
-                estado         ?? null,
-                valoracion     ?? 0,
-                capituloActual ?? null,
-                paginaActual   ?? null,
-                progresoManga  ? JSON.stringify(progresoManga) : null,
-                progreso       ? JSON.stringify(progreso)      : null,
-                opinion        ? JSON.stringify(opinion)       : null
+                estado          ?? null,
+                valoracion      ?? 0,
+                capituloActual  ?? null,
+                paginaActual    ?? null,
+                progresoManga   ? JSON.stringify(progresoManga) : null,
+                progreso        ? JSON.stringify(progreso)      : null,
+                opinion         ? JSON.stringify(opinion)       : null,
+                vecesCompletado ?? 0
             ]
         );
         res.json({ ok: true });

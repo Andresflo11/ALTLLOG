@@ -82,6 +82,7 @@ async function cargarItems() {
                     valoracion:     p?.valoracion       ?? 0,
                     capituloActual: p?.capituloActual   ?? 0,
                     paginaActual:   p?.paginaActual     ?? 0,
+                    vecesCompletado: p?.vecesCompletado  ?? 0,
                     progresoManga:  p?.progresoManga ? (typeof p.progresoManga === "string" ? JSON.parse(p.progresoManga) : p.progresoManga) : { capituloActual: 0 },
                     progreso:       p?.progreso       ? (typeof p.progreso === "string" ? JSON.parse(p.progreso) : p.progreso) : { temporada: 1, capitulo: 0 },
                     // Reemplazar datos del admin con los del usuario (null si no tiene)
@@ -208,12 +209,13 @@ function actualizarItemSilencioso(item) {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                estado:         item.estado,
-                valoracion:     item.valoracion,
-                capituloActual: item.capituloActual,
-                paginaActual:   item.paginaActual,
-                progresoManga:  item.progresoManga,
-                progreso:       item.progreso
+                estado:          item.estado,
+                valoracion:      item.valoracion,
+                capituloActual:  item.capituloActual,
+                paginaActual:    item.paginaActual,
+                progresoManga:   item.progresoManga,
+                progreso:        item.progreso,
+                vecesCompletado: item.vecesCompletado
             })
         }).catch(err => console.error("Error al guardar progreso:", err));
     } else {

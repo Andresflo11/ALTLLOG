@@ -22,7 +22,8 @@ function actualizarItemSilenciosoIndex(item) {
     const body = esAdmin ? item : {
         estado: item.estado, valoracion: item.valoracion,
         capituloActual: item.capituloActual, paginaActual: item.paginaActual,
-        progresoManga: item.progresoManga, progreso: item.progreso
+        progresoManga: item.progresoManga, progreso: item.progreso,
+        vecesCompletado: item.vecesCompletado
     };
     fetch(url, {
         method: "PUT",

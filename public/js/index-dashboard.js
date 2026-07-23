@@ -13,7 +13,7 @@ function actualizarItemSilencioso(item) {
         fetch(`/progreso/${_u.id}/${item.id}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ estado: item.estado, valoracion: item.valoracion, capituloActual: item.capituloActual, paginaActual: item.paginaActual, progresoManga: item.progresoManga, progreso: item.progreso })
+            body: JSON.stringify({ estado: item.estado, valoracion: item.valoracion, capituloActual: item.capituloActual, paginaActual: item.paginaActual, progresoManga: item.progresoManga, progreso: item.progreso, vecesCompletado: item.vecesCompletado })
         }).catch(err => console.error("Error al guardar progreso:", err));
     } else {
         fetch(`/items/${item.id}`, {
@@ -52,6 +52,7 @@ async function cargarDashboard() {
                     valoracion:     p?.valoracion       ?? 0,
                     capituloActual: p?.capituloActual   ?? 0,
                     paginaActual:   p?.paginaActual     ?? 0,
+                    vecesCompletado: p?.vecesCompletado  ?? 0,
                     progresoManga:  p?.progresoManga ? (typeof p.progresoManga === "string" ? JSON.parse(p.progresoManga) : p.progresoManga) : { capituloActual: 0 },
                     progreso:       p?.progreso       ? (typeof p.progreso === "string" ? JSON.parse(p.progreso) : p.progreso) : { temporada: 1, capitulo: 0 },
                 };
