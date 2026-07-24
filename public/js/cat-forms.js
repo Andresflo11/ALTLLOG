@@ -1816,20 +1816,13 @@ function leerLinksDelForm(modo) {
     const container   = document.getElementById(containerId);
     if (!container) return null;
     const links = [];
-    container.querySelectorAll("[id^='tomo-inicio-']").forEach(input => {
-        const i      = input.id.split("-").pop();
-        const inicio = parseInt(input.value);
-        const fin    = parseInt(document.getElementById(`tomo-fin-${i}`)?.value);
-        const nombre = document.getElementById(`tomo-nombre-${i}`)?.value.trim() || null;
-        const imagen = document.getElementById(`tomo-imagen-${i}`)?.value.trim() || null;
-        if (isNaN(inicio) || isNaN(fin)) return;
-        links.push({
-            numero: links.length + 1,
-            capituloInicio: inicio,
-            capituloFin:    fin,
-            nombre:         nombre,
-            imagen:         imagen
-        });
+    container.querySelectorAll("[id^='link-url-']").forEach(input => {
+        const i          = input.id.replace("link-url-", "");
+        const url        = input.value.trim();
+        if (!url) return; // ignorar filas sin URL
+        const plataforma = document.getElementById(`link-plataforma-${i}`)?.value ?? "Otro";
+        const nombre     = document.getElementById(`link-nombre-${i}`)?.value.trim() || plataforma;
+        links.push({ plataforma, nombre, url });
     });
     return links.length ? links : null;
 }

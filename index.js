@@ -635,7 +635,7 @@ app.put('/progreso/:userId/:itemId', async (req, res) => {
                  paginaActual=excluded.paginaActual,
                  progresoManga=excluded.progresoManga,
                  progreso=excluded.progreso,
-                 opinion=excluded.opinion,
+                 opinion=COALESCE(excluded.opinion, usuario_progreso.opinion),
                  vecesCompletado=excluded.vecesCompletado`,
             [
                 userId, itemId,
