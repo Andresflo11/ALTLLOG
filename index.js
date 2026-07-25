@@ -8,6 +8,7 @@ const express          = require('express');
 const cors             = require('cors');
 const path             = require('path');
 const bcrypt           = require('bcrypt');
+const crypto           = require('crypto');
 const { createClient } = require('@libsql/client');
 const SALT_ROUNDS      = 10;
 
@@ -97,10 +98,18 @@ async function initDB() {
         rol      TEXT    NOT NULL DEFAULT 'user'
     )`);
 
-    const adminExiste = await dbGet(`SELECT id FROM usuarios WHERE username = 'admin'`);
+    const adminExiste = await dbGet(`SELECT id FROM usuarios WHERE rol = 'admin'`);
     if (!adminExiste) {
-        const hash = await bcrypt.hash('admin123', SALT_ROUNDS);
+        const passGenerada = crypto.randomBytes(9).toString('base64url'); // contraseña aleatoria única
+        const hash          = await bcrypt.hash(passGenerada, SALT_ROUNDS);
         await dbRun(`INSERT INTO usuarios (username, password, rol) VALUES ('admin', ?, 'admin')`, [hash]);
+        console.log('\n════════════════════════════════════════════');
+        console.log('  Usuario admin creado por primera vez');
+        console.log(`  Usuario:    admin`);
+        console.log(`  Contraseña: ${passGenerada}`);
+        console.log('  Guárdala ahora — no se volverá a mostrar.');
+        console.log('  Cámbiala luego desde "Mi cuenta" si quieres.');
+        console.log('════════════════════════════════════════════\n');
     }
 
     await dbRun(`CREATE TABLE IF NOT EXISTS dashboard_usuario (
@@ -338,10 +347,11 @@ app.delete('/admin/usuarios/:id', async (req, res) => {
         const solicitante = req.headers['x-user-id'] ? parseInt(req.headers['x-user-id']) : null;
         const row         = await dbGet(`SELECT id, username, rol FROM usuarios WHERE id = ?`, [id]);
         if (!row) return res.status(404).json({ error: 'Usuario no encontrado' });
-        if (row.username === 'admin') return res.status(403).json({ error: 'No permitido' });
+        if (row.id === 1) return res.status(403).json({ error: 'No se puede eliminar al super-admin' });
         if (row.rol === 'admin' && solicitante !== 1) return res.status(403).json({ error: 'Solo el super-admin puede eliminar admins' });
+        await dbRun(`DELETE FROM dashboard_usuario  WHERE usuario_id = ?`, [id]);
+        await dbRun(`DELETE FROM usuario_progreso   WHERE usuario_id = ?`, [id]);
         await dbRun(`DELETE FROM usuarios WHERE id = ?`, [id]);
-        await dbRun(`DELETE FROM dashboard_usuario WHERE usuario_id = ?`, [id]);
         res.json({ deleted: true });
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
@@ -523,9 +533,9 @@ app.delete('/auth/cuenta/:id', async (req, res) => {
         if (row.rol === 'admin') return res.status(403).json({ error: 'Los admins no pueden borrar su cuenta desde aquí' });
         const match = await bcrypt.compare(password, row.password);
         if (!match) return res.status(401).json({ error: 'Contraseña incorrecta' });
-        await dbRun(`DELETE FROM usuarios WHERE id = ?`, [id]);
         await dbRun(`DELETE FROM dashboard_usuario WHERE usuario_id = ?`, [id]);
         await dbRun(`DELETE FROM usuario_progreso WHERE usuario_id = ?`, [id]);
+        await dbRun(`DELETE FROM usuarios WHERE id = ?`, [id]);
         res.json({ deleted: true });
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
