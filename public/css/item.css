@@ -98,9 +98,20 @@
   text-decoration: none; font-size: 0.78rem;
   transition: background 0.15s, border-color 0.15s, transform 0.12s;
   margin-bottom: 0.3rem;
+  border-color: var(--link-border);
+  background: var(--link-bg);
 }
 .item-link-btn:last-child { margin-bottom: 0; }
-.item-link-btn:hover { transform: translateX(3px); }
+.item-link-btn:hover {
+  transform: translateX(3px);
+  background: var(--link-bg-hover);
+  border-color: var(--link-border-hover);
+}
+.item-link-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--link-dot);
+  flex-shrink: 0;
+}
 
 /* ── Columna derecha ─────────────────────────────────── */
 .item-right-col {
@@ -128,6 +139,23 @@
   color: var(--muted); margin-bottom: 0.65rem;
 }
 .item-creador strong { color: var(--text); font-weight: 500; font-style: normal; }
+
+/* Bloques de metadata (año, creador, duración, estado) en la cabecera */
+.item-info-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.52rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  margin-bottom: 0.15rem;
+}
+.item-info-value {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 2rem;
+  letter-spacing: 1px;
+  line-height: 1;
+  color: var(--text);
+}
 
 .item-meta-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .item-tag {
@@ -346,6 +374,45 @@
 /* ── Relacionados ────────────────────────────────────── */
 .item-rel-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 0.7rem;
+}
+.item-rel-card {
+  display: flex; flex-direction: column;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+  overflow: hidden; cursor: pointer;
+  transition: border-color 0.18s, transform 0.15s;
+}
+.item-rel-card:hover {
+  border-color: var(--rel-color, var(--border2));
+  transform: translateY(-3px);
+}
+.item-rel-poster {
+  aspect-ratio: 2/3; background: var(--surface2);
+  overflow: hidden; position: relative; flex-shrink: 0;
+}
+.item-rel-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.item-rel-poster-ph {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2rem;
+}
+.item-rel-bar {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--rel-color, var(--muted));
+}
+.item-rel-info { padding: 0.45rem 0.55rem; }
+.item-rel-tipo {
+  font-size: 0.58rem;
+  color: var(--rel-color, var(--muted));
+  font-family: 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.12rem;
+}
+.item-rel-titulo {
+  font-size: 0.75rem; font-weight: 600; line-height: 1.2;
+  overflow: hidden; display: -webkit-box;
+  -webkit-line-clamp: 2; -webkit-box-orient: vertical;
 }
 
 /* ── Loading ─────────────────────────────────────────── */

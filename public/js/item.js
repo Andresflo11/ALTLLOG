@@ -152,10 +152,8 @@ function renderColumnaIzquierda(color) {
     const linksHTML = links.map(l => {
       const pc = platColor(l.plataforma);
       return `<a href="${esc(l.url)}" target="_blank" rel="noopener" class="item-link-btn"
-        style="border-color:${pc}40;background:${pc}0d"
-        onmouseover="this.style.background='${pc}22';this.style.borderColor='${pc}70'"
-        onmouseout="this.style.background='${pc}0d';this.style.borderColor='${pc}40'">
-        <span style="width:7px;height:7px;border-radius:50%;background:${pc};flex-shrink:0"></span>
+        style="--link-border:${pc}40;--link-bg:${pc}0d;--link-border-hover:${pc}70;--link-bg-hover:${pc}22;--link-dot:${pc}">
+        <span class="item-link-dot"></span>
         <span style="flex:1;color:var(--text);font-weight:500">${esc(l.nombre ?? l.plataforma)}</span>
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color:var(--muted);flex-shrink:0"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
       </a>`;
@@ -212,23 +210,23 @@ function renderColumnaDerecha(color) {
   const bloques = [];
   if (item.anio)
     bloques.push(`<div>
-      <div style="font-family:'JetBrains Mono',monospace;font-size:0.52rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);margin-bottom:0.15rem">Año de publicación</div>
-      <span style="font-family:'Bebas Neue',cursive;font-size:2rem;color:${color};letter-spacing:2px;line-height:1">${esc(String(item.anio))}</span>
+      <div class="item-info-label">Año de publicación</div>
+      <span class="item-info-value" style="color:${color};letter-spacing:2px">${esc(String(item.anio))}</span>
     </div>`);
   if (item.creador)
     bloques.push(`<div>
-      <div style="font-family:'JetBrains Mono',monospace;font-size:0.52rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);margin-bottom:0.15rem">${esc(cfg.creadorLabel ?? "Creador")}</div>
-      <span style="font-family:'Bebas Neue',cursive;font-size:2rem;color:var(--text);letter-spacing:1px;line-height:1">${esc(item.creador)}</span>
+      <div class="item-info-label">${esc(cfg.creadorLabel ?? "Creador")}</div>
+      <span class="item-info-value">${esc(item.creador)}</span>
     </div>`);
   if (item.duracion)
     bloques.push(`<div>
-      <div style="font-family:'JetBrains Mono',monospace;font-size:0.52rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);margin-bottom:0.15rem">Duración</div>
-      <span style="font-family:'Bebas Neue',cursive;font-size:2rem;color:var(--text);letter-spacing:1px;line-height:1">${esc(item.duracion)}</span>
+      <div class="item-info-label">Duración</div>
+      <span class="item-info-value">${esc(item.duracion)}</span>
     </div>`);
   if (item.estadoSerie && item.estadoSerie !== "null")
     bloques.push(`<div>
-      <div style="font-family:'JetBrains Mono',monospace;font-size:0.52rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);margin-bottom:0.15rem">Estado</div>
-      <span style="font-family:'Bebas Neue',cursive;font-size:2rem;color:var(--text);letter-spacing:1px;line-height:1">${esc(item.estadoSerie)}</span>
+      <div class="item-info-label">Estado</div>
+      <span class="item-info-value">${esc(item.estadoSerie)}</span>
     </div>`);
 
   header.innerHTML = `
@@ -649,17 +647,15 @@ function buildSeccionRelacionados(color) {
       if (!rels.length) { wrap.innerHTML=`<div style="color:var(--muted);font-size:0.78rem;grid-column:1/-1">Sin items relacionados</div>`; return; }
       wrap.innerHTML = rels.map(r => {
         const c2 = CONFIG[r.tipo], col2 = c2?.color??"#888";
-        return `<div onclick="window.location.href='/pages/item.html?id=${r.id}'"
-          style="display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer;transition:border-color 0.18s,transform 0.15s"
-          onmouseover="this.style.borderColor='${col2}';this.style.transform='translateY(-3px)'"
-          onmouseout="this.style.borderColor='var(--border)';this.style.transform=''">
-          <div style="aspect-ratio:2/3;background:var(--surface2);overflow:hidden;position:relative;flex-shrink:0">
-            ${r.imagen?`<img src="${esc(r.imagen)}" style="width:100%;height:100%;object-fit:cover;display:block">`:`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2rem">${c2?.label.split(" ")[0]??"?"}</div>`}
-            <div style="position:absolute;bottom:0;left:0;right:0;height:2px;background:${col2}"></div>
+        return `<div class="item-rel-card" style="--rel-color:${col2}"
+          onclick="window.location.href='/pages/item.html?id=${r.id}'">
+          <div class="item-rel-poster">
+            ${r.imagen?`<img src="${esc(r.imagen)}" alt="">`:`<div class="item-rel-poster-ph">${c2?.label.split(" ")[0]??"?"}</div>`}
+            <div class="item-rel-bar"></div>
           </div>
-          <div style="padding:0.45rem 0.55rem">
-            <div style="font-size:0.58rem;color:${col2};font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.12rem">${c2?.label.slice(2).trim()??r.tipo}</div>
-            <div style="font-size:0.75rem;font-weight:600;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${esc(r.titulo)}</div>
+          <div class="item-rel-info">
+            <div class="item-rel-tipo">${c2?.label.slice(2).trim()??r.tipo}</div>
+            <div class="item-rel-titulo">${esc(r.titulo)}</div>
           </div>
         </div>`;
       }).join("");
