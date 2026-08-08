@@ -4,6 +4,8 @@
 // ║  Backend Node.js con base de datos Turso (SQLite nube)  ║
 // ╚══════════════════════════════════════════════════════════╝
 require('dotenv').config();
+const dns = require('dns');
+dns.setDefaultResultOrder('ipv4first');
 const express          = require('express');
 const cors             = require('cors');
 const path             = require('path');
@@ -663,30 +665,93 @@ app.put('/progreso/:userId/:itemId', async (req, res) => {
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
+// ── IGDB (respaldo cuando RAWG falla) ─────────────────────
+let _igdbToken    = null;
+let _igdbTokenExp = 0;
+
+async function getIgdbToken() {
+    if (_igdbToken && Date.now() < _igdbTokenExp) return _igdbToken;
+    const clientId     = process.env.TWITCH_CLIENT_ID;
+    const clientSecret = process.env.TWITCH_CLIENT_SECRET;
+    if (!clientId || !clientSecret) throw new Error('TWITCH_CLIENT_ID/SECRET no configurados');
+
+    const url = `https://id.twitch.tv/oauth2/token?client_id=${clientId}&client_secret=${clientSecret}&grant_type=client_credentials`;
+    const r   = await fetch(url, { method: 'POST' });
+    if (!r.ok) throw new Error(`Twitch OAuth falló: HTTP ${r.status}`);
+    const d   = await r.json();
+    _igdbToken    = d.access_token;
+    _igdbTokenExp = Date.now() + (d.expires_in - 300) * 1000; // renovar 5 min antes de expirar
+    return _igdbToken;
+}
+
+// Busca en IGDB y reformatea la respuesta al mismo "shape" que usa RAWG,
+// para que el frontend (api-search.js) no necesite saber cuál API respondió.
+async function buscarJuegosIgdb(query) {
+    const token    = await getIgdbToken();
+    const clientId = process.env.TWITCH_CLIENT_ID;
+    const qEscaped = query.replace(/"/g, '\\"');
+
+    const body = `search "${qEscaped}";
+fields name,cover.url,first_release_date,involved_companies.company.name,involved_companies.developer,genres.name,platforms.name,rating;
+limit 10;`;
+
+    const r = await fetch('https://api.igdb.com/v4/games', {
+        method:  'POST',
+        headers: {
+            'Client-ID':     clientId,
+            'Authorization': `Bearer ${token}`,
+            'Content-Type':  'text/plain'
+        },
+        body
+    });
+    if (!r.ok) throw new Error(`IGDB falló: HTTP ${r.status}`);
+    const juegos = await r.json();
+
+    // Reformatear cada juego al shape de RAWG — sin campo "id" propio,
+    // así el frontend nunca intenta pedir el detalle de Steam con un ID
+    // que en realidad es de IGDB (evita mezclar namespaces de ID).
+    const results = juegos.map(g => {
+        const imagen = g.cover?.url ? `https:${g.cover.url.replace('t_thumb', 't_cover_big')}` : null;
+        const fecha  = g.first_release_date ? new Date(g.first_release_date * 1000).toISOString().split('T')[0] : null;
+        const dev    = (g.involved_companies || []).find(c => c.developer)?.company?.name
+                     ?? g.involved_companies?.[0]?.company?.name ?? null;
+        return {
+            name:              g.name,
+            background_image:  imagen,
+            released:          fecha,
+            developers:        dev ? [{ name: dev }] : [],
+            genres:            (g.genres || []).map(x => ({ name: x.name })),
+            platforms:         (g.platforms || []).map(p => ({ platform: { name: p.name } })),
+            rating:            g.rating != null ? g.rating / 10 : null
+        };
+    });
+
+    return { results, _fallback: 'igdb' };
+}
+
 app.get('/api/rawg', async (req, res) => {
+    const query = req.query.search;
+    if (!query) return res.json({ results: [] });
+    const key = process.env.RAWG_KEY;
+    const url = `https://api.rawg.io/api/games?key=${key}&search=${encodeURIComponent(query)}&page_size=10&search_exact=false&search_precise=true`;
+
     try {
-        const query = req.query.search;
-        if (!query) return res.json({ results: [] });
-        const key = process.env.RAWG_KEY;
-        // search_exact=true prioriza coincidencias exactas de nombre
-        // sin ordering para usar la relevancia nativa de RAWG
-        const url = `https://api.rawg.io/api/games?key=${key}&search=${encodeURIComponent(query)}&page_size=10&search_exact=false&search_precise=true`;
-        const r   = await fetch(url);
-        const d   = await r.json();
+        const controller = new AbortController();
+        const timeout    = setTimeout(() => controller.abort(), 6000);
+        const r = await fetch(url, { signal: controller.signal });
+        clearTimeout(timeout);
+        if (!r.ok) throw new Error(`RAWG HTTP ${r.status}`);
+        const d = await r.json();
 
         // Enriquecer cada resultado con póster vertical de Steam si tiene store Steam
         if (d.results) {
             for (const game of d.results) {
-                // Intentar obtener el AppID de Steam desde las stores del juego
-                // RAWG devuelve stores en el listado general, buscar si tiene Steam (id=1)
                 const steamStore = (game.stores || []).find(s => s.store?.id === 1 || s.store?.slug === 'steam');
                 if (steamStore) {
-                    // La URL de Steam store tiene el AppID: store.steampowered.com/app/APPID
                     const storeUrl = steamStore.url || '';
                     const match = storeUrl.match(/\/app\/(\d+)/);
                     if (match) {
                         const appId = match[1];
-                        // Póster vertical oficial de Steam (600x900)
                         game._steam_poster = `https://cdn.akamai.steamstatic.com/steam/apps/${appId}/library_600x900_2x.jpg`;
                         game._steam_appid  = appId;
                     }
@@ -694,12 +759,23 @@ app.get('/api/rawg', async (req, res) => {
             }
         }
 
-        res.json(d);
-    } catch (err) { res.status(500).json({ error: err.message }); }
+        return res.json(d);
+    } catch (rawgErr) {
+        // RAWG falló (caído, timeout, error) — intentar con IGDB como respaldo
+        console.warn(`RAWG falló (${rawgErr.message}), probando IGDB...`);
+        try {
+            const igdbData = await buscarJuegosIgdb(query);
+            return res.json(igdbData);
+        } catch (igdbErr) {
+            console.warn(`IGDB también falló: ${igdbErr.message}`, igdbErr.cause ?? '');
+            return res.json({ results: [] });
+        }
+    }
 });
 
 app.get('/api/rawg/detail/:id', async (req, res) => {
     try {
+        if (!/^\d+$/.test(req.params.id)) return res.json({}); // id no numérico → no es un juego de RAWG
         const key    = process.env.RAWG_KEY;
         const gameId = req.params.id;
 
