@@ -521,6 +521,40 @@ function activarEdicionEnModal(id) {
                         style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
                         border-radius:6px;padding:0.25rem 0.5rem;cursor:pointer;font-size:0.8rem">✕</button>
                 </div>
+                <div style="display:flex;gap:0.5rem;align-items:center;position:relative">
+                    <input type="text" id="tomo-nombre-${i}" value="${esc(t.nombre ?? "")}"
+                        placeholder="Nombre del ${tomoNombre.toLowerCase()} (opcional)"
+                        style="flex:1;font-size:0.8rem">
+                    <button type="button" id="btn-api-tomo-${i}"
+                        onclick="apiBuscarTomo(${i}, '${tipo}', 'edit')"
+                        style="padding:0.3rem 0.65rem;border-radius:6px;border:1px solid ${config.color}40;
+                        background:${config.color}15;color:${config.color};font-family:'JetBrains Mono',monospace;
+                        font-size:0.6rem;cursor:pointer;white-space:nowrap;flex-shrink:0;
+                        display:flex;align-items:center;gap:0.3rem;transition:all 0.15s"
+                        onmouseover="this.style.background='${config.color}30'"
+                        onmouseout="this.style.background='${config.color}15'">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5" stroke-linecap="round">
+                            <circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+                        Buscar
+                    </button>
+                    ${tipo === "mangas" ? `
+                    <button type="button" id="btn-mdx-tomo-${i}"
+                        onclick="mdxBuscarPortadaTomo(${i})"
+                        title="Buscar portada real del volumen en MangaDex"
+                        style="padding:0.3rem 0.5rem;border-radius:6px;border:1px solid #e91e6340;
+                        background:#e91e6315;color:#e91e63;font-size:0.75rem;cursor:pointer;
+                        flex-shrink:0;transition:all 0.15s"
+                        onmouseover="this.style.background='#e91e6330'"
+                        onmouseout="this.style.background='#e91e6315'">
+                        🖼
+                    </button>` : ""}
+                    <div id="api-tomo-dropdown-${i}"
+                        style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;
+                        background:#141720;border:1px solid rgba(255,255,255,0.12);border-radius:10px;
+                        z-index:9999;max-height:260px;overflow-y:auto;
+                        box-shadow:0 8px 32px rgba(0,0,0,0.6)"></div>
+                </div>
                 <div style="display:flex;gap:0.5rem;align-items:center">
                     <div style="flex:1">
                         <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;
@@ -1233,6 +1267,17 @@ function agregarFilaTomo(modo) {
                     <circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
                 Buscar
             </button>
+            ${tipoActual === "mangas" ? `
+            <button type="button" id="btn-mdx-tomo-${i}"
+                onclick="mdxBuscarPortadaTomo(${i})"
+                title="Buscar portada real del volumen en MangaDex"
+                style="padding:0.3rem 0.5rem;border-radius:6px;border:1px solid #e91e6340;
+                background:#e91e6315;color:#e91e63;font-size:0.75rem;cursor:pointer;
+                flex-shrink:0;transition:all 0.15s"
+                onmouseover="this.style.background='#e91e6330'"
+                onmouseout="this.style.background='#e91e6315'">
+                🖼
+            </button>` : ""}
             <div id="api-tomo-dropdown-${i}"
                 style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;
                 background:#141720;border:1px solid rgba(255,255,255,0.12);border-radius:10px;

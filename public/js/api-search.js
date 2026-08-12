@@ -1626,3 +1626,127 @@ async function apiBuscarTomo(idx, tipoActual, modo) {
         if (err.name !== "AbortError") _mostrarToast("Error al buscar", "#ef4444");
     }
 }
+
+// ═══════════════════════════════════════════════════════════════
+// ── PORTADAS DE TOMOS POR VOLUMEN (MangaDex) ─────────────────────
+// ═══════════════════════════════════════════════════════════════
+
+let _mdxCoversCache = null; // { sourceTitulo, mangaId, portadas } — se reutiliza entre tomos de la misma sesión
+
+// Busca el título del manga tanto en formularios de añadir (name="titulo")
+// como en el formulario de edición (input-titulo-{id}, sin atributo name)
+function _obtenerTituloFormActual() {
+    const directo = document.querySelector('[name="titulo"]')?.value?.trim();
+    if (directo) return directo;
+    const editInput = document.querySelector('[id^="input-titulo-"]');
+    return editInput?.value?.trim() || "";
+}
+
+async function mdxBuscarPortadaTomo(idx) {
+    const dropdown = document.getElementById(`api-tomo-dropdown-${idx}`);
+    const btn      = document.getElementById(`btn-mdx-tomo-${idx}`);
+    if (!dropdown) return;
+
+    const tituloForm = _obtenerTituloFormActual();
+    if (!tituloForm || tituloForm.length < 2) {
+        _mostrarToast("Escribe primero el título del manga arriba", "#ef4444");
+        return;
+    }
+
+    if (btn) btn.disabled = true;
+
+    try {
+        if (!_mdxCoversCache || _mdxCoversCache.sourceTitulo !== tituloForm) {
+            const r = await fetch(`/api/mangadex/search?q=${encodeURIComponent(tituloForm)}`);
+            const d = await r.json();
+            if (!d?.length) { _mostrarToast("No se encontró el manga en MangaDex", "#ef4444"); return; }
+
+            let elegido = d[0];
+            if (d.length > 1) {
+                elegido = await _mdxElegirManga(d, dropdown, idx);
+                if (!elegido) return; // canceló
+            }
+
+            const rc = await fetch(`/api/mangadex/covers/${elegido.id}`);
+            const portadas = await rc.json();
+            if (!portadas?.length) { _mostrarToast("Ese manga no tiene portadas por volumen en MangaDex", "#ef4444"); return; }
+
+            _mdxCoversCache = { sourceTitulo: tituloForm, mangaId: elegido.id, portadas };
+        }
+
+        _mdxMostrarPortadas(idx, dropdown);
+    } catch {
+        _mostrarToast("Error al buscar portadas", "#ef4444");
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+
+function _mdxElegirManga(resultados, dropdown, idx) {
+    return new Promise(resolve => {
+        dropdown.innerHTML = resultados.map((m, i) => `
+            <div style="display:flex;align-items:center;gap:0.6rem;padding:0.5rem 0.75rem;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.05)"
+                onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'"
+                data-mdx-idx="${i}">
+                ${m.imagen ? `<img src="${m.imagen}" style="width:28px;height:40px;object-fit:cover;border-radius:4px;flex-shrink:0">` : ""}
+                <span style="font-size:0.8rem">${m.titulo}</span>
+            </div>`).join("");
+        dropdown.style.display = "block";
+        dropdown.querySelectorAll("[data-mdx-idx]").forEach(el => {
+            el.addEventListener("click", () => {
+                dropdown.style.display = "none";
+                resolve(resultados[parseInt(el.dataset.mdxIdx)]);
+            });
+        });
+        const cerrar = (e) => {
+            if (!dropdown.contains(e.target) && e.target?.id !== `btn-mdx-tomo-${idx}`) {
+                dropdown.style.display = "none";
+                document.removeEventListener("click", cerrar, true);
+                resolve(null);
+            }
+        };
+        setTimeout(() => document.addEventListener("click", cerrar, true), 0);
+    });
+}
+
+function _mdxMostrarPortadas(idx, dropdown) {
+    const { mangaId, portadas } = _mdxCoversCache;
+    dropdown.innerHTML = portadas.map(p => `
+        <div style="display:flex;align-items:center;gap:0.6rem;padding:0.5rem 0.75rem;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.05)"
+            onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'"
+            data-mdx-vol="${p.volumen}">
+            <img src="${p.imagen}" style="width:32px;height:46px;object-fit:cover;border-radius:4px;flex-shrink:0">
+            <span style="font-size:0.8rem">Volumen ${p.volumen}</span>
+        </div>`).join("");
+    dropdown.style.display = "block";
+    dropdown.querySelectorAll("[data-mdx-vol]").forEach(el => {
+        el.addEventListener("click", async () => {
+            const vol      = el.dataset.mdxVol;
+            const portada  = portadas.find(p => String(p.volumen) === vol);
+            const imgInput = document.getElementById(`tomo-imagen-${idx}`);
+            if (imgInput && portada) imgInput.value = portada.imagen;
+            dropdown.style.display = "none";
+            _mostrarToast(`Portada del volumen ${vol} aplicada`, "#e91e63");
+
+            // Rellenar capítulo inicio/fin y año — solo si esas casillas están vacías
+            try {
+                const r    = await fetch(`/api/mangadex/tomo-info/${mangaId}?volumen=${encodeURIComponent(vol)}`);
+                const info = await r.json();
+                const inicioInput = document.getElementById(`tomo-inicio-${idx}`);
+                const finInput    = document.getElementById(`tomo-fin-${idx}`);
+                const anioInput   = document.getElementById(`tomo-anio-${idx}`);
+                if (inicioInput && !inicioInput.value && info.capInicio != null) inicioInput.value = info.capInicio;
+                if (finInput    && !finInput.value    && info.capFin    != null) finInput.value    = info.capFin;
+                if (anioInput   && !anioInput.value   && info.anio      != null) anioInput.value   = info.anio;
+            } catch (_) { /* si falla, no pasa nada — la portada ya se aplicó igual */ }
+        });
+    });
+
+    const cerrar = (e) => {
+        if (!dropdown.contains(e.target) && e.target?.id !== `btn-mdx-tomo-${idx}`) {
+            dropdown.style.display = "none";
+            document.removeEventListener("click", cerrar, true);
+        }
+    };
+    setTimeout(() => document.addEventListener("click", cerrar, true), 0);
+}

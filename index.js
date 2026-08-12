@@ -905,6 +905,103 @@ app.get('/api/tmdb/genres/:type', async (req, res) => {
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
+// ── MangaDex: portadas reales por volumen/tomo ─────────────
+app.get('/api/mangadex/search', async (req, res) => {
+    try {
+        const query = req.query.q;
+        if (!query) return res.json([]);
+        const params = new URLSearchParams({
+            title: query,
+            limit: '6',
+            'order[relevance]': 'desc'
+        });
+        ['safe', 'suggestive', 'erotica', 'pornographic'].forEach(r => params.append('contentRating[]', r));
+        params.append('includes[]', 'cover_art');
+
+        const url = `https://api.mangadex.org/manga?${params.toString()}`;
+        const r   = await fetch(url);
+        if (!r.ok) return res.json([]);
+        const d   = await r.json();
+
+        const resultados = (d.data || []).map(m => {
+            const titulo = m.attributes?.title?.en
+                ?? m.attributes?.title?.ja
+                ?? Object.values(m.attributes?.title ?? {})[0]
+                ?? 'Sin título';
+            const coverRel = (m.relationships || []).find(rel => rel.type === 'cover_art');
+            const imagen   = coverRel?.attributes?.fileName
+                ? `https://uploads.mangadex.org/covers/${m.id}/${coverRel.attributes.fileName}.256.jpg`
+                : null;
+            return { id: m.id, titulo, imagen };
+        });
+        res.json(resultados);
+    } catch (err) { res.json([]); }
+});
+
+app.get('/api/mangadex/covers/:mangaId', async (req, res) => {
+    try {
+        const { mangaId } = req.params;
+        const params = new URLSearchParams({ limit: '100', 'order[volume]': 'asc' });
+        params.append('manga[]', mangaId);
+
+        const url = `https://api.mangadex.org/cover?${params.toString()}`;
+        const r   = await fetch(url);
+        if (!r.ok) return res.json([]);
+        const d   = await r.json();
+
+        const portadas = (d.data || [])
+            .filter(c => c.attributes?.fileName && c.attributes?.volume != null)
+            .map(c => ({
+                volumen: c.attributes.volume,
+                imagen:  `https://uploads.mangadex.org/covers/${mangaId}/${c.attributes.fileName}.512.jpg`
+            }))
+            .sort((a, b) => parseFloat(a.volumen) - parseFloat(b.volumen));
+        res.json(portadas);
+    } catch (err) { res.json([]); }
+});
+
+app.get('/api/mangadex/tomo-info/:mangaId', async (req, res) => {
+    try {
+        const { mangaId } = req.params;
+        const volumen     = req.query.volumen;
+        if (!volumen) return res.json({});
+
+        // /aggregate devuelve los capítulos ya agrupados por volumen —
+        // más fiable que filtrar el feed completo a mano.
+        const rAgg = await fetch(`https://api.mangadex.org/manga/${mangaId}/aggregate`);
+        if (!rAgg.ok) return res.json({});
+        const dAgg = await rAgg.json();
+
+        const grupoVolumen = dAgg.volumes?.[volumen];
+        if (!grupoVolumen?.chapters) return res.json({});
+
+        const numeros = Object.values(grupoVolumen.chapters)
+            .map(c => parseFloat(c.chapter))
+            .filter(n => !isNaN(n));
+
+        if (!numeros.length) return res.json({});
+
+        const capInicio = Math.min(...numeros);
+        const capFin    = Math.max(...numeros);
+
+        // Año — se consulta la fecha de publicación de un capítulo cualquiera de ese volumen
+        let anio = null;
+        const primerCapId = Object.values(grupoVolumen.chapters)[0]?.id;
+        if (primerCapId) {
+            try {
+                const rCap = await fetch(`https://api.mangadex.org/chapter/${primerCapId}`);
+                if (rCap.ok) {
+                    const dCap = await rCap.json();
+                    const fecha = dCap.data?.attributes?.publishAt;
+                    if (fecha) anio = new Date(fecha).getFullYear();
+                }
+            } catch (_) { /* si falla el año, seguimos con capInicio/capFin igual */ }
+        }
+
+        res.json({ capInicio, capFin, anio });
+    } catch (err) { res.json({}); }
+});
+
 // ── API: Wrapped anual ────────────────────────────────────
 app.get('/wrapped/:userId/:anio', async (req, res) => {
     try {
