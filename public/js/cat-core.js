@@ -103,6 +103,27 @@ async function cargarItems() {
         setTimeout(() => {
             const urlParams  = new URLSearchParams(window.location.search);
             const buscarId   = parseInt(urlParams.get("buscarId"));
+            const abrirId    = parseInt(urlParams.get("abrirId"));
+
+            if (abrirId) {
+                // Igual que buscarId (localizar página + resaltar) pero además abre el modal
+                const idx = dataOriginal.findIndex(i => i.id === abrirId);
+                if (idx !== -1) {
+                    catPaginaActual = Math.floor(idx / CAT_POR_PAGINA) + 1;
+                    aplicarOrden();
+                    setTimeout(() => {
+                        const card = document.getElementById(`card-${abrirId}`);
+                        if (card) {
+                            card.scrollIntoView({ behavior: "smooth", block: "center" });
+                            card.style.outline = `2px solid ${config.color}`;
+                            card.style.outlineOffset = "3px";
+                            setTimeout(() => { card.style.outline = ""; card.style.outlineOffset = ""; }, 2000);
+                        }
+                        abrirModalExpandido(abrirId);
+                    }, 150);
+                }
+                return;
+            }
 
             if (buscarId) {
                 // Buscar en qué página está y navegar a ella

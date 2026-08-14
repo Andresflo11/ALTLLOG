@@ -711,7 +711,7 @@ limit 10;`;
     // así el frontend nunca intenta pedir el detalle de Steam con un ID
     // que en realidad es de IGDB (evita mezclar namespaces de ID).
     const results = juegos.map(g => {
-        const imagen = g.cover?.url ? `https:${g.cover.url.replace('t_thumb', 't_cover_big')}` : null;
+        const imagen = g.cover?.url ? `https:${g.cover.url.replace('t_thumb', 't_cover_big_2x')}` : null;
         const fecha  = g.first_release_date ? new Date(g.first_release_date * 1000).toISOString().split('T')[0] : null;
         const dev    = (g.involved_companies || []).find(c => c.developer)?.company?.name
                      ?? g.involved_companies?.[0]?.company?.name ?? null;

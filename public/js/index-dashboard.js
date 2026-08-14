@@ -65,6 +65,12 @@ async function cargarDashboard() {
         actualizarHeader(todosLosItems);
         actualizarContadoresSidebar(todosLosItems);
         marcarSidebarActivo();
+
+        // Si venimos desde item.html con ?abrirItem=ID, abrir el modal de ese item automáticamente
+        const abrirItemId = parseInt(new URLSearchParams(window.location.search).get("abrirItem"));
+        if (!isNaN(abrirItemId)) {
+            setTimeout(() => abrirModalDesdeIndex(abrirItemId), 150);
+        }
     } catch (e) {
         console.error("Error al cargar dashboard:", e);
     }

@@ -165,9 +165,13 @@ function renderColumnaIzquierda(color) {
       </div>`);
   }
 
-  // Dashboard btn — se inserta ANTES de la tarjeta de info
+  // Botones relacionados con el dashboard — según sesión y rol
   const _u = (() => { try { return JSON.parse(localStorage.getItem("nexus_user")) || JSON.parse(sessionStorage.getItem("nexus_user")); } catch { return null; } })();
-  if (_u && _u.rol !== "admin") {
+  if (_u && _u.rol === "admin") {
+    // Admin → lleva a categoria.html y abre el modal expandido directamente
+    const urlAdmin = `/pages/categoria.html?tipo=${item.tipo}&abrirId=${item.id}`;
+    col.appendChild(_crearBtnVerDashboard(color, urlAdmin, "Editar en categoría"));
+  } else if (_u) {
     const wrap = document.createElement("div");
     wrap.id = "item-btn-dashboard-wrap";
     wrap.innerHTML = `<button id="item-btn-dashboard" onclick="agregarAlDashboard()"
@@ -177,12 +181,13 @@ function renderColumnaIzquierda(color) {
         Añadir a mi dashboard</button>`;
     col.appendChild(wrap);
 
-    // Verificar si ya está agregado y actualizar el botón
+    // Verificar si ya está agregado — si sí, mostrar el indicador + el botón de ir al dashboard
     fetch(`/mi-dashboard/${_u.id}`).then(r => r.json()).then(dashItems => {
       if (dashItems.some(d => d.id === item.id)) {
         wrap.innerHTML = `<div style="padding:0.65rem 1rem;background:#22c55e0d;border:1px solid #22c55e35;border-radius:12px;color:#22c55e;font-size:0.8rem;display:flex;align-items:center;gap:0.5rem">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
             Ya en tu dashboard</div>`;
+        wrap.insertAdjacentElement("afterend", _crearBtnVerDashboard(color, `/dashboard.html?abrirItem=${item.id}`, "Ver en mi Dashboard"));
       }
     }).catch(() => {});
   }
@@ -191,7 +196,20 @@ function renderColumnaIzquierda(color) {
 }
 
 function needsDashboard() {
-  try { const u = JSON.parse(localStorage.getItem("nexus_user")) || JSON.parse(sessionStorage.getItem("nexus_user")); return u && u.rol !== "admin"; } catch { return false; }
+  try { const u = JSON.parse(localStorage.getItem("nexus_user")) || JSON.parse(sessionStorage.getItem("nexus_user")); return !!u; } catch { return false; }
+}
+
+// Botón "Ver en mi Dashboard" / "Editar en categoría" — según rol lleva a un sitio u otro
+function _crearBtnVerDashboard(color, url, texto) {
+  const a = document.createElement("a");
+  a.href = url;
+  a.id   = "item-btn-ver-dashboard";
+  a.style.cssText = `width:100%;padding:0.6rem 1rem;background:${color}12;border:1px solid ${color}40;border-radius:12px;color:${color};cursor:pointer;font-size:0.8rem;display:flex;align-items:center;justify-content:center;gap:0.5rem;transition:background 0.18s;font-family:'DM Sans',sans-serif;text-decoration:none;box-sizing:border-box;margin-top:0.5rem`;
+  a.onmouseover = () => { a.style.background = `${color}22`; };
+  a.onmouseout  = () => { a.style.background = `${color}12`; };
+  a.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+    ${texto}`;
+  return a;
 }
 
 // ════════════════════════════════════════════════════════
@@ -675,7 +693,14 @@ async function agregarAlDashboard() {
     const res = await fetch("/mi-dashboard", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({userId:_u.id,itemId:item.id}) });
     if (res.ok) {
       const wrap = document.getElementById("item-btn-dashboard-wrap");
-      if (wrap) wrap.innerHTML = `<div style="padding:0.65rem 1rem;background:#22c55e0d;border:1px solid #22c55e35;border-radius:12px;color:#22c55e;font-size:0.8rem;display:flex;align-items:center;gap:0.5rem"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Ya en tu dashboard</div>`;
+      if (wrap) {
+        wrap.innerHTML = `<div style="padding:0.65rem 1rem;background:#22c55e0d;border:1px solid #22c55e35;border-radius:12px;color:#22c55e;font-size:0.8rem;display:flex;align-items:center;gap:0.5rem"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Ya en tu dashboard</div>`;
+        // Mostrar el botón "Ver en mi Dashboard" al instante, sin recargar
+        if (!document.getElementById("item-btn-ver-dashboard")) {
+          const c = cfg.color ?? "#888";
+          wrap.insertAdjacentElement("afterend", _crearBtnVerDashboard(c, `/dashboard.html?abrirItem=${item.id}`, "Ver en mi Dashboard"));
+        }
+      }
     }
   } catch { if (btn) btn.disabled = false; }
 }
