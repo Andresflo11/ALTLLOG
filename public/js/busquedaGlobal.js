@@ -124,20 +124,44 @@ if (!buscador || !contenedor) return;
 
 let debounceTimer;
 
+// ── Índice de búsqueda difusa (tolera errores de tipeo) ───
+let _fuseBusquedaGlobal   = null;
+let _fuseBusquedaCargadoEn = 0;
+const FUSE_TTL_MS = 60000; // recargar el índice cada 60s por si se añadieron items nuevos
+
+async function _obtenerIndiceBusqueda() {
+    const ahora = Date.now();
+    if (_fuseBusquedaGlobal && (ahora - _fuseBusquedaCargadoEn) < FUSE_TTL_MS) return _fuseBusquedaGlobal;
+    try {
+        const res  = await fetch("/items");
+        const data = await res.json();
+        _fuseBusquedaGlobal = new Fuse(data, {
+            keys: [
+                { name: "titulo",      weight: 0.7 },
+                { name: "titulos_alt", weight: 0.3 }
+            ],
+            threshold: 0.4,          // 0 = exacto, 1 = casi cualquier cosa — 0.4 tolera 1-2 letras mal
+            ignoreLocation: true,    // no importa en qué parte del título esté el error
+            minMatchCharLength: 2
+        });
+        _fuseBusquedaCargadoEn = ahora;
+    } catch (e) {
+        console.error("Error cargando índice de búsqueda:", e);
+    }
+    return _fuseBusquedaGlobal;
+}
+
 // Función central de búsqueda reutilizada por input y focus
 async function ejecutarBusqueda() {
     const texto = buscador.value.trim();
     const tipo = filtroValor;
     if (texto.length < 2) { contenedor.innerHTML = ""; return; }
     try {
-        const url = tipo
-            ? `/items?search=${encodeURIComponent(texto)}&tipo=${encodeURIComponent(tipo)}`
-            : `/items?search=${encodeURIComponent(texto)}`;
-        const res  = await fetch(url);
-        const data = await res.json();
-        // Filtrar por tipo en el frontend si el backend no lo soporta aún
-        const filtrados = tipo ? data.filter(i => i.tipo === tipo) : data;
-        mostrarResultados(filtrados);
+        const fuse = await _obtenerIndiceBusqueda();
+        if (!fuse) return;
+        let resultados = fuse.search(texto).map(r => r.item);
+        if (tipo) resultados = resultados.filter(i => i.tipo === tipo);
+        mostrarResultados(resultados);
     } catch (e) {
         console.error("Error en búsqueda global:", e);
     }

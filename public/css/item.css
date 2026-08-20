@@ -216,7 +216,6 @@
 }
 .saga-tl-row {
   position: relative;
-  height: 168px;
   margin-bottom: 10px;
 }
 .saga-tl-row-label {
@@ -237,32 +236,30 @@
 }
 .saga-tl-row-line {
   position: absolute;
-  top: 138px; left: 0; right: 0;
+  left: 0; right: 0;
   height: 1px;
 }
 .saga-tl-barra {
   position: absolute;
-  top: 136px;
   height: 4px;
   border-radius: 99px;
   opacity: 0.55;
   transform: translateX(0);
 }
+.saga-tl-connector {
+  position: absolute;
+  width: 1px;
+  background: var(--border2);
+  transform: translateX(-50%);
+}
 .saga-tl-item {
   position: absolute;
-  top: 28px;
   width: 80px;
   transform: translateX(-50%);
   cursor: pointer;
   transition: transform 0.15s;
 }
 .saga-tl-item:hover { transform: translateX(-50%) translateY(-3px); }
-.saga-tl-item.actual { cursor: default; }
-.saga-tl-item.actual:hover { transform: translateX(-50%); }
-.saga-tl-item::after {
-  content: ''; position: absolute; left: 50%; top: 104px; width: 1px; height: 12px;
-  background: var(--border2); transform: translateX(-50%);
-}
 .saga-tl-poster {
   width: 80px; height: 104px; border-radius: 8px;
   overflow: hidden; position: relative;

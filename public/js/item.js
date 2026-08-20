@@ -385,6 +385,19 @@ function construirSegmentosSaga(items, modo) {
 
   segmentos.sort((a, b) => a.inicio - b.inicio);
   segmentos.forEach((s, i) => { s._idx = i; });
+
+  // Asignar carril dentro de cada categoría por separado — algoritmo greedy:
+  // cada segmento va al primer carril libre (que ya no se solape con él).
+  _SAGA_TIPOS_ORDEN.forEach(t => {
+    const finesPorCarril = []; // fin del último segmento colocado en cada carril
+    segmentos.filter(s => s.tipo === t).forEach(s => {
+      let carril = finesPorCarril.findIndex(fin => fin <= s.inicio);
+      if (carril === -1) { carril = finesPorCarril.length; finesPorCarril.push(s.fin); }
+      else finesPorCarril[carril] = s.fin;
+      s._carril = carril;
+    });
+  });
+
   return segmentos;
 }
 
@@ -407,22 +420,38 @@ function renderLineaTiempoSaga(items, color) {
   const pct = v => (todosValores.indexOf(v) / totalPos) * 100;
 
   const tiposPresentes = _SAGA_TIPOS_ORDEN.filter(t => segmentos.some(s => s.tipo === t));
+  const LANE_H = 150; // alto vertical de cada nivel apilado
 
   const filasHTML = tiposPresentes.map(t => {
     const segsFila  = segmentos.filter(s => s.tipo === t);
     const cfg2      = CONFIG[t];
     const colorFila = cfg2?.color ?? color;
 
+    // Repartir los carriles: pares → arriba de la línea, impares → abajo
+    const maxCarril     = Math.max(...segsFila.map(s => s._carril));
+    const levelsArriba  = Math.ceil((maxCarril + 1) / 2);
+    const levelsAbajo   = Math.floor((maxCarril + 1) / 2);
+    const lineY    = levelsArriba * LANE_H - 12;
+    const rowHeight = LANE_H * (levelsArriba + levelsAbajo) + 18;
+
     const nodosHTML = segsFila.map(s => {
-      const left  = pct(s.inicio);
-      const width = Math.max(pct(s.fin) - pct(s.inicio), 0.6);
-      const url   = s.seccionTipo === "temporada" ? `/pages/item.html?id=${s.itemId}&temporada=${s.seccionIdx + 1}`
-                  : s.seccionTipo === "tomo"       ? `/pages/item.html?id=${s.itemId}&tomo=${s.seccionIdx + 1}`
-                  : `/pages/item.html?id=${s.itemId}`;
+      const left    = pct(s.inicio);
+      const width   = Math.max(pct(s.fin) - pct(s.inicio), 0.6);
+      const arriba  = s._carril % 2 === 0;
+      const nivel   = Math.floor(s._carril / 2);
+      const posterTop = arriba
+          ? lineY - 110 - nivel * LANE_H
+          : lineY + 20 + nivel * LANE_H;
+      const conectorTop    = arriba ? posterTop + 104 : lineY + 4;
+      const conectorAltura = arriba ? Math.max(lineY - conectorTop, 4) : Math.max(posterTop - conectorTop, 4);
+      const url = s.seccionTipo === "temporada" ? `/pages/item.html?id=${s.itemId}&temporada=${s.seccionIdx + 1}`
+                : s.seccionTipo === "tomo"       ? `/pages/item.html?id=${s.itemId}&tomo=${s.seccionIdx + 1}`
+                : `/pages/item.html?id=${s.itemId}`;
       return `
-      <div class="saga-tl-barra" style="left:${left}%;width:${width}%;background:${colorFila}"></div>
+      <div class="saga-tl-barra" style="left:${left}%;width:${width}%;top:${lineY - 2}px;background:${colorFila}"></div>
+      <div class="saga-tl-connector" style="left:${left}%;top:${conectorTop}px;height:${conectorAltura}px"></div>
       <div class="saga-tl-item"
-          data-seg-idx="${s._idx}" style="left:${left}%"
+          data-seg-idx="${s._idx}" style="left:${left}%;top:${posterTop}px"
           onclick="window.location.href='${url}'">
           <div class="saga-tl-poster">
               ${s.imagen ? `<img src="${esc(s.imagen)}" alt="">` : `<span>${cfg2?.label.split(" ")[0] ?? "?"}</span>`}
@@ -431,11 +460,11 @@ function renderLineaTiempoSaga(items, color) {
       </div>`;
     }).join("");
 
-    return `<div class="saga-tl-row">
-        <div class="saga-tl-row-label" style="color:${colorFila};border-color:${colorFila}40;background:${colorFila}14">
+    return `<div class="saga-tl-row" style="height:${rowHeight}px">
+        <div class="saga-tl-row-label" style="top:${lineY - 11}px;color:${colorFila};border-color:${colorFila}40;background:${colorFila}14">
           ${tipoSVG(t, 12)}<span>${cfg2?.label.slice(2).trim() ?? t}</span>
         </div>
-        <div class="saga-tl-row-line" style="background:${colorFila}30"></div>
+        <div class="saga-tl-row-line" style="top:${lineY}px;background:${colorFila}30"></div>
         ${nodosHTML}
       </div>`;
   }).join("");
@@ -457,15 +486,18 @@ function renderLineaTiempoSaga(items, color) {
   }
 }
 
-// Agrupa segmentos consecutivos (dentro de una misma fila/categoría) que
-// comparten año, para pintar una sola etiqueta de año centrada sobre el grupo.
+// Agrupa segmentos consecutivos (dentro del mismo carril de la misma categoría)
+// que comparten año, para pintar una sola etiqueta de año centrada sobre el grupo.
 function _agruparAniosLineaTiempo(segmentosFila) {
   const grupos = [];
-  let actual = null;
-  segmentosFila.forEach(s => {
-    if (s.anio == null) { actual = null; return; }
-    if (actual && actual.anio === s.anio) actual.segmentos.push(s);
-    else { actual = { anio: s.anio, segmentos: [s] }; grupos.push(actual); }
+  const carriles = [...new Set(segmentosFila.map(s => s._carril))];
+  carriles.forEach(carril => {
+    let actual = null;
+    segmentosFila.filter(s => s._carril === carril).forEach(s => {
+      if (s.anio == null) { actual = null; return; }
+      if (actual && actual.anio === s.anio) actual.segmentos.push(s);
+      else { actual = { anio: s.anio, segmentos: [s] }; grupos.push(actual); }
+    });
   });
   return grupos;
 }

@@ -114,9 +114,27 @@ function actualizarClearBtn() {
 }
 
 // ── Filtrar y ordenar ─────────────────────────────────────
+let _fuseCategoria = null;
+
 function filtrarItems() {
+    let idsFuzzy = null;
+    if (filtros.buscar) {
+        if (!_fuseCategoria) {
+            _fuseCategoria = new Fuse(todosItems, {
+                keys: [
+                    { name: "titulo",      weight: 0.7 },
+                    { name: "titulos_alt", weight: 0.3 }
+                ],
+                threshold: 0.4,
+                ignoreLocation: true,
+                minMatchCharLength: 2
+            });
+        }
+        idsFuzzy = new Set(_fuseCategoria.search(filtros.buscar).map(r => r.item.id));
+    }
+
     return todosItems.filter(it => {
-        if (filtros.buscar && !it.titulo?.toLowerCase().includes(filtros.buscar)) return false;
+        if (idsFuzzy && !idsFuzzy.has(it.id)) return false;
         if (filtros.generos.size) {
             const g = it.generos ? (Array.isArray(it.generos) ? it.generos : (() => { try { return JSON.parse(it.generos); } catch { return []; } })()) : [];
             if (![...filtros.generos].every(gen => g.includes(gen))) return false;
@@ -296,6 +314,7 @@ async function cargar() {
     try {
         const _u = (() => { try { return JSON.parse(localStorage.getItem("nexus_user")) || JSON.parse(sessionStorage.getItem("nexus_user")); } catch { return null; } })();
         todosItems = (await (await fetch("/items")).json()).filter(i => i.tipo === TIPO);
+        _fuseCategoria = null; // forzar reconstrucción del índice con los datos frescos
         if (_u && _u.rol !== "admin") {
             dashIds = new Set((await (await fetch(`/mi-dashboard/${_u.id}`)).json()).map(i => i.id));
         }

@@ -1711,20 +1711,21 @@ function _mdxElegirManga(resultados, dropdown, idx) {
 
 function _mdxMostrarPortadas(idx, dropdown) {
     const { mangaId, portadas } = _mdxCoversCache;
-    dropdown.innerHTML = portadas.map(p => `
+    dropdown.innerHTML = portadas.map((p, ci) => `
         <div style="display:flex;align-items:center;gap:0.6rem;padding:0.5rem 0.75rem;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.05)"
             onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'"
-            data-mdx-vol="${p.volumen}">
+            data-mdx-cover-idx="${ci}">
             <img src="${p.imagen}" style="width:32px;height:46px;object-fit:cover;border-radius:4px;flex-shrink:0">
             <span style="font-size:0.8rem">Volumen ${p.volumen}</span>
         </div>`).join("");
     dropdown.style.display = "block";
-    dropdown.querySelectorAll("[data-mdx-vol]").forEach(el => {
+    dropdown.querySelectorAll("[data-mdx-cover-idx]").forEach(el => {
         el.addEventListener("click", async () => {
-            const vol      = el.dataset.mdxVol;
-            const portada  = portadas.find(p => String(p.volumen) === vol);
+            const portada = portadas[parseInt(el.dataset.mdxCoverIdx)];
+            if (!portada) return;
+            const vol      = portada.volumen;
             const imgInput = document.getElementById(`tomo-imagen-${idx}`);
-            if (imgInput && portada) imgInput.value = portada.imagen;
+            if (imgInput) imgInput.value = portada.imagen;
             dropdown.style.display = "none";
             _mostrarToast(`Portada del volumen ${vol} aplicada`, "#e91e63");
 
