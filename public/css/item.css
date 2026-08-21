@@ -220,6 +220,7 @@
 }
 .saga-tl-row-label {
   position: sticky;
+  top: 0;
   left: 0;
   z-index: 4;
   display: inline-flex;

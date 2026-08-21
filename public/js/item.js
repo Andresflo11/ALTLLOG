@@ -388,10 +388,14 @@ function construirSegmentosSaga(items, modo) {
 
   // Asignar carril dentro de cada categoría por separado — algoritmo greedy:
   // cada segmento va al primer carril libre (que ya no se solape con él).
+  // Se usa "<" estricto (no "<=") para que dos entradas que EMPIEZAN en el
+  // mismo punto también se consideren en conflicto — como la portada se
+  // dibuja anclada al punto de inicio, compartir ese punto se ve como
+  // superposición aunque técnicamente los rangos solo se "toquen".
   _SAGA_TIPOS_ORDEN.forEach(t => {
     const finesPorCarril = []; // fin del último segmento colocado en cada carril
     segmentos.filter(s => s.tipo === t).forEach(s => {
-      let carril = finesPorCarril.findIndex(fin => fin <= s.inicio);
+      let carril = finesPorCarril.findIndex(fin => fin < s.inicio);
       if (carril === -1) { carril = finesPorCarril.length; finesPorCarril.push(s.fin); }
       else finesPorCarril[carril] = s.fin;
       s._carril = carril;
@@ -419,7 +423,9 @@ function renderLineaTiempoSaga(items, color) {
   const totalPos = Math.max(todosValores.length - 1, 1);
   const pct = v => (todosValores.indexOf(v) / totalPos) * 100;
 
-  const tiposPresentes = _SAGA_TIPOS_ORDEN.filter(t => segmentos.some(s => s.tipo === t));
+  const tiposPresentes = _SAGA_TIPOS_ORDEN
+    .filter(t => segmentos.some(s => s.tipo === t))
+    .sort((a, b) => (a === item.tipo ? -1 : b === item.tipo ? 1 : 0));
   const LANE_H = 150; // alto vertical de cada nivel apilado
 
   const filasHTML = tiposPresentes.map(t => {
@@ -461,7 +467,7 @@ function renderLineaTiempoSaga(items, color) {
     }).join("");
 
     return `<div class="saga-tl-row" style="height:${rowHeight}px">
-        <div class="saga-tl-row-label" style="top:${lineY - 11}px;color:${colorFila};border-color:${colorFila}40;background:${colorFila}14">
+        <div class="saga-tl-row-label" style="color:${colorFila};border-color:${colorFila}40;background:${colorFila}14">
           ${tipoSVG(t, 12)}<span>${cfg2?.label.slice(2).trim() ?? t}</span>
         </div>
         <div class="saga-tl-row-line" style="top:${lineY}px;background:${colorFila}30"></div>
