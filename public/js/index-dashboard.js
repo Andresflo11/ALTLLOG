@@ -128,7 +128,7 @@ function renderStats(items) {
     });
 }
 
-const ESTADOS_ACTIVOS = ["Jugando", "Viendo", "Leyendo"];
+const ESTADOS_ACTIVOS = ["Jugando", "Viendo", "Leyendo", "Completado (sigue jugando)"];
 const ESTADOS_PAUSA   = ["Pausado", "Pendiente"];
 
 function renderConSeparadores(items) {

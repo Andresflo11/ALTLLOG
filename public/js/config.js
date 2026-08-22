@@ -21,12 +21,12 @@
 
 const CONFIG = {
 
-    // ── Juegos ───────────────────────────────────────────────
+        // ── Juegos ───────────────────────────────────────────────
     juegos: {
         label:  "  Juegos",
         color:  "#7c5cfc",
-        estados: ["Jugando", "Completado", "Abandonado", "Pausado", "Cierre de servidor", "Pendiente"],
-        estadosCompletados: ["Completado"],
+        estados: ["Jugando", "Completado", "Completado (jugando)", "Abandonado", "Pausado", "Cierre de servidor", "Pendiente"],
+        estadosCompletados: ["Completado", "Completado (jugando)"],
         usalogros:      true,
         opcionesLogros: ["Todos completados", "Algunos completados", "En proceso", "No se completan", "No tiene logros"],
         usaPlataforma:  true,
