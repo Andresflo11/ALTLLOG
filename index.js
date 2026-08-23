@@ -729,6 +729,67 @@ limit 10;`;
     return { results, _fallback: 'igdb' };
 }
 
+app.get('/api/rawg/dlcs', async (req, res) => {
+    try {
+        const titulo = req.query.titulo;
+        if (!titulo) return res.json({ results: [] });
+        const key = process.env.RAWG_KEY;
+
+        try {
+            const controller = new AbortController();
+            const timeout    = setTimeout(() => controller.abort(), 6000);
+            const rSearch = await fetch(`https://api.rawg.io/api/games?key=${key}&search=${encodeURIComponent(titulo)}&page_size=1`, { signal: controller.signal });
+            clearTimeout(timeout);
+            if (!rSearch.ok) throw new Error(`RAWG search HTTP ${rSearch.status}`);
+            const dSearch = await rSearch.json();
+            const gameId  = dSearch.results?.[0]?.id;
+            if (!gameId) throw new Error('Juego no encontrado en RAWG');
+
+            const rAdd = await fetch(`https://api.rawg.io/api/games/${gameId}/additions?key=${key}&page_size=20`);
+            if (!rAdd.ok) throw new Error(`RAWG additions HTTP ${rAdd.status}`);
+            const dAdd = await rAdd.json();
+            const results = (dAdd.results || []).map(a => ({
+                nombre: a.name,
+                imagen: a.background_image || null,
+                tipo:   'DLC'
+            }));
+            return res.json({ results, _fuente: 'rawg' });
+        } catch (rawgErr) {
+            console.warn(`RAWG DLCs falló (${rawgErr.message}), probando IGDB...`);
+            const igdbData = await buscarDlcsIgdb(titulo);
+            return res.json(igdbData);
+        }
+    } catch (err) { res.json({ results: [] }); }
+});
+
+async function buscarDlcsIgdb(titulo) {
+    const token    = await getIgdbToken();
+    const clientId = process.env.TWITCH_CLIENT_ID;
+    const qEscaped = titulo.replace(/"/g, '\\"');
+
+    const body = `search "${qEscaped}";
+fields name,dlcs.name,expansions.name;
+limit 1;`;
+
+    const r = await fetch('https://api.igdb.com/v4/games', {
+        method:  'POST',
+        headers: {
+            'Client-ID':     clientId,
+            'Authorization': `Bearer ${token}`,
+            'Content-Type':  'text/plain'
+        },
+        body
+    });
+    if (!r.ok) throw new Error(`IGDB falló: HTTP ${r.status}`);
+    const juegos = await r.json();
+    const juego  = juegos[0];
+    if (!juego) return { results: [] };
+
+    const dlcs = (juego.dlcs       || []).map(d => ({ nombre: d.name, imagen: null, tipo: 'DLC' }));
+    const exps = (juego.expansions || []).map(e => ({ nombre: e.name, imagen: null, tipo: 'Expansión' }));
+    return { results: [...dlcs, ...exps], _fuente: 'igdb' };
+}
+
 app.get('/api/rawg', async (req, res) => {
     const query = req.query.search;
     if (!query) return res.json({ results: [] });

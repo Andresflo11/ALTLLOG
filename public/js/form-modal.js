@@ -270,9 +270,21 @@ function buildFormModalCampos(t) {
     }
 
     // DLCs
-    if (cfg.usaDlcs) {
+        if (cfg.usaDlcs) {
         add(seccion("DLCs / Ediciones", "Contenido descargable y ediciones especiales"));
         add(`<div style="grid-column:1/-1">
+            <div style="display:flex;justify-content:flex-end;margin-bottom:0.4rem">
+                <button type="button" id="btn-api-dlcs" onclick="apiBuscarDlcs()"
+                    style="padding:0.3rem 0.7rem;border-radius:6px;border:1px solid ${color}40;
+                    background:${color}15;color:${color};font-family:'JetBrains Mono',monospace;
+                    font-size:0.62rem;cursor:pointer;display:flex;align-items:center;gap:0.35rem;transition:all 0.15s"
+                    onmouseover="this.style.background='${color}30'" onmouseout="this.style.background='${color}15'">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+                    Buscar DLCs
+                </button>
+            </div>
+            <div id="api-dlc-dropdown" style="display:none;background:#141720;border:1px solid rgba(255,255,255,0.12);
+                border-radius:10px;margin-bottom:0.5rem;max-height:260px;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,0.6)"></div>
             <div id="dlcs-container"></div>
             <button type="button" onclick="agregarFilaDlc()"
                 style="margin-top:0.5rem;padding:0.4rem 0.9rem;border-radius:7px;

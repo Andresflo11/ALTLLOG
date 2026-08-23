@@ -1633,13 +1633,22 @@ async function apiBuscarTomo(idx, tipoActual, modo) {
 
 let _mdxCoversCache = null; // { sourceTitulo, mangaId, portadas } — se reutiliza entre tomos de la misma sesión
 
-// Busca el título del manga tanto en formularios de añadir (name="titulo")
-// como en el formulario de edición (input-titulo-{id}, sin atributo name)
+// Busca el título del formulario que esté REALMENTE VISIBLE en pantalla —
+// tanto formularios de añadir (name="titulo") como de edición
+// (input-titulo-{id}, sin atributo name) pueden coexistir ocultos en el DOM
+// al mismo tiempo, así que filtramos por visibilidad real antes de leer.
+function _esVisible(el) {
+    return !!el && el.offsetParent !== null;
+}
+
 function _obtenerTituloFormActual() {
-    const directo = document.querySelector('[name="titulo"]')?.value?.trim();
-    if (directo) return directo;
-    const editInput = document.querySelector('[id^="input-titulo-"]');
-    return editInput?.value?.trim() || "";
+    const candidatosDirectos = [...document.querySelectorAll('[name="titulo"]')].filter(_esVisible);
+    if (candidatosDirectos.length) return candidatosDirectos[0].value?.trim() || "";
+
+    const candidatosEdit = [...document.querySelectorAll('[id^="input-titulo-"]')].filter(_esVisible);
+    if (candidatosEdit.length) return candidatosEdit[0].value?.trim() || "";
+
+    return "";
 }
 
 async function mdxBuscarPortadaTomo(idx) {
@@ -1750,4 +1759,82 @@ function _mdxMostrarPortadas(idx, dropdown) {
         }
     };
     setTimeout(() => document.addEventListener("click", cerrar, true), 0);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ── BÚSQUEDA DE DLCs / EXPANSIONES ────────────────────────────────
+// ═══════════════════════════════════════════════════════════════
+
+function _dlcBtnLabel() {
+    return `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg> Buscar DLCs`;
+}
+
+async function apiBuscarDlcs() {
+    const dropdown = document.getElementById("api-dlc-dropdown");
+    const btn      = document.getElementById("btn-api-dlcs");
+    if (!dropdown) return;
+
+    const tituloJuego = _obtenerTituloFormActual();
+    if (!tituloJuego || tituloJuego.length < 2) {
+        _mostrarToast("Escribe primero el título del juego arriba", "#ef4444");
+        return;
+    }
+
+    if (btn) { btn.disabled = true; btn.innerHTML = `...`; }
+    dropdown.style.display = "none";
+
+    try {
+        const r = await fetch(`/api/rawg/dlcs?titulo=${encodeURIComponent(tituloJuego)}`);
+        const d = await r.json();
+        if (btn) { btn.disabled = false; btn.innerHTML = _dlcBtnLabel(); }
+
+        if (!d.results?.length) {
+            _mostrarToast("No se encontraron DLCs/expansiones para ese juego", "#ef4444");
+            return;
+        }
+
+        dropdown.innerHTML = d.results.map((item, i) => `
+            <div style="display:flex;align-items:center;gap:0.6rem;padding:0.55rem 0.85rem;cursor:pointer;
+                border-bottom:1px solid rgba(255,255,255,0.05)"
+                onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'"
+                data-dlc-idx="${i}">
+                ${item.imagen
+                    ? `<img src="${item.imagen}" style="width:32px;height:32px;object-fit:cover;border-radius:4px;flex-shrink:0">`
+                    : `<span style="width:32px;height:32px;border-radius:4px;background:#1b2030;display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0">🎮</span>`}
+                <div style="flex:1;min-width:0">
+                    <div style="font-size:0.82rem;color:#f0f2f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.nombre}</div>
+                    <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:#6b7280">${item.tipo}</div>
+                </div>
+            </div>`).join("");
+        dropdown.style.display = "block";
+
+        dropdown.querySelectorAll("[data-dlc-idx]").forEach(el => {
+            el.addEventListener("click", () => {
+                const item = d.results[parseInt(el.dataset.dlcIdx)];
+                agregarFilaDlc();
+                const nuevoIdx    = dlcContador - 1;
+                const nombreInput = document.getElementById(`dlc-nombre-${nuevoIdx}`);
+                const tipoSelect  = document.getElementById(`dlc-tipo-${nuevoIdx}`);
+                if (nombreInput) nombreInput.value = item.nombre;
+                if (tipoSelect) {
+                    for (const opt of tipoSelect.options) {
+                        if (opt.value === item.tipo) { tipoSelect.value = item.tipo; break; }
+                    }
+                }
+                dropdown.style.display = "none";
+                _mostrarToast(`"${item.nombre}" añadido`, "#7c5cfc");
+            });
+        });
+
+        const cerrar = (e) => {
+            if (!dropdown.contains(e.target) && e.target?.id !== "btn-api-dlcs") {
+                dropdown.style.display = "none";
+                document.removeEventListener("click", cerrar, true);
+            }
+        };
+        setTimeout(() => document.addEventListener("click", cerrar, true), 0);
+    } catch {
+        if (btn) { btn.disabled = false; btn.innerHTML = _dlcBtnLabel(); }
+        _mostrarToast("Error al buscar DLCs", "#ef4444");
+    }
 }
