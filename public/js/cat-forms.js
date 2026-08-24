@@ -382,39 +382,45 @@ function activarEdicionEnModal(id) {
     if (config.usaDlcs) {
         const dlcs = Array.isArray(item.dlcs) ? item.dlcs : [];
         dlcContador = dlcs.length;
-        const dlcRows = dlcs.map((d, i) => `
-            <div id="dlc-row-${i}" style="display:grid;grid-template-columns:1fr auto auto auto auto;
-                gap:0.4rem;align-items:center;padding:0.5rem 0;
+                        const dlcRows = dlcs.map((d, i) => `
+            <div id="dlc-row-${i}" style="display:flex;flex-direction:column;gap:0.4rem;padding:0.5rem 0;
                 border-bottom:1px solid var(--border)">
-                <input type="text" id="dlc-nombre-${i}" value="${esc(d.nombre ?? "")}"
-                    placeholder="Nombre del DLC" style="min-width:0">
-                <select id="dlc-tipo-${i}" style="font-size:0.78rem">
-                    ${config.tiposDlc.map(t => `<option ${t === d.tipo ? "selected" : ""}>${t}</option>`).join("")}
-                </select>
-                <select id="dlc-estado-${i}" style="font-size:0.78rem">
-                    ${config.estadosDlc.map(e => `<option ${e === d.estado ? "selected" : ""}>${e}</option>`).join("")}
-                </select>
-                <select id="dlc-logros-${i}" style="font-size:0.78rem">
-                    ${config.opcionesLogros.map(o => `<option ${o === d.logros ? "selected" : ""}>${o}</option>`).join("")}
-                </select>
-                <button type="button" onclick="eliminarFilaDlc(${i})"
-                    style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
-                    border-radius:6px;padding:0.3rem 0.5rem;cursor:pointer;white-space:nowrap">✕</button>
+                <div style="display:flex;gap:0.5rem;align-items:center;position:relative">
+                    <input type="text" id="dlc-nombre-${i}" value="${esc(d.nombre ?? "")}"
+                        placeholder="Nombre del DLC" style="flex:1;min-width:0">
+                    <button type="button" id="btn-api-dlc-${i}" onclick="apiBuscarDlcs(${i})"
+                        style="padding:0.3rem 0.6rem;border-radius:6px;border:1px solid ${config.color}40;
+                        background:${config.color}15;color:${config.color};font-family:'JetBrains Mono',monospace;
+                        font-size:0.6rem;cursor:pointer;white-space:nowrap;flex-shrink:0;
+                        display:flex;align-items:center;gap:0.3rem;transition:all 0.15s"
+                        onmouseover="this.style.background='${config.color}30'" onmouseout="this.style.background='${config.color}15'">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+                        Buscar
+                    </button>
+                    <div id="api-dlc-dropdown-${i}"
+                        style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;
+                        background:#141720;border:1px solid rgba(255,255,255,0.12);border-radius:10px;
+                        z-index:9999;max-height:220px;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,0.6)"></div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:0.4rem;align-items:center">
+                    <select id="dlc-tipo-${i}" style="font-size:0.78rem">
+                        ${config.tiposDlc.map(t => `<option ${t === d.tipo ? "selected" : ""}>${t}</option>`).join("")}
+                    </select>
+                    <select id="dlc-estado-${i}" style="font-size:0.78rem">
+                        ${config.estadosDlc.map(e => `<option ${e === d.estado ? "selected" : ""}>${e}</option>`).join("")}
+                    </select>
+                    <select id="dlc-logros-${i}" style="font-size:0.78rem">
+                        ${config.opcionesLogros.map(o => `<option ${o === d.logros ? "selected" : ""}>${o}</option>`).join("")}
+                    </select>
+                    <button type="button" onclick="eliminarFilaDlc(${i})"
+                        style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
+                        border-radius:6px;padding:0.3rem 0.5rem;cursor:pointer;white-space:nowrap">✕</button>
+                </div>
+                <input type="url" id="dlc-imagen-${i}" value="${esc(d.imagen ?? "")}"
+                    placeholder="URL portada vertical (opcional)" style="width:100%;font-size:0.8rem">
             </div>`).join("");
-                dlcsHTML = `<div style="grid-column:1/-1">
+            dlcsHTML = `<div style="grid-column:1/-1">
             ${lbl("DLCs / Ediciones")}
-            <div style="display:flex;justify-content:flex-end;margin-bottom:0.4rem">
-                <button type="button" id="btn-api-dlcs" onclick="apiBuscarDlcs()"
-                    style="padding:0.3rem 0.7rem;border-radius:6px;border:1px solid ${config.color}40;
-                    background:${config.color}15;color:${config.color};font-family:'JetBrains Mono',monospace;
-                    font-size:0.62rem;cursor:pointer;display:flex;align-items:center;gap:0.35rem;transition:all 0.15s"
-                    onmouseover="this.style.background='${config.color}30'" onmouseout="this.style.background='${config.color}15'">
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
-                    Buscar DLCs
-                </button>
-            </div>
-            <div id="api-dlc-dropdown" style="display:none;background:#141720;border:1px solid rgba(255,255,255,0.12);
-                border-radius:10px;margin-bottom:0.5rem;max-height:260px;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,0.6)"></div>
             <div id="dlcs-container">${dlcRows}</div>
             ${btnDash("agregarFilaDlc()", "+ Añadir DLC / Edición")}
         </div>`;
@@ -1205,19 +1211,42 @@ function agregarFilaDlc() {
     const i = dlcContador++;
     const div = document.createElement("div");
     div.id = `dlc-row-${i}`;
-    div.style.cssText = "display:flex;gap:0.5rem;align-items:center;grid-column:1/-1;margin-top:0.4rem";
+    div.style.cssText = "display:flex;flex-direction:column;gap:0.4rem;grid-column:1/-1;margin-top:0.4rem;padding:0.5rem;background:var(--surface2);border:1px solid var(--border);border-radius:8px";
+        const colorBtn = (typeof formModalTipoActual !== "undefined" && formModalTipoActual)
+        ? CONFIG[formModalTipoActual]?.color
+        : config?.color;
+    const c = colorBtn ?? "#7c5cfc";
+
     div.innerHTML = `
-        <input type="text" id="dlc-nombre-${i}" placeholder="Nombre del DLC">
-        <select id="dlc-tipo-${i}">
-            ${cfg.tiposDlc.map(t => `<option>${t}</option>`).join("")}
-        </select>
-        <select id="dlc-estado-${i}">
-            ${cfg.estadosDlc.map(e => `<option>${e}</option>`).join("")}
-        </select>
-        <select id="dlc-logros-${i}">
-            ${cfg.opcionesLogros.map(o => `<option>${o}</option>`).join("")}
-        </select>
-        <button type="button" onclick="eliminarFilaDlc(${i})" style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);border-radius:6px;padding:0.3rem 0.6rem;cursor:pointer">✕</button>`;
+        <div style="display:flex;gap:0.5rem;align-items:center;position:relative">
+            <input type="text" id="dlc-nombre-${i}" placeholder="Nombre del DLC" style="flex:1;min-width:0">
+            <button type="button" id="btn-api-dlc-${i}" onclick="apiBuscarDlcs(${i})"
+                style="padding:0.3rem 0.6rem;border-radius:6px;border:1px solid ${c}40;
+                background:${c}15;color:${c};font-family:'JetBrains Mono',monospace;
+                font-size:0.6rem;cursor:pointer;white-space:nowrap;flex-shrink:0;
+                display:flex;align-items:center;gap:0.3rem;transition:all 0.15s"
+                onmouseover="this.style.background='${c}30'" onmouseout="this.style.background='${c}15'">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+                Buscar
+            </button>
+            <div id="api-dlc-dropdown-${i}"
+                style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;
+                background:#141720;border:1px solid rgba(255,255,255,0.12);border-radius:10px;
+                z-index:9999;max-height:220px;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,0.6)"></div>
+        </div>
+        <div style="display:flex;gap:0.5rem;align-items:center">
+            <select id="dlc-tipo-${i}">
+                ${cfg.tiposDlc.map(t => `<option>${t}</option>`).join("")}
+            </select>
+            <select id="dlc-estado-${i}">
+                ${cfg.estadosDlc.map(e => `<option>${e}</option>`).join("")}
+            </select>
+            <select id="dlc-logros-${i}">
+                ${cfg.opcionesLogros.map(o => `<option>${o}</option>`).join("")}
+            </select>
+            <button type="button" onclick="eliminarFilaDlc(${i})" style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);border-radius:6px;padding:0.3rem 0.6rem;cursor:pointer;flex-shrink:0">✕</button>
+        </div>
+        <input type="url" id="dlc-imagen-${i}" placeholder="URL portada vertical (opcional)" style="width:100%;font-size:0.8rem">`;
     container.appendChild(div);
 }
 
@@ -1237,7 +1266,8 @@ function leerDlcsDelForm() {
             nombre,
             tipo:   document.getElementById(`dlc-tipo-${i}`)?.value,
             estado: document.getElementById(`dlc-estado-${i}`)?.value,
-            logros: document.getElementById(`dlc-logros-${i}`)?.value
+            logros: document.getElementById(`dlc-logros-${i}`)?.value,
+            imagen: document.getElementById(`dlc-imagen-${i}`)?.value.trim() || null
         });
     });
     return dlcs.length ? dlcs : null;

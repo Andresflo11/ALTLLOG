@@ -1769,9 +1769,9 @@ function _dlcBtnLabel() {
     return `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg> Buscar DLCs`;
 }
 
-async function apiBuscarDlcs() {
-    const dropdown = document.getElementById("api-dlc-dropdown");
-    const btn      = document.getElementById("btn-api-dlcs");
+async function apiBuscarDlcs(idx) {
+    const dropdown = document.getElementById(`api-dlc-dropdown-${idx}`);
+    const btn      = document.getElementById(`btn-api-dlc-${idx}`);
     if (!dropdown) return;
 
     const tituloJuego = _obtenerTituloFormActual();
@@ -1786,7 +1786,7 @@ async function apiBuscarDlcs() {
     try {
         const r = await fetch(`/api/rawg/dlcs?titulo=${encodeURIComponent(tituloJuego)}`);
         const d = await r.json();
-        if (btn) { btn.disabled = false; btn.innerHTML = _dlcBtnLabel(); }
+        if (btn) { btn.disabled = false; btn.innerHTML = `Buscar`; }
 
         if (!d.results?.length) {
             _mostrarToast("No se encontraron DLCs/expansiones para ese juego", "#ef4444");
@@ -1799,10 +1799,10 @@ async function apiBuscarDlcs() {
                 onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'"
                 data-dlc-idx="${i}">
                 ${item.imagen
-                    ? `<img src="${item.imagen}" style="width:32px;height:32px;object-fit:cover;border-radius:4px;flex-shrink:0">`
-                    : `<span style="width:32px;height:32px;border-radius:4px;background:#1b2030;display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0">🎮</span>`}
+                    ? `<img src="${item.imagen}" style="width:28px;height:28px;object-fit:cover;border-radius:4px;flex-shrink:0">`
+                    : `<span style="width:28px;height:28px;border-radius:4px;background:#1b2030;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0">🎮</span>`}
                 <div style="flex:1;min-width:0">
-                    <div style="font-size:0.82rem;color:#f0f2f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.nombre}</div>
+                    <div style="font-size:0.8rem;color:#f0f2f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.nombre}</div>
                     <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:#6b7280">${item.tipo}</div>
                 </div>
             </div>`).join("");
@@ -1810,31 +1810,31 @@ async function apiBuscarDlcs() {
 
         dropdown.querySelectorAll("[data-dlc-idx]").forEach(el => {
             el.addEventListener("click", () => {
-                const item = d.results[parseInt(el.dataset.dlcIdx)];
-                agregarFilaDlc();
-                const nuevoIdx    = dlcContador - 1;
-                const nombreInput = document.getElementById(`dlc-nombre-${nuevoIdx}`);
-                const tipoSelect  = document.getElementById(`dlc-tipo-${nuevoIdx}`);
+                const item        = d.results[parseInt(el.dataset.dlcIdx)];
+                const nombreInput = document.getElementById(`dlc-nombre-${idx}`);
+                const tipoSelect  = document.getElementById(`dlc-tipo-${idx}`);
+                const imagenInput = document.getElementById(`dlc-imagen-${idx}`);
                 if (nombreInput) nombreInput.value = item.nombre;
+                if (imagenInput && item.imagen) imagenInput.value = item.imagen;
                 if (tipoSelect) {
                     for (const opt of tipoSelect.options) {
                         if (opt.value === item.tipo) { tipoSelect.value = item.tipo; break; }
                     }
                 }
                 dropdown.style.display = "none";
-                _mostrarToast(`"${item.nombre}" añadido`, "#7c5cfc");
+                _mostrarToast(`"${item.nombre}" aplicado`, "#7c5cfc");
             });
         });
 
         const cerrar = (e) => {
-            if (!dropdown.contains(e.target) && e.target?.id !== "btn-api-dlcs") {
+            if (!dropdown.contains(e.target) && e.target?.id !== `btn-api-dlc-${idx}`) {
                 dropdown.style.display = "none";
                 document.removeEventListener("click", cerrar, true);
             }
         };
         setTimeout(() => document.addEventListener("click", cerrar, true), 0);
     } catch {
-        if (btn) { btn.disabled = false; btn.innerHTML = _dlcBtnLabel(); }
+        if (btn) { btn.disabled = false; btn.innerHTML = `Buscar`; }
         _mostrarToast("Error al buscar DLCs", "#ef4444");
     }
 }

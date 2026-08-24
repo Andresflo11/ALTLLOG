@@ -677,6 +677,9 @@ function buildSeccionDlcs(color) {
   if (!visibles.length) { sec.style.display="none"; return sec; }
   const rows = visibles.map(d =>
     `<div class="item-dlc-row">
+      <div class="item-dlc-poster">
+        ${d.imagen ? `<img src="${esc(d.imagen)}" alt="">` : "🎮"}
+      </div>
       <span class="item-dlc-tipo">${esc(d.tipo??"DLC")}</span>
       <span class="item-dlc-nombre">${esc(d.nombre)}</span>
     </div>`

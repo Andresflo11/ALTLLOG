@@ -183,6 +183,9 @@ function abrirModalExpandido(id) {
     const hayEstado = item.dlcs.some(d => d.estado);
     const dlcHTML = item.dlcs.map(d => `
         <div style="display:flex;align-items:center;gap:0.75rem;padding:0.45rem 0;border-bottom:1px solid var(--border)">
+            <div style="width:30px;height:44px;border-radius:5px;overflow:hidden;background:var(--surface2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:0.85rem">
+                ${d.imagen ? `<img src="${esc(d.imagen)}" alt="" style="width:100%;height:100%;object-fit:cover">` : "🎮"}
+            </div>
             <span style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);min-width:36px">${esc(d.tipo ?? "DLC")}</span>
             <span style="font-size:0.82rem;flex:1">${esc(d.nombre)}</span>
             ${hayLogros ? `<span style="font-family:'Bebas Neue',cursive;font-size:0.88rem;color:${logrosColor(d.logros)};letter-spacing:1px;line-height:1;min-width:80px;text-align:right">${d.logros === "Todos completados" ? "" : ""}${d.logros ?? ""}</span>` : ""}
@@ -371,6 +374,9 @@ const pctGlobal = capMax > 0 ? Math.min(100, Math.round((capActual / capMax) * 1
                 const rows = item.dlcs.map((d, i) => {
                     const du = dlcsU[i] ?? {};
                     return `<div style="display:flex;align-items:center;gap:0.75rem;padding:0.45rem 0;border-bottom:1px solid var(--border)">
+                        <div style="width:30px;height:44px;border-radius:5px;overflow:hidden;background:var(--surface2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:0.85rem">
+                            ${d.imagen ? `<img src="${esc(d.imagen)}" alt="" style="width:100%;height:100%;object-fit:cover">` : "🎮"}
+                        </div>
                         <span style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);min-width:36px">${esc(d.tipo??"DLC")}</span>
                         <span style="font-size:0.82rem;flex:1">${esc(d.nombre)}</span>
                         ${hayLogros ? `<span style="font-family:'Bebas Neue',cursive;font-size:0.88rem;color:${logrosColor(du.logros)};letter-spacing:1px;line-height:1;min-width:80px;text-align:right">${du.logros==="Todos completados"?"":""}${du.logros??""}</span>` : ""}
