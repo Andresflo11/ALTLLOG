@@ -735,7 +735,11 @@ app.get('/api/rawg/dlcs', async (req, res) => {
         if (!titulo) return res.json({ results: [] });
         const key = process.env.RAWG_KEY;
 
-        try {
+        // Se intentan las dos fuentes SIEMPRE (en paralelo), sin importar si
+        // una de ellas ya respondió con resultados — así se combina la
+        // cobertura de ambas, útil sobre todo para juegos indie que RAWG
+        // no tiene bien catalogados pero IGDB (o viceversa) sí.
+        const buscarRawg = async () => {
             const controller = new AbortController();
             const timeout    = setTimeout(() => controller.abort(), 6000);
             const rSearch = await fetch(`https://api.rawg.io/api/games?key=${key}&search=${encodeURIComponent(titulo)}&page_size=1`, { signal: controller.signal });
@@ -748,17 +752,35 @@ app.get('/api/rawg/dlcs', async (req, res) => {
             const rAdd = await fetch(`https://api.rawg.io/api/games/${gameId}/additions?key=${key}&page_size=20`);
             if (!rAdd.ok) throw new Error(`RAWG additions HTTP ${rAdd.status}`);
             const dAdd = await rAdd.json();
-            const results = (dAdd.results || []).map(a => ({
+            return (dAdd.results || []).map(a => ({
                 nombre: a.name,
                 imagen: a.background_image || null,
                 tipo:   'DLC'
             }));
-            return res.json({ results, _fuente: 'rawg' });
-        } catch (rawgErr) {
-            console.warn(`RAWG DLCs falló (${rawgErr.message}), probando IGDB...`);
-            const igdbData = await buscarDlcsIgdb(titulo);
-            return res.json(igdbData);
-        }
+        };
+
+        const [rawgResult, igdbResult] = await Promise.allSettled([
+            buscarRawg(),
+            buscarDlcsIgdb(titulo).then(d => d.results || [])
+        ]);
+
+        const rawgList = rawgResult.status === 'fulfilled' ? rawgResult.value : [];
+        const igdbList = igdbResult.status === 'fulfilled' ? igdbResult.value : [];
+
+        if (rawgResult.status === 'rejected') console.warn(`RAWG DLCs falló: ${rawgResult.reason?.message}`);
+        if (igdbResult.status === 'rejected') console.warn(`IGDB DLCs falló: ${igdbResult.reason?.message}`);
+
+        // Combinar sin duplicados (comparando nombre en minúsculas)
+        const vistos  = new Set();
+        const results = [];
+        [...rawgList, ...igdbList].forEach(item => {
+            const clave = item.nombre.toLowerCase().trim();
+            if (vistos.has(clave)) return;
+            vistos.add(clave);
+            results.push(item);
+        });
+
+        res.json({ results, _fuentes: { rawg: rawgList.length, igdb: igdbList.length } });
     } catch (err) { res.json({ results: [] }); }
 });
 
