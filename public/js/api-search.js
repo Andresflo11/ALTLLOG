@@ -1809,23 +1809,24 @@ async function apiBuscarDlcs(idx) {
             </div>`).join("");
         dropdown.style.display = "block";
 
-        dropdown.querySelectorAll("[data-dlc-idx]").forEach(el => {
+                dropdown.querySelectorAll("[data-dlc-idx]").forEach(el => {
             el.addEventListener("click", () => {
                 const item        = d.results[parseInt(el.dataset.dlcIdx)];
                 const nombreInput = document.getElementById(`dlc-nombre-${idx}`);
                 const tipoSelect  = document.getElementById(`dlc-tipo-${idx}`);
                 const imagenInput = document.getElementById(`dlc-imagen-${idx}`);
                 const anioInput   = document.getElementById(`dlc-anio-${idx}`);
-                if (nombreInput) nombreInput.value = item.nombre;
-                if (imagenInput && item.imagen) imagenInput.value = item.imagen;
-                if (anioInput && item.anio) anioInput.value = item.anio;
-                if (tipoSelect) {
+                // Solo rellenar campos vacíos — nunca sobrescribir lo que ya había
+                if (nombreInput && !nombreInput.value.trim()) nombreInput.value = item.nombre;
+                if (imagenInput && !imagenInput.value.trim() && item.imagen) imagenInput.value = item.imagen;
+                if (anioInput && !anioInput.value && item.anio) anioInput.value = item.anio;
+                if (tipoSelect && tipoSelect.selectedIndex === 0) {
                     for (const opt of tipoSelect.options) {
                         if (opt.value === item.tipo) { tipoSelect.value = item.tipo; break; }
                     }
                 }
                 dropdown.style.display = "none";
-                _mostrarToast(`"${item.nombre}" aplicado`, "#7c5cfc");
+                _mostrarToast(`"${item.nombre}" aplicado a campos vacíos`, "#7c5cfc");
             });
         });
 
