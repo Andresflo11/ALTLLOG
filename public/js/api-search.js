@@ -175,12 +175,12 @@ const API_ADAPTERS = {
             const url = `/api/rawg?search=${encodeURIComponent(query)}`;
             const r   = await fetch(url, { signal });
             const d   = await r.json();
-            return (d.results || []).map(g => ({
+                        return (d.results || []).map(g => ({
                 titulo:      g.name,
                 imagen:      g.background_image || null,
                 anio:        g.released ? parseInt(g.released.split("-")[0]) : null,
                 creador:     g.developers?.[0]?.name || null,
-                generos:     (g.genres || []).map(x => x.name),
+                generos:     (g.genres || []).map(x => _mapGenreJuego(x.name)),
                 plataformas: (g.platforms || []).map(p => _mapPlatformRawg(p.platform.name)),
                 duracion:    null,
                 meta:        `${g.released?.split("-")[0] || "—"} · ⭐ ${g.rating?.toFixed(1) || "—"}`,
@@ -401,8 +401,49 @@ async function _tmdbGenreMap(type) {
     } catch { return {}; }
 }
 
-// Mapeo de plataformas RAWG → nombres del proyecto
-function _mapPlatformRawg(name) {
+// Mapeo de géneros RAWG/IGDB → géneros del proyecto (cubre el vocabulario de ambas APIs)
+function _mapGenreJuego(name) {
+    const map = {
+        // RAWG
+        "Action":                 "Acción",
+        "Indie":                  "Indie",
+        "Adventure":              "Aventura",
+        "RPG":                    "RPG",
+        "Strategy":               "Estrategia",
+        "Shooter":                "Shooter",
+        "Casual":                 "Casual",
+        "Simulation":             "Simulación",
+        "Puzzle":                 "Puzzle",
+        "Arcade":                 "Arcade",
+        "Platformer":             "Plataformas",
+        "Racing":                 "Carreras",
+        "Massively Multiplayer":  "MMORPG",
+        "Sports":                 "Deportes",
+        "Fighting":               "Lucha",
+        "Family":                 "Casual",
+        "Board Games":            "Mesa",
+        "Educational":            "Educativo",
+        "Card":                   "Cartas",
+        // IGDB
+        "Point-and-click":                 "Point and Click",
+        "Music":                           "Rítmico",
+        "Platform":                        "Plataformas",
+        "Real Time Strategy (RTS)":        "Estrategia",
+        "Role-playing (RPG)":              "RPG",
+        "Simulator":                       "Simulación",
+        "Sport":                           "Deportes",
+        "Turn-based strategy (TBS)":       "Estrategia",
+        "Tactical":                        "Táctico",
+        "Hack and slash/Beat 'em up":      "Hack and Slash",
+        "Quiz/Trivia":                     "Educativo",
+        "Pinball":                         "Arcade",
+        "Visual Novel":                    "Visual Novel",
+        "Card & Board Game":               "Cartas",
+        "MOBA":                            "Estrategia",
+        "Battle Royale":                   "Battle Royale"
+    };
+    return map[name] || name;
+}
     const map = {
         "PC":                  "PC",
         "Nintendo":            "Nintendo",
@@ -420,7 +461,6 @@ function _mapPlatformRawg(name) {
         "Steam Deck":          "Steam Deck"
     };
     return map[name] || "Otro";
-}
 
 // Mapeo de géneros Jikan (anime) → géneros del proyecto
 function _mapGenreAnime(name) {
@@ -850,17 +890,19 @@ function _fillCamposComunes(data, formId, tipo) {
         }, 350);
     }
 
-    // Plataformas — para form-modal (fmm)
+        // Plataformas — para form-modal (fmm)
     if (formId === "fmm" && data.plataformas?.length) {
         setTimeout(() => {
             const cfg = CONFIG[tipo];
             if (!cfg?.usaPlataforma) return;
+            const chips = document.getElementById("plat-chips-fmm");
+            if (!chips) return;
             data.plataformas.forEach(p => {
                 if (!p || p === "Otro") return;
-                const chips = document.getElementById("plat-chips-fmm");
-                if (!chips) return;
-                // Evitar duplicados
-                if (chips.querySelector(`[data-plat="${CSS.escape(p)}"]`)) return;
+                // Comparación directa por valor (no CSS.escape) para evitar
+                // falsos negativos con nombres que tienen espacios o símbolos
+                const yaExiste = [...chips.querySelectorAll("[data-plat]")].some(el => el.dataset.plat === p);
+                if (yaExiste) return;
                 chips.insertAdjacentHTML("beforeend", fmmRenderChip(p));
             });
         }, 80);
@@ -1380,14 +1422,17 @@ function _apiEditRellenarCampos(id, tipoActual, data) {
         }, 50);
     }
 
-    // Plataformas — solo añadir las que faltan como chips
+        // Plataformas — solo añadir las que faltan como chips
     if (data.plataformas?.length && CONFIG[tipoActual]?.usaPlataforma) {
         setTimeout(() => {
             const chips = document.getElementById(`plat-chips-${id}`);
             if (!chips) return;
             data.plataformas.forEach(p => {
                 if (!p || p === "Otro") return;
-                if (chips.querySelector(`[id="plat-chip-${id}-${CSS.escape(p)}"]`)) return;
+                // Comparación directa por texto visible (no CSS.escape) para evitar
+                // falsos negativos con nombres que tienen espacios o símbolos
+                const yaExiste = [...chips.children].some(el => el.textContent.trim().startsWith(p));
+                if (yaExiste) return;
                 chips.insertAdjacentHTML("beforeend", renderPlataformaChip(p, id));
             });
         }, 50);

@@ -40,7 +40,7 @@ const CONFIG = {
         usaPaginas:     false,
         usaTomos:       false,
         creadorLabel:   "Desarrollador",
-        generosOpciones: ["Acción", "Aventura", "RPG", "Estrategia", "Simulación", "Deportes", "Carreras", "Lucha", "Terror", "Horror", "Plataformas", "Puzzle", "Indie", "MMORPG", "Battle Royale", "Shooter", "Visual Novel","Metroidvania"],
+        generosOpciones: ["Acción", "Aventura", "RPG", "Estrategia", "Simulación", "Deportes", "Carreras", "Lucha", "Terror", "Horror", "Plataformas", "Puzzle", "Indie", "MMORPG", "Battle Royale", "Shooter", "Visual Novel", "Metroidvania", "Roguelike", "Roguelite", "Survival", "Sandbox", "Mundo Abierto", "Sigilo", "Hack and Slash", "Soulslike", "Tower Defense", "Party", "Rítmico", "Deck-Building", "Cartas", "Mesa", "Gestión", "Construcción", "Ciencia Ficción", "Fantasía", "Post-Apocalíptico", "Cyberpunk", "Crafteo", "Multijugador", "Cooperativo", "Sandbox de Terror", "Educativo", "Casual", "Arcade", "Sigilo Táctico", "Táctico", "Precisión", "Vehículos", "Pesca", "Agricultura", "Point and Click"],
         plataformasOpciones: ["PC", "Nintendo", "Xbox", "PlayStation", "PlayStation 5", "PlayStation 4", "Xbox Series X/S", "Xbox One", "Nintendo Switch", "Nintendo Switch 2", "iOS", "Android", "Steam Deck", "Otro"]
     },
 
