@@ -129,7 +129,7 @@ function renderStats(items) {
 }
 
 const ESTADOS_ACTIVOS = ["Jugando", "Viendo", "Leyendo", "Completado (jugando)"];
-const ESTADOS_PAUSA   = ["Pausado", "Pendiente"];
+const ESTADOS_PAUSA   = ["Pausado", "Pendiente", "Anunciado"];
 
 function renderConSeparadores(items) {
     let html = "", tipoActual = null, idx = 0;

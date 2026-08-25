@@ -735,10 +735,24 @@ app.get('/api/rawg/dlcs', async (req, res) => {
         if (!titulo) return res.json({ results: [] });
         const key = process.env.RAWG_KEY;
 
-        // Se intentan las dos fuentes SIEMPRE (en paralelo), sin importar si
-        // una de ellas ya respondió con resultados — así se combina la
-        // cobertura de ambas, útil sobre todo para juegos indie que RAWG
-        // no tiene bien catalogados pero IGDB (o viceversa) sí.
+         // Intenta el póster vertical de Steam para un DLC. La mayoría de DLCs
+        // no tienen este asset generado por Valve (es una limitación real de
+        // Steam, no del código) — si no existe, se queda con la imagen de RAWG.
+        async function _steamPosterDlc(rawgDlcId, fallback) {
+            try {
+                const rStores = await fetch(`https://api.rawg.io/api/games/${rawgDlcId}/stores?key=${key}`);
+                if (!rStores.ok) return fallback;
+                const dStores    = await rStores.json();
+                const steamEntry = dStores.results?.find(s => s.store_id === 1);
+                const match      = steamEntry?.url?.match(/\/app\/(\d+)/); // ignora URLs tipo /sub/ (paquetes)
+                if (!match) return fallback;
+
+                const poster = `https://cdn.akamai.steamstatic.com/steam/apps/${match[1]}/library_600x900_2x.jpg`;
+                const test   = await fetch(poster);
+                return test.ok ? poster : fallback;
+            } catch { return fallback; }
+        }
+
         const buscarRawg = async () => {
             const controller = new AbortController();
             const timeout    = setTimeout(() => controller.abort(), 6000);
@@ -752,11 +766,14 @@ app.get('/api/rawg/dlcs', async (req, res) => {
             const rAdd = await fetch(`https://api.rawg.io/api/games/${gameId}/additions?key=${key}&page_size=20`);
             if (!rAdd.ok) throw new Error(`RAWG additions HTTP ${rAdd.status}`);
             const dAdd = await rAdd.json();
-            return (dAdd.results || []).map(a => ({
+
+            // Buscar en paralelo el póster vertical de Steam de cada DLC
+            return Promise.all((dAdd.results || []).map(async a => ({
                 nombre: a.name,
-                imagen: a.background_image || null,
-                tipo:   'DLC'
-            }));
+                imagen: await _steamPosterDlc(a.id, a.background_image || null),
+                tipo:   'DLC',
+                anio:   a.released ? parseInt(a.released.split('-')[0]) : null
+            })));
         };
 
         const [rawgResult, igdbResult] = await Promise.allSettled([
@@ -789,8 +806,8 @@ async function buscarDlcsIgdb(titulo) {
     const clientId = process.env.TWITCH_CLIENT_ID;
     const qEscaped = titulo.replace(/"/g, '\\"');
 
-    const body = `search "${qEscaped}";
-fields name,dlcs.name,expansions.name;
+        const body = `search "${qEscaped}";
+fields name,dlcs.name,dlcs.first_release_date,expansions.name,expansions.first_release_date;
 limit 1;`;
 
     const r = await fetch('https://api.igdb.com/v4/games', {
@@ -807,8 +824,9 @@ limit 1;`;
     const juego  = juegos[0];
     if (!juego) return { results: [] };
 
-    const dlcs = (juego.dlcs       || []).map(d => ({ nombre: d.name, imagen: null, tipo: 'DLC' }));
-    const exps = (juego.expansions || []).map(e => ({ nombre: e.name, imagen: null, tipo: 'Expansión' }));
+    const anioDe = f => f ? new Date(f * 1000).getFullYear() : null;
+    const dlcs = (juego.dlcs       || []).map(d => ({ nombre: d.name, imagen: null, tipo: 'DLC',       anio: anioDe(d.first_release_date) }));
+    const exps = (juego.expansions || []).map(e => ({ nombre: e.name, imagen: null, tipo: 'Expansión', anio: anioDe(e.first_release_date) }));
     return { results: [...dlcs, ...exps], _fuente: 'igdb' };
 }
 

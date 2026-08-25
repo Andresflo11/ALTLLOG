@@ -21,18 +21,18 @@
 
 const CONFIG = {
 
-        // ── Juegos ───────────────────────────────────────────────
+            // ── Juegos ───────────────────────────────────────────────
     juegos: {
         label:  "  Juegos",
         color:  "#7c5cfc",
-        estados: ["Jugando", "Completado", "Completado (jugando)", "Abandonado", "Pausado", "Cierre de servidor", "Pendiente"],
+        estados: ["Jugando", "Completado", "Completado (jugando)", "Abandonado", "Pausado", "Cierre de servidor", "Pendiente", "Anunciado"],
         estadosCompletados: ["Completado", "Completado (jugando)"],
         usalogros:      true,
         opcionesLogros: ["Todos completados", "Algunos completados", "En proceso", "No se completan", "No tiene logros"],
         usaPlataforma:  true,
         usaDlcs:        true,
-        estadosDlc:     ["Pendiente", "Jugando", "Completado", "Abandonado", "Pausado"],
-        tiposDlc:       ["DLC", "Expansión", "Edición", "Contenido de temporada"],
+        estadosDlc:     ["Pendiente", "Jugando", "Completado", "Abandonado", "Pausado", "Anunciado"],
+        tiposDlc:       ["DLC", "Expansión", "Edición", "Contenido de temporada", "Actualizaciones"],
         imagen:         "vertical",
         usaEpisodios:   false,
         usaEstadoSerie: false,
@@ -41,7 +41,7 @@ const CONFIG = {
         usaTomos:       false,
         creadorLabel:   "Desarrollador",
         generosOpciones: ["Acción", "Aventura", "RPG", "Estrategia", "Simulación", "Deportes", "Carreras", "Lucha", "Terror", "Horror", "Plataformas", "Puzzle", "Indie", "MMORPG", "Battle Royale", "Shooter", "Visual Novel","Metroidvania"],
-        plataformasOpciones: ["PC", "Nintendo", "Xbox", "PlayStation", "PlayStation 5", "PlayStation 4", "Xbox Series X/S", "Xbox One", "Nintendo Switch", "iOS", "Android", "Steam Deck", "Otro"]
+        plataformasOpciones: ["PC", "Nintendo", "Xbox", "PlayStation", "PlayStation 5", "PlayStation 4", "Xbox Series X/S", "Xbox One", "Nintendo Switch", "Nintendo Switch 2", "iOS", "Android", "Steam Deck", "Otro"]
     },
 
     // ── Animes ───────────────────────────────────────────────

@@ -414,6 +414,7 @@ function _mapPlatformRawg(name) {
         "Xbox Series X":       "Xbox Series X/S",
         "Xbox One":            "Xbox One",
         "Nintendo Switch":     "Nintendo Switch",
+        "Nintendo Switch 2":   "Nintendo Switch 2",
         "iOS":                 "iOS",
         "Android":             "Android",
         "Steam Deck":          "Steam Deck"
@@ -1793,7 +1794,7 @@ async function apiBuscarDlcs(idx) {
             return;
         }
 
-        dropdown.innerHTML = d.results.map((item, i) => `
+                dropdown.innerHTML = d.results.map((item, i) => `
             <div style="display:flex;align-items:center;gap:0.6rem;padding:0.55rem 0.85rem;cursor:pointer;
                 border-bottom:1px solid rgba(255,255,255,0.05)"
                 onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'"
@@ -1803,7 +1804,7 @@ async function apiBuscarDlcs(idx) {
                     : `<span style="width:28px;height:28px;border-radius:4px;background:#1b2030;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0">🎮</span>`}
                 <div style="flex:1;min-width:0">
                     <div style="font-size:0.8rem;color:#f0f2f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.nombre}</div>
-                    <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:#6b7280">${item.tipo}</div>
+                    <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:#6b7280">${item.tipo}${item.anio ? " · " + item.anio : ""}</div>
                 </div>
             </div>`).join("");
         dropdown.style.display = "block";
@@ -1814,8 +1815,10 @@ async function apiBuscarDlcs(idx) {
                 const nombreInput = document.getElementById(`dlc-nombre-${idx}`);
                 const tipoSelect  = document.getElementById(`dlc-tipo-${idx}`);
                 const imagenInput = document.getElementById(`dlc-imagen-${idx}`);
+                const anioInput   = document.getElementById(`dlc-anio-${idx}`);
                 if (nombreInput) nombreInput.value = item.nombre;
                 if (imagenInput && item.imagen) imagenInput.value = item.imagen;
+                if (anioInput && item.anio) anioInput.value = item.anio;
                 if (tipoSelect) {
                     for (const opt of tipoSelect.options) {
                         if (opt.value === item.tipo) { tipoSelect.value = item.tipo; break; }

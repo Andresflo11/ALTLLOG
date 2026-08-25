@@ -131,21 +131,6 @@ function buildFormModalCampos(t) {
     add(`<input type="url" name="imagen" placeholder="URL de la imagen principal (opcional)"
         style="grid-column:1/-1">`);
 
-    add(`<div style="grid-column:1/-1">
-        <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:var(--muted);
-            text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem">
-            Imágenes adicionales
-            <span style="opacity:0.5;margin-left:0.4rem">(índice 0 = temporada 1 / tomo 1...)</span>
-        </div>
-        <div id="imagenes-container-new" style="display:flex;flex-direction:column;gap:0.3rem"></div>
-        <button type="button" onclick="agregarFilaImagenNew()"
-            style="margin-top:0.5rem;padding:0.35rem 0.9rem;border-radius:7px;
-            border:1px dashed var(--border2);background:transparent;color:var(--muted);
-            font-family:'DM Sans',sans-serif;font-size:0.8rem;cursor:pointer;width:100%">
-            + Añadir imagen por temporada / tomo
-        </button>
-    </div>`);
-
     // ══════════════════════════════════════════════
     // SECCIÓN 3 — DETALLES DE LA OBRA
     // ══════════════════════════════════════════════

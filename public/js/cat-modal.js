@@ -88,6 +88,51 @@ function _actualizarImagenCard(itemId, idx) {
     preload.src = imagen;
 }
 
+// ── Ver DLC seleccionado dentro del modal (póster + título) y volver ──
+let meDlcPosterOriginal = null;
+let meDlcTituloOriginal = null;
+
+function meAsegurarBotonVolverDlc() {
+    const titulo = document.getElementById("me-titulo");
+    if (!titulo) return;
+    let btn = document.getElementById("me-dlc-volver-btn");
+    if (!btn) {
+        btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = "me-dlc-volver-btn";
+        btn.onclick = meVolverDlcOriginal;
+        btn.style.cssText = "display:none;padding:0.3rem 0.7rem;border-radius:7px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:0.72rem;cursor:pointer;align-items:center;gap:0.3rem;flex-shrink:0;white-space:nowrap";
+        btn.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg> Volver`;
+        titulo.insertAdjacentElement("afterend", btn);
+    } else {
+        btn.style.display = "none";
+    }
+}
+
+function meMostrarDlcSeleccionado(imagen, nombre) {
+    if (meDlcPosterOriginal === null) {
+        const posterImg = document.getElementById("me-poster")?.querySelector("img");
+        meDlcPosterOriginal = posterImg?.src || meItemActual?.imagen || null;
+    }
+    if (meDlcTituloOriginal === null) meDlcTituloOriginal = meItemActual?.titulo ?? "";
+
+    _actualizarPosterModal(imagen);
+    const titulo = document.getElementById("me-titulo");
+    if (titulo) titulo.textContent = nombre;
+    const btn = document.getElementById("me-dlc-volver-btn");
+    if (btn) btn.style.display = "inline-flex";
+}
+
+function meVolverDlcOriginal() {
+    if (meDlcPosterOriginal) _actualizarPosterModal(meDlcPosterOriginal);
+    const titulo = document.getElementById("me-titulo");
+    if (titulo && meDlcTituloOriginal) titulo.textContent = meDlcTituloOriginal;
+    const btn = document.getElementById("me-dlc-volver-btn");
+    if (btn) btn.style.display = "none";
+    meDlcPosterOriginal = null;
+    meDlcTituloOriginal = null;
+}
+
 // ── Abrir modal expandido ─────────────────────────────────
 // Se llama al hacer click en el póster de una card.
 function abrirModalExpandido(id) {
@@ -144,8 +189,11 @@ function abrirModalExpandido(id) {
     poster.innerHTML    = imagenInicial ? `<img src="${esc(imagenInicial)}" alt="">` : `<span>${tipoEmoji(tipo)}</span>`;
     poster.style.borderColor = color;
 
-    // Título
+        // Título
     document.getElementById("me-titulo").textContent = item.titulo;
+    meDlcPosterOriginal = null;
+    meDlcTituloOriginal = null;
+    meAsegurarBotonVolverDlc();
     const btnIrItem = document.getElementById("btn-ir-item");
     if (btnIrItem) {
         const paginaActual = window.location.pathname.split("/").pop() || "index.html";
@@ -181,8 +229,8 @@ function abrirModalExpandido(id) {
     const logrosColor = (l) => ({"Todos completados":"#64dd17","Algunos completados":"var(--accent)","En proceso":"#ff6b35","Sin completar":"#9ca3af","No tiene logros":"#6b7280"})[l] ?? "#6b7280";
     const hayLogros = item.dlcs.some(d => d.logros);
     const hayEstado = item.dlcs.some(d => d.estado);
-    const dlcHTML = item.dlcs.map(d => `
-        <div style="display:flex;align-items:center;gap:0.75rem;padding:0.45rem 0;border-bottom:1px solid var(--border)">
+        const dlcHTML = item.dlcs.map((d, i) => `
+        <div data-dlc-modal-idx="${i}" style="display:flex;align-items:center;gap:0.75rem;padding:0.45rem 0;border-bottom:1px solid var(--border);${d.imagen ? "cursor:pointer" : ""}">
             <div style="width:30px;height:44px;border-radius:5px;overflow:hidden;background:var(--surface2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:0.85rem">
                 ${d.imagen ? `<img src="${esc(d.imagen)}" alt="" style="width:100%;height:100%;object-fit:cover">` : "🎮"}
             </div>
@@ -200,7 +248,11 @@ function abrirModalExpandido(id) {
             ${hayLogros ? `<span style="${labelStyle};min-width:80px;text-align:right">Logros</span>` : ""}
             ${hayEstado ? `<span style="${labelStyle};min-width:70px;text-align:right">Estado</span>` : ""}
         </div>
-        ${dlcHTML}`;
+                ${dlcHTML}`;
+    document.querySelectorAll("#me-dlcs [data-dlc-modal-idx]").forEach(el => {
+        const d = item.dlcs[parseInt(el.dataset.dlcModalIdx)];
+        if (d?.imagen) el.addEventListener("click", () => meMostrarDlcSeleccionado(d.imagen, d.nombre));
+    });
     const _uAdmin = (() => { try { return JSON.parse(localStorage.getItem("nexus_user")) || JSON.parse(sessionStorage.getItem("nexus_user")); } catch { return null; } })();
     const dlcsEl = document.getElementById("me-dlcs");
     if (dlcsEl) dlcsEl.classList.toggle("oculto", _uAdmin?.rol !== "admin");
@@ -371,9 +423,9 @@ const pctGlobal = capMax > 0 ? Math.min(100, Math.round((capActual / capMax) * 1
                 const hayEstado = item.dlcs.some((_, i) => dlcsU[i]?.estado);
                 if (!hayLogros && !hayEstado) { secDlc.classList.add("oculto"); return; }
                 const labelStyle = "font-family:'JetBrains Mono',monospace;font-size:0.46rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted)";
-                const rows = item.dlcs.map((d, i) => {
+                                const rows = item.dlcs.map((d, i) => {
                     const du = dlcsU[i] ?? {};
-                    return `<div style="display:flex;align-items:center;gap:0.75rem;padding:0.45rem 0;border-bottom:1px solid var(--border)">
+                    return `<div data-dlc-modal-idx="${i}" style="display:flex;align-items:center;gap:0.75rem;padding:0.45rem 0;border-bottom:1px solid var(--border);${d.imagen ? "cursor:pointer" : ""}">
                         <div style="width:30px;height:44px;border-radius:5px;overflow:hidden;background:var(--surface2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:0.85rem">
                             ${d.imagen ? `<img src="${esc(d.imagen)}" alt="" style="width:100%;height:100%;object-fit:cover">` : "🎮"}
                         </div>
@@ -390,6 +442,10 @@ const pctGlobal = capMax > 0 ? Math.min(100, Math.round((capActual / capMax) * 1
                         ${hayLogros ? `<span style="${labelStyle};min-width:80px;text-align:right">Logros</span>` : ""}
                         ${hayEstado ? `<span style="${labelStyle};min-width:70px;text-align:right">Estado</span>` : ""}
                     </div>${rows}`;
+                                secDlc.querySelectorAll("[data-dlc-modal-idx]").forEach(el => {
+                    const d = item.dlcs[parseInt(el.dataset.dlcModalIdx)];
+                    if (d?.imagen) el.addEventListener("click", () => meMostrarDlcSeleccionado(d.imagen, d.nombre));
+                });
                 secDlc.classList.remove("oculto");
             }).catch(() => {});
     }

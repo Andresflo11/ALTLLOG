@@ -18,7 +18,7 @@ const PLAT_COLORS = {
   "Crunchyroll":"#f47521","Spotify":"#1db954","YouTube":"#ff0000",
   "Epic Games":"#2d2d2d","PlayStation":"#003087","PlayStation 5":"#003087",
   "PlayStation 4":"#003087","Xbox":"#107c10","Xbox Series X/S":"#107c10",
-  "Xbox One":"#107c10","Nintendo":"#e4000f","Nintendo Switch":"#e4000f",
+  "Xbox One":"#107c10","Nintendo":"#e4000f","Nintendo Switch":"#e4000f", "Nintendo Switch 2":"#e4000f",
   "GOG":"#86328a","Funimation":"#410099","HIDIVE":"#00baff",
   "MangaPlus":"#e40026","Webtoon":"#00dc64","Kindle":"#ff9900",
   "Audible":"#f8991d","Kobo":"#00aee8"
@@ -225,11 +225,11 @@ function renderColumnaDerecha(color) {
   const header = document.createElement("div");
   header.className = "item-header-block";
 
-  const bloques = [];
+    const bloques = [];
   if (item.anio)
     bloques.push(`<div>
       <div class="item-info-label">Año de publicación</div>
-      <span class="item-info-value" style="color:${color};letter-spacing:2px">${esc(String(item.anio))}</span>
+      <span class="item-info-value" id="item-anio-text" style="color:${color};letter-spacing:2px">${esc(String(item.anio))}</span>
     </div>`);
   if (item.creador)
     bloques.push(`<div>
@@ -247,13 +247,21 @@ function renderColumnaDerecha(color) {
       <span class="item-info-value">${esc(item.estadoSerie)}</span>
     </div>`);
 
+    header.style.position = "relative";
   header.innerHTML = `
+    <button type="button" id="item-dlc-volver-btn" onclick="_volverDlcOriginal()"
+      style="display:none;position:absolute;top:0;right:0;padding:0.3rem 0.75rem;border-radius:7px;border:1px solid ${color}40;
+      background:${color}15;color:${color};font-family:'DM Sans',sans-serif;font-size:0.75rem;
+      cursor:pointer;align-items:center;gap:0.35rem;z-index:1">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+      Volver
+    </button>
     <div class="item-tipo-label" style="color:${color}">
       ${tipoSVG(item.tipo, 25)}
       <span>${cfg.label.slice(2).trim()}</span>
     </div>
-    <h1 class="item-titulo">${esc(item.titulo)}</h1>
-    ${bloques.length ? `<div style="display:flex;gap:1.5rem;margin-top:0.5rem;flex-wrap:wrap">${bloques.join("")}</div>` : ""}
+    <h1 class="item-titulo" id="item-titulo-text">${esc(item.titulo)}</h1>
+    <div id="item-info-bloques" style="display:flex;gap:1.5rem;margin-top:0.5rem;flex-wrap:wrap">${bloques.join("")}</div>
   `;
   col.appendChild(header);
 
@@ -675,8 +683,8 @@ function buildSeccionDlcs(color) {
   const sec = document.createElement("div");
   sec.className = "item-section"; sec.id = "sec-dlcs";
   if (!visibles.length) { sec.style.display="none"; return sec; }
-  const rows = visibles.map(d =>
-    `<div class="item-dlc-row">
+    const rows = visibles.map((d, i) =>
+    `<div class="item-dlc-row${(d.imagen || d.anio) ? " item-dlc-row-clickable" : ""}" data-dlc-idx="${i}">
       <div class="item-dlc-poster">
         ${d.imagen ? `<img src="${esc(d.imagen)}" alt="">` : "🎮"}
       </div>
@@ -685,6 +693,12 @@ function buildSeccionDlcs(color) {
     </div>`
   ).join("");
   sec.innerHTML = `<div class="item-section-label">DLCs / Ediciones</div>${rows}`;
+
+  sec.querySelectorAll("[data-dlc-idx]").forEach(el => {
+    const d = visibles[parseInt(el.dataset.dlcIdx)];
+    if (d.imagen || d.anio) el.addEventListener("click", () => _mostrarDlcSeleccionado(d.imagen, d.nombre, d.anio));
+  });
+
   return sec;
 }
 
@@ -750,14 +764,18 @@ async function agregarAlDashboard() {
 function _actualizarPosterItem(idx) {
     const imagenes = Array.isArray(item.imagenes) ? item.imagenes : [];
     const imagen   = imagenes[idx] || item.imagen || null;
-    if (!imagen) return;
+    _swapPosterPrincipal(imagen);
+}
 
+// Swap genérico del póster principal a partir de una URL directa (usado
+// también por los DLCs, que no viven en el array "imagenes" indexado)
+function _swapPosterPrincipal(imagen) {
+    if (!imagen) return;
     const posterEl = document.getElementById("item-poster");
     const bgEl     = document.getElementById("item-bg");
     const img      = posterEl?.querySelector("img");
     if (img && img.src === imagen) return;
 
-    // Precargar antes del swap para evitar parpadeo
     const preload = new Image();
     preload.onload = () => {
         if (img) {
@@ -769,6 +787,65 @@ function _actualizarPosterItem(idx) {
     };
     preload.onerror = () => {};
     preload.src = imagen;
+}
+
+// ── Ver DLC seleccionado (póster + título + año) y volver ──
+let _dlcPosterOriginal  = null;
+let _dlcTituloOriginal  = null;
+let _dlcAnioOriginal    = null;
+let _dlcAnioHabiaBloque = false;
+
+function _mostrarDlcSeleccionado(imagen, nombre, anio) {
+    const posterEl = document.getElementById("item-poster");
+    if (_dlcPosterOriginal === null) {
+        _dlcPosterOriginal = posterEl?.querySelector("img")?.src || item.imagen || null;
+    }
+    if (_dlcTituloOriginal === null) _dlcTituloOriginal = item.titulo;
+
+    if (imagen) _swapPosterPrincipal(imagen);
+    const tituloEl = document.getElementById("item-titulo-text");
+    if (tituloEl) tituloEl.textContent = nombre;
+    const btnVolver = document.getElementById("item-dlc-volver-btn");
+    if (btnVolver) btnVolver.style.display = "inline-flex";
+
+    if (anio) {
+        let anioEl = document.getElementById("item-anio-text");
+        if (_dlcAnioOriginal === null) {
+            _dlcAnioOriginal    = anioEl ? anioEl.textContent : null;
+            _dlcAnioHabiaBloque = !!anioEl;
+        }
+        if (anioEl) {
+            anioEl.textContent = anio;
+        } else {
+            const cont = document.getElementById("item-info-bloques");
+            if (cont) {
+                const div = document.createElement("div");
+                div.id = "item-anio-bloque-dlc";
+                div.innerHTML = `<div class="item-info-label">Año de publicación</div><span class="item-info-value" id="item-anio-text" style="color:${cfg.color ?? "#888"};letter-spacing:2px">${esc(String(anio))}</span>`;
+                cont.prepend(div);
+            }
+        }
+    }
+}
+
+function _volverDlcOriginal() {
+    if (_dlcPosterOriginal) _swapPosterPrincipal(_dlcPosterOriginal);
+    const tituloEl = document.getElementById("item-titulo-text");
+    if (tituloEl && _dlcTituloOriginal) tituloEl.textContent = _dlcTituloOriginal;
+    const btnVolver = document.getElementById("item-dlc-volver-btn");
+    if (btnVolver) btnVolver.style.display = "none";
+
+    if (_dlcAnioHabiaBloque) {
+        const anioEl = document.getElementById("item-anio-text");
+        if (anioEl && _dlcAnioOriginal !== null) anioEl.textContent = _dlcAnioOriginal;
+    } else {
+        document.getElementById("item-anio-bloque-dlc")?.remove();
+    }
+
+    _dlcPosterOriginal  = null;
+    _dlcTituloOriginal  = null;
+    _dlcAnioOriginal    = null;
+    _dlcAnioHabiaBloque = false;
 }
 
 document.addEventListener("DOMContentLoaded", cargarItem);

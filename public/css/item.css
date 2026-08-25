@@ -363,6 +363,8 @@
   padding: 0.38rem 0; border-bottom: 1px solid var(--border);
 }
 .item-dlc-row:last-child { border-bottom: none; }
+.item-dlc-row-clickable { cursor: pointer; transition: background 0.15s; border-radius: 6px; }
+.item-dlc-row-clickable:hover { background: rgba(255,255,255,0.04); }
 .item-dlc-tipo {
   font-family: 'JetBrains Mono', monospace; font-size: 0.58rem;
   color: var(--muted); min-width: 38px;

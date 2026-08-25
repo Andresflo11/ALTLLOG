@@ -416,8 +416,12 @@ function activarEdicionEnModal(id) {
                         style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
                         border-radius:6px;padding:0.3rem 0.5rem;cursor:pointer;white-space:nowrap">✕</button>
                 </div>
-                <input type="url" id="dlc-imagen-${i}" value="${esc(d.imagen ?? "")}"
-                    placeholder="URL portada vertical (opcional)" style="width:100%;font-size:0.8rem">
+                <div style="display:flex;gap:0.5rem;align-items:center">
+                    <input type="url" id="dlc-imagen-${i}" value="${esc(d.imagen ?? "")}"
+                        placeholder="URL portada vertical (opcional)" style="flex:2;font-size:0.8rem">
+                    <input type="number" id="dlc-anio-${i}" value="${d.anio ?? ""}"
+                        placeholder="Año" style="flex:1;font-size:0.8rem">
+                </div>
             </div>`).join("");
             dlcsHTML = `<div style="grid-column:1/-1">
             ${lbl("DLCs / Ediciones")}
@@ -1246,7 +1250,10 @@ function agregarFilaDlc() {
             </select>
             <button type="button" onclick="eliminarFilaDlc(${i})" style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);border-radius:6px;padding:0.3rem 0.6rem;cursor:pointer;flex-shrink:0">✕</button>
         </div>
-        <input type="url" id="dlc-imagen-${i}" placeholder="URL portada vertical (opcional)" style="width:100%;font-size:0.8rem">`;
+        <div style="display:flex;gap:0.5rem;align-items:center">
+            <input type="url" id="dlc-imagen-${i}" placeholder="URL portada vertical (opcional)" style="flex:2;font-size:0.8rem">
+            <input type="number" id="dlc-anio-${i}" placeholder="Año" style="flex:1;font-size:0.8rem">
+        </div>`;
     container.appendChild(div);
 }
 
@@ -1262,12 +1269,14 @@ function leerDlcsDelForm() {
         const i = input.id.split("-").pop();
         const nombre = input.value.trim();
         if (!nombre) return; // ignorar filas vacías
+        const anioVal = parseInt(document.getElementById(`dlc-anio-${i}`)?.value);
         dlcs.push({
             nombre,
             tipo:   document.getElementById(`dlc-tipo-${i}`)?.value,
             estado: document.getElementById(`dlc-estado-${i}`)?.value,
             logros: document.getElementById(`dlc-logros-${i}`)?.value,
-            imagen: document.getElementById(`dlc-imagen-${i}`)?.value.trim() || null
+            imagen: document.getElementById(`dlc-imagen-${i}`)?.value.trim() || null,
+            anio:   isNaN(anioVal) ? null : anioVal
         });
     });
     return dlcs.length ? dlcs : null;
