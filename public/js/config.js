@@ -32,7 +32,7 @@ const CONFIG = {
         usaPlataforma:  true,
         usaDlcs:        true,
         estadosDlc:     ["Pendiente", "Jugando", "Completado", "Abandonado", "Pausado", "Anunciado"],
-        tiposDlc:       ["DLC", "Expansión", "Edición", "Contenido de temporada", "Actualizaciones"],
+        tiposDlc:       ["DLC", "Expansión", "Edición", "Contenido de temporada", "Actualización"],
         imagen:         "vertical",
         usaEpisodios:   false,
         usaEstadoSerie: false,

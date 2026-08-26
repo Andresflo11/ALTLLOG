@@ -175,7 +175,7 @@ const API_ADAPTERS = {
             const url = `/api/rawg?search=${encodeURIComponent(query)}`;
             const r   = await fetch(url, { signal });
             const d   = await r.json();
-                        return (d.results || []).map(g => ({
+             return (d.results || []).map(g => ({
                 titulo:      g.name,
                 imagen:      g.background_image || null,
                 anio:        g.released ? parseInt(g.released.split("-")[0]) : null,
@@ -444,6 +444,9 @@ function _mapGenreJuego(name) {
     };
     return map[name] || name;
 }
+
+// Mapeo de plataformas RAWG → nombres del proyecto
+function _mapPlatformRawg(name) {
     const map = {
         "PC":                  "PC",
         "Nintendo":            "Nintendo",
@@ -461,6 +464,7 @@ function _mapGenreJuego(name) {
         "Steam Deck":          "Steam Deck"
     };
     return map[name] || "Otro";
+}
 
 // Mapeo de géneros Jikan (anime) → géneros del proyecto
 function _mapGenreAnime(name) {
