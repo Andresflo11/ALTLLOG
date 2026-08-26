@@ -1000,10 +1000,13 @@ app.get('/api/mal/:tipo', async (req, res) => {
 app.get('/api/tmdb/movie/detail/:id', async (req, res) => {
     try {
         const key = process.env.TMDB_KEY;
-        const url = `https://api.themoviedb.org/3/movie/${req.params.id}?api_key=${key}&language=es-ES&append_to_response=credits`;
-        const r   = await fetch(url);
-        const d   = await r.json();
-        res.json(d);
+        const [rMain, rAlt] = await Promise.all([
+            fetch(`https://api.themoviedb.org/3/movie/${req.params.id}?api_key=${key}&language=es-ES&append_to_response=credits`),
+            fetch(`https://api.themoviedb.org/3/movie/${req.params.id}/alternative_titles?api_key=${key}`)
+        ]);
+        const d    = await rMain.json();
+        const dAlt = rAlt.ok ? await rAlt.json() : { titles: [] };
+        res.json({ ...d, alternative_titles: dAlt });
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 

@@ -67,7 +67,7 @@ const CONFIG = {
     peliculas: {
         label:  "  Películas",
         color:  "#ed1c24",
-        estados: ["Pendiente", "Vista"],
+        estados: ["Pendiente", "Vista", "Anunciado"],
         estadosCompletados: ["Vista"],
         usalogros:      false,
         usaPlataforma:  true,

@@ -348,6 +348,23 @@ async function _tmdbFallback(type, query, signal) {
     return [];
 }
 
+// Filtra los títulos alternativos de TMDB a los 3 idiomas más comunes:
+// inglés, español y japonés — toma el primero disponible de cada grupo de países.
+function _filtrarTitulosAltPeliculas(titles, tituloPrincipal) {
+    if (!titles?.length) return [];
+    const grupos = [
+        ["US", "GB"],       // Inglés
+        ["ES", "MX", "AR"], // Español
+        ["JA", "JP"]        // Japonés
+    ];
+    const resultado = [];
+    grupos.forEach(paises => {
+        const match = titles.find(t => paises.includes(t.iso_3166_1) && t.title && t.title !== tituloPrincipal);
+        if (match && !resultado.includes(match.title)) resultado.push(match.title);
+    });
+    return resultado;
+}
+
 // TMDB detalle película
 async function _tmdbMovieDetails(m, signal) {
     try {
@@ -731,7 +748,7 @@ function apiSearchAttach(inputEl, tipo, formId, fillFn) {
                         } catch (_) { /* mantener imagen landscape si falla */ }
                     }
 
-                    // Para películas: obtener estudio, director y duración desde el detalle
+                    // Para películas: obtener estudio, director, duración y títulos alternativos
                     if (tipo === "peliculas" && r._tmdbId) {
                         try {
                             const dr = await fetch(`/api/tmdb/movie/detail/${r._tmdbId}`);
@@ -742,6 +759,9 @@ function apiSearchAttach(inputEl, tipo, formId, fillFn) {
                             const director = dd.credits?.crew?.find(c => c.job === "Director");
                             if (director?.name) r.creador = director.name;
                             if (dd.runtime) r.duracion = `${dd.runtime} min`;
+
+                            const titulosAlt = _filtrarTitulosAltPeliculas(dd.alternative_titles?.titles, r.titulo);
+                            if (titulosAlt.length) r.titulos_alt = titulosAlt;
                         } catch (_) { /* si falla, se dejan esos campos vacíos */ }
                     }
 
@@ -1335,7 +1355,7 @@ function _apiEditMostrarDropdown(id, tipoActual, resultados, anchorBtn) {
                 color:${color};flex-shrink:0">${r.badge}</span>` : ""}
         `;
 
-        item.addEventListener("click", async () => {
+                item.addEventListener("click", async () => {
             dropdown.remove();
 
             // Para juegos: buscar póster vertical de Steam
@@ -1346,6 +1366,21 @@ function _apiEditMostrarDropdown(id, tipoActual, resultados, anchorBtn) {
                     if (dd._steam_poster) r.imagen = dd._steam_poster;
                     if (!r.creador && dd.developers?.[0]?.name) r.creador = dd.developers[0].name;
                 } catch (_) {}
+            }
+
+            // Para películas: obtener estudio, director, duración y títulos alternativos
+            if (tipoActual === "peliculas" && r._tmdbId) {
+                try {
+                    const dr = await fetch(`/api/tmdb/movie/detail/${r._tmdbId}`);
+                    const dd = await dr.json();
+                    if (!r.estudio && dd.production_companies?.[0]?.name) r.estudio = dd.production_companies[0].name;
+                    const director = dd.credits?.crew?.find(c => c.job === "Director");
+                    if (!r.creador && director?.name) r.creador = director.name;
+                    if (!r.duracion && dd.runtime) r.duracion = `${dd.runtime} min`;
+
+                    const titulosAlt = _filtrarTitulosAltPeliculas(dd.alternative_titles?.titles, r.titulo);
+                    if (titulosAlt.length) r.titulos_alt = titulosAlt;
+                } catch (_) { /* si falla, se dejan esos campos vacíos */ }
             }
 
             _apiEditRellenarCampos(id, tipoActual, r);
@@ -1409,6 +1444,9 @@ function _apiEditRellenarCampos(id, tipoActual, data) {
     // Duración
     fillIfEmpty(`input-duracion-${id}`, data.duracion);
 
+    // Estudio (por ahora, solo películas)
+    fillIfEmpty(`input-estudio-${id}`, data.estudio);
+
     // Estado de la obra
     if (data.estadoSerie) fillSelectIfDefault(`estadoSerie-${id}`, data.estadoSerie);
 
@@ -1458,6 +1496,28 @@ function _apiEditRellenarCampos(id, tipoActual, data) {
                 chips.insertAdjacentHTML("beforeend", renderPlataformaChip(p, id));
             });
         }, 50);
+    }
+
+        // Títulos alternativos — solo añadir si el contenedor está vacío
+    if (data.titulos_alt?.length) {
+        setTimeout(() => {
+            const cont = document.getElementById("titulos-alt-container-edit");
+            if (!cont || cont.children.length > 0) return;
+            data.titulos_alt.forEach(t => {
+                if (!t) return;
+                const i = tituloAltContador++;
+                const div = document.createElement("div");
+                div.id = `titulo-alt-row-${i}`;
+                div.style.cssText = "display:flex;gap:0.5rem;align-items:center";
+                div.innerHTML = `
+                    <input type="text" id="titulo-alt-val-${i}" value="${t}"
+                        placeholder="Título alternativo" style="flex:1">
+                    <button type="button" onclick="document.getElementById('titulo-alt-row-${i}').remove()"
+                        style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
+                        border-radius:6px;padding:0.3rem 0.6rem;cursor:pointer;flex-shrink:0">✕</button>`;
+                cont.appendChild(div);
+            });
+        }, 100);
     }
 
     // Temporadas — solo si el contenedor está vacío

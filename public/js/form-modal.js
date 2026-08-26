@@ -274,8 +274,20 @@ function buildFormModalCampos(t) {
     // ══════════════════════════════════════════════
     add(seccion("Colección y saga", "Agrupa este título con otros relacionados"));
 
-    add(`<input type="text" name="saga" placeholder="Saga / Franquicia (ej: Marvel, Dark Souls...)"
+        add(`<input type="text" name="saga" placeholder="Saga / Franquicia (ej: Marvel, Dark Souls...)"
         style="grid-column:1/-1">`);
+
+    add(`<div style="grid-column:1/-1">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:var(--muted);
+            text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem">Títulos alternativos</div>
+        <div id="titulos-alt-container-new" style="display:flex;flex-direction:column;gap:0.35rem"></div>
+        <button type="button" onclick="agregarTituloAlt('new')"
+            style="margin-top:0.4rem;padding:0.35rem 0.9rem;border-radius:7px;border:1px dashed var(--border2);
+            background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:0.8rem;
+            cursor:pointer;width:100%">
+            + Añadir título alternativo
+        </button>
+    </div>`);
 
     if (!cfg.usaEpisodios && !cfg.usaTomos) {
         add(`<div style="grid-column:1/-1">
