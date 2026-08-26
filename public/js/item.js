@@ -231,10 +231,15 @@ function renderColumnaDerecha(color) {
       <div class="item-info-label">Año de publicación</div>
       <span class="item-info-value" id="item-anio-text" style="color:${color};letter-spacing:2px">${esc(String(item.anio))}</span>
     </div>`);
-  if (item.creador)
+    if (item.creador)
     bloques.push(`<div>
       <div class="item-info-label">${esc(cfg.creadorLabel ?? "Creador")}</div>
       <span class="item-info-value">${esc(item.creador)}</span>
+    </div>`);
+  if (item.estudio)
+    bloques.push(`<div>
+      <div class="item-info-label">Estudio</div>
+      <span class="item-info-value">${esc(item.estudio)}</span>
     </div>`);
   if (item.duracion)
     bloques.push(`<div>

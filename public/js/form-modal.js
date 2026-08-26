@@ -137,6 +137,7 @@ function buildFormModalCampos(t) {
     add(seccion("Detalles de la obra", "Información pública del título"));
 
     add(`<input type="text" name="creador" placeholder="${cfg.creadorLabel ?? 'Creador'} (opcional)">`);
+    if (cfg.usaEstudio) add(`<input type="text" name="estudio" placeholder="Estudio (opcional)">`);
     add(`<input type="number" name="anio" placeholder="Año de lanzamiento" min="1800" max="2100">`);
     add(`<input type="text" name="duracion" placeholder="Duración (ej: 2h 15min, 24 eps)">`);
 
@@ -447,6 +448,7 @@ async function guardarFormModal(e, t) {
         valoracion: parseInt(form.querySelector('[name="valoracion"]').value) || 0,
         plataforma: cfg.usaPlataforma ? leerPlataformasFmm() : null,
         creador:    form.creador?.value.trim() || null,
+        estudio:    form.estudio?.value.trim() || null,
         anio:       parseInt(form.anio?.value) || null,
         duracion:   form.duracion?.value.trim() || null,
         generos:    leerGenerosSeleccionados(),

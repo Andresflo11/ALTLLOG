@@ -361,6 +361,7 @@ async function _tmdbMovieDetails(m, signal) {
             duracion: null,
             meta:     `${m.release_date?.split("-")[0] || "—"} · ⭐ ${m.vote_average?.toFixed(1) || "—"}`,
             badge:    m.release_date?.split("-")[0] || null,
+            _tmdbId:  m.id,
             rawData:  m
         };
     } catch { return null; }
@@ -390,7 +391,6 @@ async function _tmdbTVDetails(s, signal) {
 const _tmdbGenreCache = {};
 async function _tmdbGenreMap(type) {
     if (_tmdbGenreCache[type]) return _tmdbGenreCache[type];
-    if (!API_KEYS.tmdb || API_KEYS.tmdb === "TU_KEY_TMDB_AQUI") return {};
     try {
         const r = await fetch(`/api/tmdb/genres/${type}`);
         const d = await r.json();
@@ -731,6 +731,20 @@ function apiSearchAttach(inputEl, tipo, formId, fillFn) {
                         } catch (_) { /* mantener imagen landscape si falla */ }
                     }
 
+                    // Para películas: obtener estudio, director y duración desde el detalle
+                    if (tipo === "peliculas" && r._tmdbId) {
+                        try {
+                            const dr = await fetch(`/api/tmdb/movie/detail/${r._tmdbId}`);
+                            const dd = await dr.json();
+                            if (dd.production_companies?.[0]?.name) {
+                                r.estudio = dd.production_companies[0].name;
+                            }
+                            const director = dd.credits?.crew?.find(c => c.job === "Director");
+                            if (director?.name) r.creador = director.name;
+                            if (dd.runtime) r.duracion = `${dd.runtime} min`;
+                        } catch (_) { /* si falla, se dejan esos campos vacíos */ }
+                    }
+
                     fillFn(r);
                 });
                 item.addEventListener("mouseenter", () => {
@@ -830,6 +844,10 @@ function _fillCamposComunes(data, formId, tipo) {
     // Creador
     const creadorInput = getInput("creador");
     if (creadorInput && data.creador) creadorInput.value = data.creador;
+
+    // Estudio (por ahora, solo películas)
+    const estudioInput = getInput("estudio");
+    if (estudioInput && data.estudio) estudioInput.value = data.estudio;
 
     // Duración
     const durInput = getInput("duracion");

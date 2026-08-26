@@ -78,7 +78,8 @@ const CONFIG = {
         usaPaginas:     false,
         usaTomos:       false,
         creadorLabel:   "Director",
-        generosOpciones: ["Acción", "Aventura", "Comedia", "Drama", "Terror", "Horror", "Thriller", "Ciencia Ficción", "Fantasía", "Animación", "Documental", "Romance", "Crimen", "Misterio", "Musical", "Bélica", "Western"],
+        usaEstudio:     true,
+        generosOpciones: ["Acción", "Aventura", "Comedia", "Drama", "Terror", "Horror", "Thriller", "Suspense", "Ciencia Ficción", "Fantasía", "Animación", "Documental", "Romance", "Crimen", "Misterio", "Musical", "Música", "Bélica", "Western", "Familia", "Historia", "Biografía", "Deporte", "Superhéroes", "Cine Negro", "Distopía", "Slasher", "Found Footage", "Infantil", "Experimental", "Cortometraje", "Adulto"],
         plataformasOpciones: ["Netflix", "Prime Video", "Disney+", "HBO Max", "Apple TV+", "Movistar+", "Cine", "Blu-ray / DVD", "Otro"]
     },
 

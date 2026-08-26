@@ -48,6 +48,7 @@ form.setAttribute("autocomplete", "off");
 
     // ── Campos de información pública ───────────────────────
     add(`<input type="text" name="creador" placeholder="${config.creadorLabel ?? 'Creador'} (opcional)">`);
+    if (config.usaEstudio) add(`<input type="text" name="estudio" placeholder="Estudio (opcional)">`);
     add(`<input type="number" name="anio" placeholder="Año de lanzamiento" min="1800" max="2100">`);
     add(`<input type="text" name="duracion" placeholder="Duración (ej: 2h 15min, 24 eps)">`);
 
@@ -168,6 +169,7 @@ async function agregarItem(e) {
         imagen:     form.imagen?.value.trim() || null,
         valoracion: parseInt(form.querySelector('[name="valoracion"]').value) || 0,
         creador:    form.creador?.value.trim() || null,
+        estudio:    form.estudio?.value.trim() || null,
         anio:       parseInt(form.anio?.value) || null,
         duracion:   form.duracion?.value.trim() || null,
         generos:    leerGenerosSeleccionados(),
@@ -810,6 +812,11 @@ function activarEdicionEnModal(id) {
             <input type="text" id="input-creador-${id}" value="${esc(item.creador ?? "")}"
                 placeholder="${config.creadorLabel ?? 'Creador'}">
         </div>
+        ${config.usaEstudio ? `<div>
+            ${lbl("Estudio")}
+            <input type="text" id="input-estudio-${id}" value="${esc(item.estudio ?? "")}"
+                placeholder="Estudio">
+        </div>` : ""}
         <div>
             ${lbl("Año de lanzamiento")}
             <input type="number" id="input-anio-${id}" value="${item.anio ?? ""}"
@@ -900,6 +907,7 @@ function guardarEdicionCompleta(id) {
         valoracion:      parseInt(document.getElementById(`input-valoracion-${id}`).value),
         vecesCompletado: parseInt(document.getElementById(`input-veces-${id}`)?.value) || 0,
         creador:    document.getElementById(`input-creador-${id}`)?.value.trim() || null,
+        estudio:    document.getElementById(`input-estudio-${id}`)?.value.trim() || null,
         anio:       parseInt(document.getElementById(`input-anio-${id}`)?.value) || null,
         duracion:   document.getElementById(`input-duracion-${id}`)?.value.trim() || null,
         generos:    leerGenerosSeleccionados(),

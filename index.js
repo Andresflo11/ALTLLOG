@@ -87,6 +87,7 @@ async function initDB() {
         `ALTER TABLE items ADD COLUMN cronoInicio      REAL`,
         `ALTER TABLE items ADD COLUMN cronoFin         REAL`,
         `ALTER TABLE items ADD COLUMN vecesCompletado  INTEGER DEFAULT 0`,
+        `ALTER TABLE items ADD COLUMN estudio          TEXT`,
     ]) { try { await dbRun(sql); } catch (_) {} }
 
     // Migración opiniones en usuario_progreso
@@ -250,7 +251,7 @@ app.post('/items', async (req, res) => {
             paginasTotales,   paginaActual,
             valoracion, dlcs, tomos, progresoManga,
             saga, ordenPublicacion, ordenCronologico,
-            generos, creador, anio, duracion, links, titulos_alt,
+            generos, creador, estudio, anio, duracion, links, titulos_alt,
             pubInicio, pubFin, cronoInicio, cronoFin
         } = req.body;
 
@@ -258,9 +259,9 @@ app.post('/items', async (req, res) => {
             (tipo, titulo, estado, fecha, imagen, imagenes, plataforma, logros, temporadas, progreso,
              estadoSerie, capitulosTotales, capituloActual, paginasTotales, paginaActual,
              valoracion, dlcs, tomos, progresoManga,
-             saga, ordenPublicacion, ordenCronologico, generos, creador, anio, duracion, links, titulos_alt,
+             saga, ordenPublicacion, ordenCronologico, generos, creador, estudio, anio, duracion, links, titulos_alt,
              pubInicio, pubFin, cronoInicio, cronoFin
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
         const result = await dbRun(sql, [
             tipo, titulo, estado, fecha,
@@ -284,6 +285,7 @@ app.post('/items', async (req, res) => {
             ordenCronologico ?? null,
             JSON.stringify(generos ?? null),
             creador  ?? null,
+            estudio  ?? null,
             anio     ?? null,
             duracion ?? null,
             JSON.stringify(links ?? null),
@@ -993,6 +995,16 @@ app.get('/api/mal/:tipo', async (req, res) => {
     } catch (err) {
         res.json({ data: [] });
     }
+});
+
+app.get('/api/tmdb/movie/detail/:id', async (req, res) => {
+    try {
+        const key = process.env.TMDB_KEY;
+        const url = `https://api.themoviedb.org/3/movie/${req.params.id}?api_key=${key}&language=es-ES&append_to_response=credits`;
+        const r   = await fetch(url);
+        const d   = await r.json();
+        res.json(d);
+    } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
 app.get('/api/tmdb/genres/:type', async (req, res) => {
