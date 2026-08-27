@@ -177,6 +177,7 @@ const API_ADAPTERS = {
             const d   = await r.json();
              return (d.results || []).map(g => ({
                 titulo:      g.name,
+                titulos_alt: g.alternative_names?.length ? g.alternative_names : null,
                 imagen:      g.background_image || null,
                 anio:        g.released ? parseInt(g.released.split("-")[0]) : null,
                 creador:     g.developers?.[0]?.name || null,
@@ -348,20 +349,38 @@ async function _tmdbFallback(type, query, signal) {
     return [];
 }
 
+// Detecta si un texto contiene caracteres japoneses (kanji/hiragana/katakana)
+function _tieneEscrituraJaponesa(texto) {
+    return /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]/.test(texto);
+}
+
 // Filtra los títulos alternativos de TMDB a los 3 idiomas más comunes:
 // inglés, español y japonés — toma el primero disponible de cada grupo de países.
+// Para Japón, TMDB no distingue "romaji" como tipo real (es texto libre que
+// rellena la comunidad), así que entre varios candidatos de JP se prioriza
+// el que esté en alfabeto latino (probable romaji) y solo si ninguno lo está,
+// se usa el que haya en kanji/kana como respaldo.
 function _filtrarTitulosAltPeliculas(titles, tituloPrincipal) {
     if (!titles?.length) return [];
-    const grupos = [
-        ["US", "GB"],       // Inglés
-        ["ES", "MX", "AR"], // Español
-        ["JA", "JP"]        // Japonés
-    ];
     const resultado = [];
-    grupos.forEach(paises => {
-        const match = titles.find(t => paises.includes(t.iso_3166_1) && t.title && t.title !== tituloPrincipal);
-        if (match && !resultado.includes(match.title)) resultado.push(match.title);
-    });
+
+    const buscarIngles = titles.find(t => ["US", "GB"].includes(t.iso_3166_1) && t.title && t.title !== tituloPrincipal);
+    if (buscarIngles) resultado.push(buscarIngles.title);
+
+    const buscarEspañol = titles.find(t => ["ES", "MX", "AR"].includes(t.iso_3166_1) && t.title && t.title !== tituloPrincipal);
+    if (buscarEspañol && !resultado.includes(buscarEspañol.title)) resultado.push(buscarEspañol.title);
+
+    const candidatosJP = titles.filter(t => t.iso_3166_1 === "JP" && t.title && t.title !== tituloPrincipal);
+    const romaji = candidatosJP.find(t => !_tieneEscrituraJaponesa(t.title));
+    const elegidoJP = romaji ?? candidatosJP[0]; // si no hay romaji, se usa el que haya en kanji/kana
+    if (elegidoJP && !resultado.includes(elegidoJP.title)) resultado.push(elegidoJP.title);
+
+    const buscarFrances = titles.find(t => t.iso_3166_1 === "FR" && t.title && t.title !== tituloPrincipal);
+    if (buscarFrances && !resultado.includes(buscarFrances.title)) resultado.push(buscarFrances.title);
+
+    const buscarAleman = titles.find(t => t.iso_3166_1 === "DE" && t.title && t.title !== tituloPrincipal);
+    if (buscarAleman && !resultado.includes(buscarAleman.title)) resultado.push(buscarAleman.title);
+
     return resultado;
 }
 

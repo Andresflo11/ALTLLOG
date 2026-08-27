@@ -694,7 +694,7 @@ async function buscarJuegosIgdb(query) {
     const qEscaped = query.replace(/"/g, '\\"');
 
     const body = `search "${qEscaped}";
-fields name,cover.url,first_release_date,involved_companies.company.name,involved_companies.developer,genres.name,platforms.name,rating;
+fields name,cover.url,first_release_date,involved_companies.company.name,involved_companies.developer,genres.name,platforms.name,rating,alternative_names.name;
 limit 10;`;
 
     const r = await fetch('https://api.igdb.com/v4/games', {
@@ -717,6 +717,9 @@ limit 10;`;
         const fecha  = g.first_release_date ? new Date(g.first_release_date * 1000).toISOString().split('T')[0] : null;
         const dev    = (g.involved_companies || []).find(c => c.developer)?.company?.name
                      ?? g.involved_companies?.[0]?.company?.name ?? null;
+                const nombresAlt = (g.alternative_names || [])
+            .map(a => a.name)
+            .filter(n => n && n !== g.name);
         return {
             name:              g.name,
             background_image:  imagen,
@@ -724,7 +727,8 @@ limit 10;`;
             developers:        dev ? [{ name: dev }] : [],
             genres:            (g.genres || []).map(x => ({ name: x.name })),
             platforms:         (g.platforms || []).map(p => ({ platform: { name: p.name } })),
-            rating:            g.rating != null ? g.rating / 10 : null
+            rating:            g.rating != null ? g.rating / 10 : null,
+            alternative_names: [...new Set(nombresAlt)].slice(0, 5)
         };
     });
 
