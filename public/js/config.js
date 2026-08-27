@@ -98,7 +98,7 @@ const CONFIG = {
         usaPaginas:     false,
         usaTomos:       false,
         creadorLabel:   "Creador",
-        generosOpciones: ["Acción", "Aventura", "Comedia", "Drama", "Terror", "Horror", "Thriller", "Ciencia Ficción", "Fantasía", "Animación", "Documental", "Romance", "Crimen", "Misterio", "Reality", "Procedural"],
+        generosOpciones: ["Acción", "Aventura", "Comedia", "Drama", "Terror", "Horror", "Thriller", "Ciencia Ficción", "Fantasía", "Animación", "Documental", "Romance", "Crimen", "Misterio", "Reality", "Procedural", "Familia", "Guerra", "Política", "Telenovela", "Infantil", "Superhéroes", "Policial", "Legal", "Médico", "Distopía", "Post-Apocalíptico", "Sátira", "Sitcom", "Antología", "Concurso", "True Crime", "Adolescente"],
         plataformasOpciones: ["Netflix", "Prime Video", "Disney+", "HBO Max", "Apple TV+", "Movistar+", "Crunchyroll", "Paramount+", "Peacock", "Otro"]
     },
 

@@ -418,11 +418,11 @@ async function _tmdbTVDetails(s, signal) {
             duracion:   null,
             meta:       `${s.first_air_date?.split("-")[0] || "—"} · ⭐ ${s.vote_average?.toFixed(1) || "—"}`,
             badge:      s.first_air_date?.split("-")[0] || null,
+            _tmdbId:    s.id,
             rawData:    s
         };
     } catch { return null; }
 }
-
 // Cache de géneros TMDB para no repetir llamada
 const _tmdbGenreCache = {};
 async function _tmdbGenreMap(type) {
@@ -784,6 +784,26 @@ function apiSearchAttach(inputEl, tipo, formId, fillFn) {
                         } catch (_) { /* si falla, se dejan esos campos vacíos */ }
                     }
 
+                    // Para series: obtener creador y la lista completa de temporadas con portada
+                    if (tipo === "series" && r._tmdbId) {
+                        try {
+                            const dr = await fetch(`/api/tmdb/tv/detail/${r._tmdbId}`);
+                            const dd = await dr.json();
+                            if (dd.created_by?.[0]?.name) r.creador = dd.created_by[0].name;
+
+                            const temporadas = (dd.seasons || [])
+                                .filter(s => s.season_number != null)
+                                .map(s => ({
+                                    tipo:      s.season_number === 0 ? "especial" : "normal",
+                                    nombre:    s.name || null,
+                                    episodios: s.episode_count || null,
+                                    imagen:    s.poster_path ? `https://image.tmdb.org/t/p/w500${s.poster_path}` : null,
+                                    anio:      s.air_date ? new Date(s.air_date).getFullYear() : null
+                                }));
+                            if (temporadas.length) r.temporadas = temporadas;
+                        } catch (_) { /* si falla, se deja sin creador/temporadas */ }
+                    }
+
                     fillFn(r);
                 });
                 item.addEventListener("mouseenter", () => {
@@ -1014,13 +1034,16 @@ function _fillTemporadas(temporadas, prefix) {
     cont.innerHTML = "";
     temporadaContador = 0;
 
-    temporadas.forEach(t => {
+        temporadas.forEach(t => {
         if (typeof agregarFilaTemporada === "function") {
             agregarFilaTemporada(suffix);
             const idx = temporadaContador - 1;
             // Los IDs que genera agregarFilaTemporada son: temp-tipo-{idx} y temp-caps-{idx}
-            const tipoSel  = document.getElementById(`temp-tipo-${idx}`);
-            const capsInput = document.getElementById(`temp-caps-${idx}`);
+            const tipoSel     = document.getElementById(`temp-tipo-${idx}`);
+            const capsInput   = document.getElementById(`temp-caps-${idx}`);
+            const nombreInput = document.getElementById(`temp-nombre-${idx}`);
+            const imgInput    = document.getElementById(`temp-imagen-${idx}`);
+            const anioInput   = document.getElementById(`temp-anio-${idx}`);
             if (tipoSel) {
                 // Mapear el tipo del adaptador al valor del select
                 const tipoMap = {
@@ -1038,6 +1061,9 @@ function _fillTemporadas(temporadas, prefix) {
                 tipoSel.value = tipoMap[t.tipo] || "normal";
             }
             if (capsInput) capsInput.value = t.episodios || t.capitulos || "";
+            if (nombreInput && t.nombre) nombreInput.value = t.nombre;
+            if (imgInput && t.imagen)    imgInput.value    = t.imagen;
+            if (anioInput && t.anio)     anioInput.value   = t.anio;
         }
     });
 }
