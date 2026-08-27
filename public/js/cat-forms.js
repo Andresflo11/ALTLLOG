@@ -462,7 +462,7 @@ function activarEdicionEnModal(id) {
                     <input type="text" id="temp-nombre-${i}" value="${esc(t.nombre ?? "")}"
                         placeholder="Nombre de la temporada (opcional)"
                         style="flex:1;font-size:0.8rem">
-                    <button type="button" id="btn-api-temp-${i}"
+                                        <button type="button" id="btn-api-temp-${i}"
                         onclick="apiBuscarTemporada(${i}, '${tipo}', 'edit')"
                         style="padding:0.3rem 0.65rem;border-radius:6px;border:1px solid ${config.color}40;
                         background:${config.color}15;color:${config.color};font-family:'JetBrains Mono',monospace;
@@ -475,6 +475,17 @@ function activarEdicionEnModal(id) {
                             <circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
                         Buscar
                     </button>
+                    ${tipo === "series" ? `
+                    <button type="button" id="btn-tmdb-temp-${i}"
+                        onclick="apiBuscarTemporadaSerie(${i})"
+                        title="Buscar portada real de la temporada en TMDB"
+                        style="padding:0.3rem 0.55rem;border-radius:6px;border:1px solid #00c03040;
+                        background:#00c03015;color:#00c030;cursor:pointer;
+                        flex-shrink:0;transition:all 0.15s;display:flex;align-items:center"
+                        onmouseover="this.style.background='#00c03030'"
+                        onmouseout="this.style.background='#00c03015'">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    </button>` : ""}
                     <div id="api-temp-dropdown-${i}"
                         style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;
                         background:#141720;border:1px solid rgba(255,255,255,0.12);border-radius:10px;
@@ -1553,6 +1564,17 @@ function agregarFilaTemporada(modo) {
                     <circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
                 Buscar
             </button>
+            ${tipoActual === "series" ? `
+            <button type="button" id="btn-tmdb-temp-${i}"
+                onclick="apiBuscarTemporadaSerie(${i})"
+                title="Buscar portada real de la temporada en TMDB"
+                style="padding:0.3rem 0.55rem;border-radius:6px;border:1px solid #00c03040;
+                background:#00c03015;color:#00c030;cursor:pointer;
+                flex-shrink:0;transition:all 0.15s;display:flex;align-items:center"
+                onmouseover="this.style.background='#00c03030'"
+                onmouseout="this.style.background='#00c03015'">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            </button>` : ""}
             <div id="api-temp-dropdown-${i}"
                 style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;
                 background:#141720;border:1px solid rgba(255,255,255,0.12);border-radius:10px;

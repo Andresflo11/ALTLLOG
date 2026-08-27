@@ -1988,3 +1988,113 @@ async function apiBuscarDlcs(idx) {
         _mostrarToast("Error al buscar DLCs", "#ef4444");
     }
 }
+
+// ═══════════════════════════════════════════════════════════════
+// ── PORTADAS DE TEMPORADA POR SERIE (TMDB) ────────────────────────
+// ═══════════════════════════════════════════════════════════════
+
+let _seriesSeasonsCache = null; // { sourceTitulo, showId, seasons }
+
+async function apiBuscarTemporadaSerie(idx) {
+    const dropdown = document.getElementById(`api-temp-dropdown-${idx}`);
+    const btn      = document.getElementById(`btn-tmdb-temp-${idx}`);
+    if (!dropdown) return;
+
+    const tituloForm = _obtenerTituloFormActual();
+    if (!tituloForm || tituloForm.length < 2) {
+        _mostrarToast("Escribe primero el título de la serie arriba", "#ef4444");
+        return;
+    }
+
+    if (btn) btn.disabled = true;
+
+    try {
+        if (!_seriesSeasonsCache || _seriesSeasonsCache.sourceTitulo !== tituloForm) {
+            const r = await fetch(`/api/tmdb/tv?search=${encodeURIComponent(tituloForm)}`);
+            const d = await r.json();
+            if (!d.results?.length) { _mostrarToast("No se encontró la serie en TMDB", "#ef4444"); return; }
+
+            let elegida = d.results[0];
+            if (d.results.length > 1) {
+                elegida = await _tmdbElegirSerie(d.results, dropdown);
+                if (!elegida) return; // canceló
+            }
+
+            const rd = await fetch(`/api/tmdb/tv/detail/${elegida.id}`);
+            const dd = await rd.json();
+            const seasons = (dd.seasons || []).filter(s => s.season_number != null);
+            if (!seasons.length) { _mostrarToast("Esa serie no tiene temporadas registradas en TMDB", "#ef4444"); return; }
+
+            _seriesSeasonsCache = { sourceTitulo: tituloForm, showId: elegida.id, seasons };
+        }
+
+        _tmdbMostrarTemporadas(idx, dropdown);
+    } catch {
+        _mostrarToast("Error al buscar temporadas", "#ef4444");
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+
+function _tmdbElegirSerie(resultados, dropdown) {
+    return new Promise(resolve => {
+        dropdown.innerHTML = resultados.slice(0, 6).map((s, i) => `
+            <div style="display:flex;align-items:center;gap:0.6rem;padding:0.5rem 0.75rem;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.05)"
+                onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'"
+                data-tmdb-serie-idx="${i}">
+                ${s.poster_path ? `<img src="https://image.tmdb.org/t/p/w92${s.poster_path}" style="width:28px;height:40px;object-fit:cover;border-radius:4px;flex-shrink:0">` : ""}
+                <span style="font-size:0.8rem">${s.name || s.original_name}${s.first_air_date ? ` (${s.first_air_date.split("-")[0]})` : ""}</span>
+            </div>`).join("");
+        dropdown.style.display = "block";
+        dropdown.querySelectorAll("[data-tmdb-serie-idx]").forEach(el => {
+            el.addEventListener("click", () => {
+                dropdown.style.display = "none";
+                resolve(resultados[parseInt(el.dataset.tmdbSerieIdx)]);
+            });
+        });
+        const cerrar = (e) => {
+            if (!dropdown.contains(e.target)) {
+                dropdown.style.display = "none";
+                document.removeEventListener("click", cerrar, true);
+                resolve(null);
+            }
+        };
+        setTimeout(() => document.addEventListener("click", cerrar, true), 0);
+    });
+}
+
+function _tmdbMostrarTemporadas(idx, dropdown) {
+    const { seasons } = _seriesSeasonsCache;
+    dropdown.innerHTML = seasons.map((s, si) => `
+        <div style="display:flex;align-items:center;gap:0.6rem;padding:0.5rem 0.75rem;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.05)"
+            onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'"
+            data-tmdb-season-idx="${si}">
+            ${s.poster_path ? `<img src="https://image.tmdb.org/t/p/w92${s.poster_path}" style="width:28px;height:40px;object-fit:cover;border-radius:4px;flex-shrink:0">` : `<span style="width:28px;height:40px;border-radius:4px;background:#1b2030;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0">📺</span>`}
+            <span style="font-size:0.8rem">${s.name || `Temporada ${s.season_number}`}${s.episode_count ? ` · ${s.episode_count} eps` : ""}</span>
+        </div>`).join("");
+    dropdown.style.display = "block";
+    dropdown.querySelectorAll("[data-tmdb-season-idx]").forEach(el => {
+        el.addEventListener("click", () => {
+            const s = seasons[parseInt(el.dataset.tmdbSeasonIdx)];
+            if (!s) return;
+            const imgInput     = document.getElementById(`temp-imagen-${idx}`);
+            const capsInput    = document.getElementById(`temp-caps-${idx}`);
+            const anioInput    = document.getElementById(`temp-anio-${idx}`);
+            const nombreInput  = document.getElementById(`temp-nombre-${idx}`);
+            if (imgInput && s.poster_path) imgInput.value = `https://image.tmdb.org/t/p/w500${s.poster_path}`;
+            if (capsInput && !capsInput.value && s.episode_count) capsInput.value = s.episode_count;
+            if (anioInput && !anioInput.value && s.air_date) anioInput.value = new Date(s.air_date).getFullYear();
+            if (nombreInput && !nombreInput.value.trim() && s.name) nombreInput.value = s.name;
+            dropdown.style.display = "none";
+            _mostrarToast(`Portada de "${s.name || 'temporada'}" aplicada`, "#00c030");
+        });
+    });
+
+    const cerrar = (e) => {
+        if (!dropdown.contains(e.target) && e.target?.id !== `btn-tmdb-temp-${idx}`) {
+            dropdown.style.display = "none";
+            document.removeEventListener("click", cerrar, true);
+        }
+    };
+    setTimeout(() => document.addEventListener("click", cerrar, true), 0);
+}

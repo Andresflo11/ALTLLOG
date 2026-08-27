@@ -1014,6 +1014,16 @@ app.get('/api/tmdb/movie/detail/:id', async (req, res) => {
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
+app.get('/api/tmdb/tv/detail/:id', async (req, res) => {
+    try {
+        const key = process.env.TMDB_KEY;
+        const url = `https://api.themoviedb.org/3/tv/${req.params.id}?api_key=${key}&language=es-ES`;
+        const r   = await fetch(url);
+        const d   = await r.json();
+        res.json(d);
+    } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
 app.get('/api/tmdb/genres/:type', async (req, res) => {
     try {
         const key  = process.env.TMDB_KEY;
