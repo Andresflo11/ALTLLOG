@@ -354,33 +354,20 @@ function _tieneEscrituraJaponesa(texto) {
     return /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]/.test(texto);
 }
 
-// Filtra los títulos alternativos de TMDB a los 3 idiomas más comunes:
-// inglés, español y japonés — toma el primero disponible de cada grupo de países.
-// Para Japón, TMDB no distingue "romaji" como tipo real (es texto libre que
-// rellena la comunidad), así que entre varios candidatos de JP se prioriza
-// el que esté en alfabeto latino (probable romaji) y solo si ninguno lo está,
-// se usa el que haya en kanji/kana como respaldo.
+// Filtra los títulos alternativos de TMDB a español + otro idioma común (francés).
+// El título principal ya viene en inglés/original (sin priorizar español),
+// así que aquí solo se buscan alternativas en otros idiomas.
 function _filtrarTitulosAltPeliculas(titles, tituloPrincipal) {
     if (!titles?.length) return [];
+    const grupos = [
+        ["ES", "MX", "AR"], // Español
+        ["FR"]              // Francés
+    ];
     const resultado = [];
-
-    const buscarIngles = titles.find(t => ["US", "GB"].includes(t.iso_3166_1) && t.title && t.title !== tituloPrincipal);
-    if (buscarIngles) resultado.push(buscarIngles.title);
-
-    const buscarEspañol = titles.find(t => ["ES", "MX", "AR"].includes(t.iso_3166_1) && t.title && t.title !== tituloPrincipal);
-    if (buscarEspañol && !resultado.includes(buscarEspañol.title)) resultado.push(buscarEspañol.title);
-
-    const candidatosJP = titles.filter(t => t.iso_3166_1 === "JP" && t.title && t.title !== tituloPrincipal);
-    const romaji = candidatosJP.find(t => !_tieneEscrituraJaponesa(t.title));
-    const elegidoJP = romaji ?? candidatosJP[0]; // si no hay romaji, se usa el que haya en kanji/kana
-    if (elegidoJP && !resultado.includes(elegidoJP.title)) resultado.push(elegidoJP.title);
-
-    const buscarFrances = titles.find(t => t.iso_3166_1 === "FR" && t.title && t.title !== tituloPrincipal);
-    if (buscarFrances && !resultado.includes(buscarFrances.title)) resultado.push(buscarFrances.title);
-
-    const buscarAleman = titles.find(t => t.iso_3166_1 === "DE" && t.title && t.title !== tituloPrincipal);
-    if (buscarAleman && !resultado.includes(buscarAleman.title)) resultado.push(buscarAleman.title);
-
+    grupos.forEach(paises => {
+        const match = titles.find(t => paises.includes(t.iso_3166_1) && t.title && t.title !== tituloPrincipal);
+        if (match && !resultado.includes(match.title)) resultado.push(match.title);
+    });
     return resultado;
 }
 
@@ -784,12 +771,12 @@ function apiSearchAttach(inputEl, tipo, formId, fillFn) {
                         } catch (_) { /* si falla, se dejan esos campos vacíos */ }
                     }
 
-                    // Para series: obtener creador y la lista completa de temporadas con portada
+                                        // Para series: obtener estudio/productora y la lista completa de temporadas con portada
                     if (tipo === "series" && r._tmdbId) {
                         try {
                             const dr = await fetch(`/api/tmdb/tv/detail/${r._tmdbId}`);
                             const dd = await dr.json();
-                            if (dd.created_by?.[0]?.name) r.creador = dd.created_by[0].name;
+                            if (dd.production_companies?.[0]?.name) r.creador = dd.production_companies[0].name;
 
                             const temporadas = (dd.seasons || [])
                                 .filter(s => s.season_number != null)

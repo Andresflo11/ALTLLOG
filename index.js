@@ -933,7 +933,7 @@ app.get('/api/tmdb/movie', async (req, res) => {
         const query = req.query.search;
         if (!query) return res.json({ results: [] });
         const key = process.env.TMDB_KEY;
-        const url = `https://api.themoviedb.org/3/search/movie?api_key=${key}&query=${encodeURIComponent(query)}&language=es-ES&page=1`;
+        const url = `https://api.themoviedb.org/3/search/movie?api_key=${key}&query=${encodeURIComponent(query)}&language=en-US&page=1`;
         const r   = await fetch(url);
         const d   = await r.json();
         res.json(d);
@@ -945,7 +945,7 @@ app.get('/api/tmdb/tv', async (req, res) => {
         const query = req.query.search;
         if (!query) return res.json({ results: [] });
         const key = process.env.TMDB_KEY;
-        const url = `https://api.themoviedb.org/3/search/tv?api_key=${key}&query=${encodeURIComponent(query)}&language=es-ES&page=1`;
+        const url = `https://api.themoviedb.org/3/search/tv?api_key=${key}&query=${encodeURIComponent(query)}&language=en-US&page=1`;
         const r   = await fetch(url);
         const d   = await r.json();
         res.json(d);
@@ -1005,7 +1005,7 @@ app.get('/api/tmdb/movie/detail/:id', async (req, res) => {
     try {
         const key = process.env.TMDB_KEY;
         const [rMain, rAlt] = await Promise.all([
-            fetch(`https://api.themoviedb.org/3/movie/${req.params.id}?api_key=${key}&language=es-ES&append_to_response=credits`),
+            fetch(`https://api.themoviedb.org/3/movie/${req.params.id}?api_key=${key}&language=en-US&append_to_response=credits`),
             fetch(`https://api.themoviedb.org/3/movie/${req.params.id}/alternative_titles?api_key=${key}`)
         ]);
         const d    = await rMain.json();
@@ -1017,7 +1017,7 @@ app.get('/api/tmdb/movie/detail/:id', async (req, res) => {
 app.get('/api/tmdb/tv/detail/:id', async (req, res) => {
     try {
         const key = process.env.TMDB_KEY;
-        const url = `https://api.themoviedb.org/3/tv/${req.params.id}?api_key=${key}&language=es-ES`;
+        const url = `https://api.themoviedb.org/3/tv/${req.params.id}?api_key=${key}&language=en-US`;
         const r   = await fetch(url);
         const d   = await r.json();
         res.json(d);

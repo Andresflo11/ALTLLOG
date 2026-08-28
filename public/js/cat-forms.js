@@ -462,7 +462,8 @@ function activarEdicionEnModal(id) {
                     <input type="text" id="temp-nombre-${i}" value="${esc(t.nombre ?? "")}"
                         placeholder="Nombre de la temporada (opcional)"
                         style="flex:1;font-size:0.8rem">
-                                        <button type="button" id="btn-api-temp-${i}"
+                     ${tipo !== "series" ? `
+                    <button type="button" id="btn-api-temp-${i}"
                         onclick="apiBuscarTemporada(${i}, '${tipo}', 'edit')"
                         style="padding:0.3rem 0.65rem;border-radius:6px;border:1px solid ${config.color}40;
                         background:${config.color}15;color:${config.color};font-family:'JetBrains Mono',monospace;
@@ -474,7 +475,7 @@ function activarEdicionEnModal(id) {
                             stroke-width="2.5" stroke-linecap="round">
                             <circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
                         Buscar
-                    </button>
+                    </button>` : ""}
                     ${tipo === "series" ? `
                     <button type="button" id="btn-tmdb-temp-${i}"
                         onclick="apiBuscarTemporadaSerie(${i})"
@@ -583,6 +584,7 @@ function activarEdicionEnModal(id) {
                     <input type="text" id="tomo-nombre-${i}" value="${esc(t.nombre ?? "")}"
                         placeholder="Nombre del ${tomoNombre.toLowerCase()} (opcional)"
                         style="flex:1;font-size:0.8rem">
+                    ${tipo !== "mangas" ? `
                     <button type="button" id="btn-api-tomo-${i}"
                         onclick="apiBuscarTomo(${i}, '${tipo}', 'edit')"
                         style="padding:0.3rem 0.65rem;border-radius:6px;border:1px solid ${config.color}40;
@@ -595,7 +597,7 @@ function activarEdicionEnModal(id) {
                             stroke-width="2.5" stroke-linecap="round">
                             <circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
                         Buscar
-                    </button>
+                    </button>` : ""}
                     ${tipo === "mangas" ? `
                     <button type="button" id="btn-mdx-tomo-${i}"
                         onclick="mdxBuscarPortadaTomo(${i})"
@@ -1347,6 +1349,7 @@ function agregarFilaTomo(modo) {
             <input type="text" id="tomo-nombre-${i}"
                 placeholder="Nombre del ${tomoNombre.toLowerCase()} (opcional)"
                 style="flex:1;font-size:0.8rem">
+                        ${tipoActual !== "mangas" ? `
             <button type="button" id="btn-api-tomo-${i}"
                 onclick="apiBuscarTomo(${i}, '${tipoActual}', '${modo}')"
                 style="padding:0.3rem 0.65rem;border-radius:6px;border:1px solid ${color}40;
@@ -1359,7 +1362,7 @@ function agregarFilaTomo(modo) {
                     stroke-width="2.5" stroke-linecap="round">
                     <circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
                 Buscar
-            </button>
+            </button>` : ""}
             ${tipoActual === "mangas" ? `
             <button type="button" id="btn-mdx-tomo-${i}"
                 onclick="mdxBuscarPortadaTomo(${i})"
@@ -1551,6 +1554,7 @@ function agregarFilaTemporada(modo) {
             <input type="text" id="temp-nombre-${i}"
                 placeholder="Nombre de la temporada (opcional)"
                 style="flex:1;font-size:0.8rem">
+                        ${tipoActual !== "series" ? `
             <button type="button" id="btn-api-temp-${i}"
                 onclick="apiBuscarTemporada(${i}, '${tipoActual}', '${modo}')"
                 style="padding:0.3rem 0.65rem;border-radius:6px;border:1px solid ${color}40;
@@ -1563,7 +1567,7 @@ function agregarFilaTemporada(modo) {
                     stroke-width="2.5" stroke-linecap="round">
                     <circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
                 Buscar
-            </button>
+            </button>` : ""}
             ${tipoActual === "series" ? `
             <button type="button" id="btn-tmdb-temp-${i}"
                 onclick="apiBuscarTemporadaSerie(${i})"
