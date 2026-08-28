@@ -1017,10 +1017,15 @@ app.get('/api/tmdb/movie/detail/:id', async (req, res) => {
 app.get('/api/tmdb/tv/detail/:id', async (req, res) => {
     try {
         const key = process.env.TMDB_KEY;
-        const url = `https://api.themoviedb.org/3/tv/${req.params.id}?api_key=${key}&language=en-US`;
-        const r   = await fetch(url);
-        const d   = await r.json();
-        res.json(d);
+        const [rMain, rAlt] = await Promise.all([
+            fetch(`https://api.themoviedb.org/3/tv/${req.params.id}?api_key=${key}&language=en-US`),
+            fetch(`https://api.themoviedb.org/3/tv/${req.params.id}/alternative_titles?api_key=${key}`)
+        ]);
+        const d    = await rMain.json();
+        const dAlt = rAlt.ok ? await rAlt.json() : { results: [] };
+        // El endpoint de TV usa "results" en vez de "titles" (a diferencia de películas) —
+        // se normaliza aquí para que el frontend use la misma forma en ambos casos.
+        res.json({ ...d, alternative_titles: { titles: dAlt.results || [] } });
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 

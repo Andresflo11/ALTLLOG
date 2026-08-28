@@ -360,7 +360,8 @@ function _tieneEscrituraJaponesa(texto) {
 function _filtrarTitulosAltPeliculas(titles, tituloPrincipal) {
     if (!titles?.length) return [];
     const grupos = [
-        ["ES", "MX", "AR"], // Español
+        ["MX", "AR"], // Español
+        ["ES"], // Español
         ["FR"]              // Francés
     ];
     const resultado = [];
@@ -754,24 +755,31 @@ function apiSearchAttach(inputEl, tipo, formId, fillFn) {
                         } catch (_) { /* mantener imagen landscape si falla */ }
                     }
 
-                    // Para películas: obtener estudio, director, duración y títulos alternativos
-                    if (tipo === "peliculas" && r._tmdbId) {
+                                        // Para series: obtener estudio/productora, temporadas y títulos alternativos
+                    if (tipo === "series" && r._tmdbId) {
                         try {
-                            const dr = await fetch(`/api/tmdb/movie/detail/${r._tmdbId}`);
+                            const dr = await fetch(`/api/tmdb/tv/detail/${r._tmdbId}`);
                             const dd = await dr.json();
-                            if (dd.production_companies?.[0]?.name) {
-                                r.estudio = dd.production_companies[0].name;
-                            }
-                            const director = dd.credits?.crew?.find(c => c.job === "Director");
-                            if (director?.name) r.creador = director.name;
-                            if (dd.runtime) r.duracion = `${dd.runtime} min`;
+                            if (dd.production_companies?.[0]?.name) r.creador = dd.production_companies[0].name;
+
+                            const temporadas = (dd.seasons || [])
+                                .filter(s => s.season_number != null)
+                                .map(s => ({
+                                    tipo:      s.season_number === 0 ? "especial" : "normal",
+                                    nombre:    s.name || null,
+                                    episodios: s.episode_count || null,
+                                    imagen:    s.poster_path ? `https://image.tmdb.org/t/p/w500${s.poster_path}` : null,
+                                    anio:      s.air_date ? new Date(s.air_date).getFullYear() : null
+                                }));
+                            if (temporadas.length) r.temporadas = temporadas;
 
                             const titulosAlt = _filtrarTitulosAltPeliculas(dd.alternative_titles?.titles, r.titulo);
                             if (titulosAlt.length) r.titulos_alt = titulosAlt;
-                        } catch (_) { /* si falla, se dejan esos campos vacíos */ }
+                        } catch (_) { /* si falla, se deja sin creador/temporadas/títulos_alt */ }
                     }
 
-                                        // Para series: obtener estudio/productora y la lista completa de temporadas con portada
+
+                // Para series: obtener estudio/productora y la lista completa de temporadas con portada
                     if (tipo === "series" && r._tmdbId) {
                         try {
                             const dr = await fetch(`/api/tmdb/tv/detail/${r._tmdbId}`);
@@ -1400,7 +1408,7 @@ function _apiEditMostrarDropdown(id, tipoActual, resultados, anchorBtn) {
                 } catch (_) {}
             }
 
-            // Para películas: obtener estudio, director, duración y títulos alternativos
+                        // Para películas: obtener estudio, director, duración y títulos alternativos
             if (tipoActual === "peliculas" && r._tmdbId) {
                 try {
                     const dr = await fetch(`/api/tmdb/movie/detail/${r._tmdbId}`);
@@ -1409,6 +1417,20 @@ function _apiEditMostrarDropdown(id, tipoActual, resultados, anchorBtn) {
                     const director = dd.credits?.crew?.find(c => c.job === "Director");
                     if (!r.creador && director?.name) r.creador = director.name;
                     if (!r.duracion && dd.runtime) r.duracion = `${dd.runtime} min`;
+
+                    const titulosAlt = _filtrarTitulosAltPeliculas(dd.alternative_titles?.titles, r.titulo);
+                    if (titulosAlt.length) r.titulos_alt = titulosAlt;
+                } catch (_) { /* si falla, se dejan esos campos vacíos */ }
+            }
+
+            // Para series: obtener estudio/productora y títulos alternativos
+            // (las temporadas NO se tocan aquí — en edición ya existen y se
+            // gestionan fila por fila con el botón 📺 de cada temporada)
+            if (tipoActual === "series" && r._tmdbId) {
+                try {
+                    const dr = await fetch(`/api/tmdb/tv/detail/${r._tmdbId}`);
+                    const dd = await dr.json();
+                    if (!r.creador && dd.production_companies?.[0]?.name) r.creador = dd.production_companies[0].name;
 
                     const titulosAlt = _filtrarTitulosAltPeliculas(dd.alternative_titles?.titles, r.titulo);
                     if (titulosAlt.length) r.titulos_alt = titulosAlt;
@@ -1446,7 +1468,16 @@ function _apiEditMostrarDropdown(id, tipoActual, resultados, anchorBtn) {
 }
 
 function _apiEditRellenarCampos(id, tipoActual, data) {
-    // Solo rellena campos que estén vacíos — nunca sobreescribe
+    // El título SÍ se actualiza siempre (no solo si está vacío) — al elegir
+    // un resultado concreto del buscador, el usuario está confirmando que
+    // ese es el título correcto, corrigiendo mayúsculas/variaciones menores
+    // respecto a lo que haya escrito a mano.
+    if (data.titulo) {
+        const tituloInput = document.getElementById(`input-titulo-${id}`);
+        if (tituloInput) tituloInput.value = data.titulo;
+    }
+
+    // El resto de campos solo se rellenan si están vacíos — nunca se sobreescriben
 
     const fillIfEmpty = (elId, valor) => {
         if (!valor) return;
