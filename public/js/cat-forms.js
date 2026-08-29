@@ -775,23 +775,35 @@ function activarEdicionEnModal(id) {
     document.getElementById("me-form-contenido").innerHTML = `
 
         ${sec("Información básica", "Título, estado y fecha")}
-        <div style="grid-column:1/-1;position:relative">
+                 <div style="grid-column:1/-1;position:relative">
             <input type="text" id="input-titulo-${id}" value="${esc(item.titulo)}"
-                placeholder="Título" style="width:100%;box-sizing:border-box;padding-right:140px">
-            <button type="button" id="btn-api-edit-${id}"
-                onclick="apiEditBuscar(${id})"
-                style="position:absolute;right:6px;top:50%;transform:translateY(-50%);
-                padding:0.3rem 0.7rem;border-radius:6px;border:1px solid ${config.color}40;
-                background:${config.color}15;color:${config.color};font-family:'JetBrains Mono',monospace;
-                font-size:0.62rem;cursor:pointer;white-space:nowrap;transition:all 0.15s;
-                display:flex;align-items:center;gap:0.35rem"
-                onmouseover="this.style.background='${config.color}30';this.style.borderColor='${config.color}80'"
-                onmouseout="this.style.background='${config.color}15';this.style.borderColor='${config.color}40'">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/>
-                    <path d="m21 21-4.35-4.35"/></svg>
-                Buscar en APIs
-            </button>
+                placeholder="Título" style="width:100%;box-sizing:border-box;padding-right:${tipo === "juegos" ? "175" : "140"}px">
+            <div style="position:absolute;right:6px;top:50%;transform:translateY(-50%);
+                display:flex;align-items:center;gap:0.4rem">
+                ${tipo === "juegos" ? `
+                <button type="button" id="btn-igdb-manual-${id}"
+                    onclick="apiBuscarIgdbManual('btn-igdb-manual-${id}', 'edit', ${id})"
+                    title="Buscar en IGDB (títulos alternativos y datos extra)"
+                    style="padding:0.3rem 0.5rem;border-radius:6px;border:1px solid #9146FF40;
+                    background:#9146FF15;color:#9146FF;cursor:pointer;transition:all 0.15s;
+                    display:flex;align-items:center;flex-shrink:0"
+                    onmouseover="this.style.background='#9146FF30'" onmouseout="this.style.background='#9146FF15'">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-7 10 7-10 7-10-7z"/><path d="M2 9v6l10 7 10-7V9"/></svg>
+                </button>` : ""}
+                <button type="button" id="btn-api-edit-${id}"
+                    onclick="apiEditBuscar(${id})"
+                    style="padding:0.3rem 0.7rem;border-radius:6px;border:1px solid ${config.color}40;
+                    background:${config.color}15;color:${config.color};font-family:'JetBrains Mono',monospace;
+                    font-size:0.62rem;cursor:pointer;white-space:nowrap;transition:all 0.15s;
+                    display:flex;align-items:center;gap:0.35rem;flex-shrink:0"
+                    onmouseover="this.style.background='${config.color}30';this.style.borderColor='${config.color}80'"
+                    onmouseout="this.style.background='${config.color}15';this.style.borderColor='${config.color}40'">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/>
+                        <path d="m21 21-4.35-4.35"/></svg>
+                    Buscar en APIs
+                </button>
+            </div>
         </div>
         <div>
             ${lbl("Estado")}

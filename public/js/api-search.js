@@ -167,7 +167,7 @@ const API_DROPDOWN_CSS = `
 
 const API_ADAPTERS = {
 
-    // ── JUEGOS → RAWG ──────────────────────────────────────────
+        // ── JUEGOS → RAWG ──────────────────────────────────────────
     juegos: {
         color: "#7c5cfc",
         emoji: "🎮",
@@ -175,20 +175,7 @@ const API_ADAPTERS = {
             const url = `/api/rawg?search=${encodeURIComponent(query)}`;
             const r   = await fetch(url, { signal });
             const d   = await r.json();
-             return (d.results || []).map(g => ({
-                titulo:      g.name,
-                titulos_alt: g.alternative_names?.length ? g.alternative_names : null,
-                imagen:      g.background_image || null,
-                anio:        g.released ? parseInt(g.released.split("-")[0]) : null,
-                creador:     g.developers?.[0]?.name || null,
-                generos:     (g.genres || []).map(x => _mapGenreJuego(x.name)),
-                plataformas: (g.platforms || []).map(p => _mapPlatformRawg(p.platform.name)),
-                duracion:    null,
-                meta:        `${g.released?.split("-")[0] || "—"} · ⭐ ${g.rating?.toFixed(1) || "—"}`,
-                badge:       g.released?.split("-")[0] || null,
-                _rawgId:     g.id,
-                rawData:     g
-            }));
+            return (d.results || []).map(g => ({ ..._normalizarJuegoRawgShape(g), _rawgId: g.id }));
         }
     },
 
@@ -337,6 +324,25 @@ const API_ADAPTERS = {
 // ═══════════════════════════════════════════════════════════════
 // ── HELPERS DE TRANSFORMACIÓN ───────────────────────────────────
 // ═══════════════════════════════════════════════════════════════
+
+// Convierte un juego en formato RAWG/IGDB al shape normalizado que usan
+// los formularios — se reutiliza tanto en la búsqueda automática (RAWG)
+// como en la búsqueda manual de IGDB.
+function _normalizarJuegoRawgShape(g) {
+    return {
+        titulo:      g.name,
+        titulos_alt: g.alternative_names?.length ? g.alternative_names : null,
+        imagen:      g.background_image || null,
+        anio:        g.released ? parseInt(g.released.split("-")[0]) : null,
+        creador:     g.developers?.[0]?.name || null,
+        generos:     (g.genres || []).map(x => _mapGenreJuego(x.name)),
+        plataformas: (g.platforms || []).map(p => _mapPlatformRawg(p.platform.name)),
+        duracion:    null,
+        meta:        `${g.released?.split("-")[0] || "—"} · ⭐ ${g.rating?.toFixed(1) || "—"}`,
+        badge:       g.released?.split("-")[0] || null,
+        rawData:     g
+    };
+}
 
 // RAWG sin key → usa DuckDuckGo RAWG endpoint (fallback básico)
 async function _rawgFallback(query, signal) {
@@ -875,7 +881,7 @@ function apiSearchAttach(inputEl, tipo, formId, fillFn) {
  * @param {string} formId   - "inline" | "fmm" | "new"
  * @param {string} tipo     - Tipo de categoría
  */
-function _fillCamposComunes(data, formId, tipo) {
+function _fillCamposComunes(data, formId, tipo, soloVacios = false) {
     const form = formId === "fmm"
         ? document.getElementById("form-modal-campos")
         : document.getElementById("formulario");
@@ -886,26 +892,30 @@ function _fillCamposComunes(data, formId, tipo) {
     function getInput(name) {
         return form.querySelector(`[name="${name}"]`);
     }
+    // Cuando soloVacios=true, no pisar un campo que ya tenga algo escrito
+    // (se usa para la búsqueda manual "suplemento" de IGDB, que solo debe
+    // rellenar huecos, nunca reemplazar lo que ya trajo RAWG)
+    const vacioOk = (input) => !soloVacios || !input.value.trim();
 
     // Imagen
     const imgInput = getInput("imagen");
-    if (imgInput && data.imagen) imgInput.value = data.imagen;
+    if (imgInput && data.imagen && vacioOk(imgInput)) imgInput.value = data.imagen;
 
     // Año
     const anioInput = getInput("anio");
-    if (anioInput && data.anio) anioInput.value = data.anio;
+    if (anioInput && data.anio && vacioOk(anioInput)) anioInput.value = data.anio;
 
     // Creador
     const creadorInput = getInput("creador");
-    if (creadorInput && data.creador) creadorInput.value = data.creador;
+    if (creadorInput && data.creador && vacioOk(creadorInput)) creadorInput.value = data.creador;
 
     // Estudio (por ahora, solo películas)
     const estudioInput = getInput("estudio");
-    if (estudioInput && data.estudio) estudioInput.value = data.estudio;
+    if (estudioInput && data.estudio && vacioOk(estudioInput)) estudioInput.value = data.estudio;
 
     // Duración
     const durInput = getInput("duracion");
-    if (durInput && data.duracion) durInput.value = data.duracion;
+    if (durInput && data.duracion && vacioOk(durInput)) durInput.value = data.duracion;
 
     // Estado de serie
     if (data.estadoSerie) {
@@ -1150,6 +1160,8 @@ function apiSearchInyectarEnFormModal(tipo) {
 
         _mostrarToast(`✓ Datos de "${data.titulo}" cargados automáticamente`, CONFIG[tipo]?.color);
     });
+
+    if (tipo === "juegos") _inyectarBotonIgdbManual(inputEl, "fmm");
 }
 
 /**
@@ -1177,6 +1189,8 @@ function apiSearchInyectarEnCatForm(tipo) {
 
         _mostrarToast(`✓ Datos de "${data.titulo}" cargados automáticamente`, CONFIG[tipo]?.color);
     });
+
+    if (tipo === "juegos") _inyectarBotonIgdbManual(inputEl, "inline");
 }
 
 // ── Toast de confirmación ─────────────────────────────────────
@@ -2141,4 +2155,104 @@ function _tmdbMostrarTemporadas(idx, dropdown) {
         }
     };
     setTimeout(() => document.addEventListener("click", cerrar, true), 0);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ── BÚSQUEDA MANUAL EN IGDB (solo juegos) ──────────────────────
+// Botón aparte del buscador automático (RAWG) — se activa a mano y
+// solo rellena campos vacíos, útil sobre todo para títulos alternativos
+// (RAWG no los tiene en absoluto; IGDB sí).
+// ═══════════════════════════════════════════════════════════════
+
+function _inyectarBotonIgdbManual(inputEl, modo, itemId) {
+    const wrap = inputEl.closest(".api-titulo-wrap") || inputEl.parentElement;
+    if (!wrap) return;
+    wrap.style.position = "relative";
+
+    const btnId = itemId ? `btn-igdb-manual-${itemId}` : `btn-igdb-manual-${modo}`;
+    document.getElementById(btnId)?.remove(); // evitar duplicados si se regenera el form
+
+    inputEl.style.paddingRight = "56px";
+
+    const btn = document.createElement("button");
+    btn.type  = "button";
+    btn.id    = btnId;
+    btn.title = "Buscar en IGDB (títulos alternativos y datos extra)";
+    btn.style.cssText = "position:absolute;right:32px;top:50%;transform:translateY(-50%);background:transparent;border:none;cursor:pointer;color:#9146FF;padding:4px;display:flex;align-items:center;z-index:10";
+    btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-7 10 7-10 7-10-7z"/><path d="M2 9v6l10 7 10-7V9"/></svg>`;
+    btn.onclick = () => apiBuscarIgdbManual(btnId, modo, itemId);
+    wrap.appendChild(btn);
+}
+
+async function apiBuscarIgdbManual(anchorBtnId, modo, itemId) {
+    const btn = document.getElementById(anchorBtnId);
+    const tituloJuego = _obtenerTituloFormActual();
+    if (!tituloJuego || tituloJuego.length < 2) {
+        _mostrarToast("Escribe primero el título del juego arriba", "#ef4444");
+        return;
+    }
+
+    if (btn) btn.disabled = true;
+
+    const dropdownId = `dropdown-${anchorBtnId}`;
+    let dropdown = document.getElementById(dropdownId);
+    if (!dropdown) {
+        dropdown = document.createElement("div");
+        dropdown.id = dropdownId;
+        dropdown.style.cssText = "display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;background:#141720;border:1px solid rgba(255,255,255,0.12);border-radius:10px;z-index:99999;max-height:260px;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,0.6)";
+        btn?.parentElement?.appendChild(dropdown);
+    }
+    dropdown.style.display = "none";
+
+    try {
+        const r = await fetch(`/api/igdb/juego?search=${encodeURIComponent(tituloJuego)}`);
+        const d = await r.json();
+        if (btn) btn.disabled = false;
+
+        if (!d.results?.length) {
+            _mostrarToast("Sin resultados en IGDB", "#ef4444");
+            return;
+        }
+
+        dropdown.innerHTML = d.results.map((g, i) => `
+            <div style="display:flex;align-items:center;gap:0.6rem;padding:0.55rem 0.85rem;cursor:pointer;
+                border-bottom:1px solid rgba(255,255,255,0.05)"
+                onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'"
+                data-igdb-idx="${i}">
+                ${g.background_image
+                    ? `<img src="${g.background_image}" style="width:28px;height:40px;object-fit:cover;border-radius:4px;flex-shrink:0">`
+                    : `<span style="width:28px;height:40px;border-radius:4px;background:#1b2030;display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0">🎮</span>`}
+                <div style="flex:1;min-width:0">
+                    <div style="font-size:0.8rem;color:#f0f2f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${g.name}</div>
+                    <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:#6b7280">${g.released?.split("-")[0] || "—"}${g.alternative_names?.length ? ` · ${g.alternative_names.length} alt.` : ""}</div>
+                </div>
+            </div>`).join("");
+        dropdown.style.display = "block";
+
+        dropdown.querySelectorAll("[data-igdb-idx]").forEach(el => {
+            el.addEventListener("click", () => {
+                const g    = d.results[parseInt(el.dataset.igdbIdx)];
+                const data = _normalizarJuegoRawgShape(g);
+                dropdown.style.display = "none";
+
+                if (modo === "edit" && itemId) {
+                    _apiEditRellenarCampos(itemId, "juegos", data);
+                } else {
+                    _fillCamposComunes(data, modo, "juegos", true); // true = solo rellenar vacíos
+                }
+                _mostrarToast(`Datos de IGDB para "${g.name}" aplicados a campos vacíos`, "#9146FF");
+            });
+        });
+
+        const cerrar = (e) => {
+            if (!dropdown.contains(e.target) && e.target?.id !== anchorBtnId) {
+                dropdown.style.display = "none";
+                document.removeEventListener("click", cerrar, true);
+            }
+        };
+        setTimeout(() => document.addEventListener("click", cerrar, true), 0);
+    } catch {
+        if (btn) btn.disabled = false;
+        _mostrarToast("Error al buscar en IGDB", "#ef4444");
+    }
 }

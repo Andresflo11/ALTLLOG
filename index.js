@@ -836,6 +836,15 @@ limit 1;`;
     return { results: [...dlcs, ...exps], _fuente: 'igdb' };
 }
 
+app.get('/api/igdb/juego', async (req, res) => {
+    try {
+        const query = req.query.search;
+        if (!query) return res.json({ results: [] });
+        const data = await buscarJuegosIgdb(query);
+        res.json(data);
+    } catch (err) { res.json({ results: [] }); }
+});
+
 app.get('/api/rawg', async (req, res) => {
     const query = req.query.search;
     if (!query) return res.json({ results: [] });
