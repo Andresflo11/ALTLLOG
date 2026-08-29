@@ -1146,6 +1146,66 @@ app.get('/api/mangadex/tomo-info/:mangaId', async (req, res) => {
     } catch (err) { res.json({}); }
 });
 
+// ── Comic Vine: portadas reales por issue + búsqueda de series ────
+app.get('/api/comicvine/search', async (req, res) => {
+    try {
+        const query = req.query.q;
+        if (!query) return res.json([]);
+        const key = process.env.COMICVINE_KEY;
+        if (!key) { console.warn('COMICVINE_KEY no configurado en .env'); return res.json([]); }
+
+                const params = new URLSearchParams({
+            api_key: key, format: 'json', resources: 'volume',
+            query, limit: '6', field_list: 'id,name,image,start_year,publisher,count_of_issues,aliases'
+        });
+        const url = `https://comicvine.gamespot.com/api/search/?${params.toString()}`;
+        const r   = await fetch(url, { headers: { 'User-Agent': 'NEXUS-app' } });
+        if (!r.ok) return res.json([]);
+        const d   = await r.json();
+
+                const resultados = (d.results || []).map(v => ({
+            id:          v.id,
+            titulo:      v.name,
+            imagen:      v.image?.medium_url || v.image?.small_url || null,
+            anio:        v.start_year || null,
+            publisher:   v.publisher?.name || null,
+            totalIssues: v.count_of_issues || null,
+            titulosAlt:  v.aliases ? v.aliases.split("\n").map(a => a.trim()).filter(Boolean) : []
+        }));
+        res.json(resultados);
+    } catch (err) { res.json([]); }
+});
+
+app.get('/api/comicvine/issues/:volumeId', async (req, res) => {
+    try {
+        const { volumeId } = req.params;
+        const key = process.env.COMICVINE_KEY;
+        if (!key) return res.json([]);
+
+        const params = new URLSearchParams({
+            api_key: key, format: 'json',
+            filter: `volume:${volumeId}`,
+            sort:   'issue_number:asc',
+            limit:  '100',
+            field_list: 'id,issue_number,name,image,cover_date,store_date'
+        });
+        const url = `https://comicvine.gamespot.com/api/issues/?${params.toString()}`;
+        const r   = await fetch(url, { headers: { 'User-Agent': 'NEXUS-app' } });
+        if (!r.ok) return res.json([]);
+        const d   = await r.json();
+
+        const issues = (d.results || [])
+            .filter(i => i.image?.medium_url || i.image?.small_url)
+            .map(i => ({
+                numero: i.issue_number,
+                nombre: i.name || null,
+                imagen: i.image.medium_url || i.image.small_url,
+                anio:   (i.cover_date || i.store_date) ? new Date(i.cover_date || i.store_date).getFullYear() : null
+            }));
+        res.json(issues);
+    } catch (err) { res.json([]); }
+});
+
 // ── API: Wrapped anual ────────────────────────────────────
 app.get('/wrapped/:userId/:anio', async (req, res) => {
     try {

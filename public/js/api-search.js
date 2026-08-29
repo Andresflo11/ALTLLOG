@@ -496,7 +496,7 @@ function _mapPlatformRawg(name) {
     return map[name] || "Otro";
 }
 
-// Mapeo de géneros Jikan (anime) → géneros del proyecto
+// Mapeo de géneros Jikan/MAL (anime) → géneros del proyecto
 function _mapGenreAnime(name) {
     const map = {
         "Action":           "Acción",
@@ -520,9 +520,37 @@ function _mapGenreAnime(name) {
         "Josei":            "Josei",
         "Ecchi":            "Ecchi",
         "Magic":            "Magia",
+        "Suspense":         "Suspenso",
         "Suspenso":         "Suspenso",
+        "Supernatural":     "Sobrenatural",
         "Sobrenatural":     "Sobrenatural",
-        "Mahou Shoujo":     "Mahou Shoujo"
+        "Mahou Shoujo":     "Mahou Shoujo",
+        "Historical":       "Histórico",
+        "School":           "School",
+        "Harem":            "Harem",
+        "Psychological":    "Psicológico",
+        "Military":         "Militar",
+        "Music":            "Música",
+        "Martial Arts":     "Artes Marciales",
+        "Vampire":          "Vampiros",
+        "Super Power":      "Superpoderes",
+        "Video Game":       "Videojuegos",
+        "Organized Crime":  "Crimen Organizado",
+        "Survival":         "Supervivencia",
+        "Time Travel":      "Viajes en el Tiempo",
+        "Space":            "Espacio",
+        "Gore":             "Gore",
+        "Parody":           "Parodia",
+        "Gourmet":          "Gourmet",
+        "Idols (Female)":   "Ídolos",
+        "Idols (Male)":     "Ídolos",
+        "Boys Love":        "Boys Love",
+        "Girls Love":       "Girls Love",
+        "Combat Sports":    "Deportes de Combate",
+        "Mythology":        "Mitología",
+        "Reincarnation":    "Reencarnación",
+        "Detective":        "Detectives",
+        "Workplace":        "Trabajo"
     };
     return map[name] || name;
 }
@@ -574,14 +602,16 @@ function _buildTomosManga(m) {
 
 // Géneros libros Open Library
 function _mapGenresLibro(subjects) {
-    const allowed = ["Novela","Fantasía","Ciencia Ficción","Terror","Horror","Thriller","Misterio","Romance","Historia","Biografía","Ensayo","Autoayuda","Poesía","Infantil","Young Adult","Clásico","Distopía","Novela ligera","Comedia","Ficcion"];
     const map = {
         "fantasy":          "Fantasía",
         "science fiction":  "Ciencia Ficción",
-        "Terror":           "Terror",
-        "Horror":           "Horror",
+        "terror":           "Terror",
+        "horror":           "Horror",
         "thriller":         "Thriller",
+        "suspense":         "Suspenso",
         "mystery":          "Misterio",
+        "detective":        "Policial",
+        "crime":            "Crimen",
         "romance":          "Romance",
         "history":          "Historia",
         "biography":        "Biografía",
@@ -594,7 +624,22 @@ function _mapGenresLibro(subjects) {
         "dystopia":         "Distopía",
         "humor":            "Comedia",
         "fiction":          "Ficcion",
-        "novel":            "Novela"
+        "novel":            "Novela",
+        "western":          "Western",
+        "philosophy":       "Filosofía",
+        "religion":         "Religión",
+        "spirituality":     "Espiritualidad",
+        "travel":           "Viajes",
+        "cooking":          "Cocina",
+        "art":              "Arte",
+        "science":          "Ciencia",
+        "technology":       "Tecnología",
+        "business":         "Negocios",
+        "politics":         "Política",
+        "memoir":           "Memorias",
+        "graphic novel":    "Cómic / Novela Gráfica",
+        "lgbt":             "LGBT+",
+        "war":              "Guerra"
     };
     const result = [];
     for (const s of subjects) {
@@ -611,18 +656,32 @@ function _mapGenresLibro(subjects) {
 
 function _mapGenresComic(subjects) {
     const map = {
-        "superhero":    "Superhéroes",
-        "action":       "Acción",
-        "adventure":    "Aventura",
+        "superhero":       "Superhéroes",
+        "action":          "Acción",
+        "adventure":       "Aventura",
         "science fiction": "Ciencia Ficción",
-        "fantasy":      "Fantasía",
-        "Terror":       "Terror",
-        "Horror":       "Horror",
-        "drama":        "Drama",
-        "humor":        "Humor",
-        "thriller":     "Thriller",
-        "historical":   "Histórico",
-        "indie":        "Indie"
+        "fantasy":         "Fantasía",
+        "terror":          "Terror",
+        "horror":          "Horror",
+        "drama":           "Drama",
+        "humor":           "Humor",
+        "thriller":        "Thriller",
+        "historical":      "Histórico",
+        "indie":           "Indie",
+        "crime":           "Crimen",
+        "detective":       "Policial",
+        "cyberpunk":       "Cyberpunk",
+        "post-apocalyptic": "Post-Apocalíptico",
+        "war":             "Bélica",
+        "dystopia":        "Distopía",
+        "satire":          "Sátira",
+        "anthology":       "Antología",
+        "slice of life":   "Slice of Life",
+        "children":        "Infantil",
+        "adult":           "Adulto",
+        "western":         "Western",
+        "noir":            "Noir",
+        "autobiograph":    "Autobiográfico"
     };
     const result = [];
     for (const s of subjects) {
@@ -630,7 +689,7 @@ function _mapGenresComic(subjects) {
         for (const [k, v] of Object.entries(map)) {
             if (low.includes(k) && !result.includes(v)) {
                 result.push(v);
-                if (result.length >= 3) return result;
+                if (result.length >= 4) return result;
             }
         }
     }
@@ -1924,8 +1983,15 @@ function _mdxElegirManga(resultados, dropdown, idx) {
 }
 
 function _mdxMostrarPortadas(idx, dropdown) {
-    const { mangaId, portadas } = _mdxCoversCache;
-    dropdown.innerHTML = portadas.map((p, ci) => `
+    const { portadas } = _mdxCoversCache;
+    const volverHTML = `
+        <div style="display:flex;align-items:center;gap:0.6rem;padding:0.5rem 0.75rem;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.1);color:#9ca3af"
+            onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'"
+            data-mdx-volver="1">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            <span style="font-size:0.78rem">Volver a elegir manga</span>
+        </div>`;
+    dropdown.innerHTML = volverHTML + portadas.map((p, ci) => `
         <div style="display:flex;align-items:center;gap:0.6rem;padding:0.5rem 0.75rem;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.05)"
             onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'"
             data-mdx-cover-idx="${ci}">
@@ -1933,6 +1999,10 @@ function _mdxMostrarPortadas(idx, dropdown) {
             <span style="font-size:0.8rem">Volumen ${p.volumen}</span>
         </div>`).join("");
     dropdown.style.display = "block";
+    dropdown.querySelector("[data-mdx-volver]")?.addEventListener("click", () => {
+        _mdxCoversCache = null;
+        mdxBuscarPortadaTomo(idx);
+    });
     dropdown.querySelectorAll("[data-mdx-cover-idx]").forEach(el => {
         el.addEventListener("click", async () => {
             const portada = portadas[parseInt(el.dataset.mdxCoverIdx)];
@@ -2123,7 +2193,14 @@ function _tmdbElegirSerie(resultados, dropdown) {
 
 function _tmdbMostrarTemporadas(idx, dropdown) {
     const { seasons } = _seriesSeasonsCache;
-    dropdown.innerHTML = seasons.map((s, si) => `
+    const volverHTML = `
+        <div style="display:flex;align-items:center;gap:0.6rem;padding:0.5rem 0.75rem;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.1);color:#9ca3af"
+            onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'"
+            data-tmdb-volver="1">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            <span style="font-size:0.78rem">Volver a elegir serie</span>
+        </div>`;
+    dropdown.innerHTML = volverHTML + seasons.map((s, si) => `
         <div style="display:flex;align-items:center;gap:0.6rem;padding:0.5rem 0.75rem;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.05)"
             onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'"
             data-tmdb-season-idx="${si}">
@@ -2131,6 +2208,10 @@ function _tmdbMostrarTemporadas(idx, dropdown) {
             <span style="font-size:0.8rem">${s.name || `Temporada ${s.season_number}`}${s.episode_count ? ` · ${s.episode_count} eps` : ""}</span>
         </div>`).join("");
     dropdown.style.display = "block";
+    dropdown.querySelector("[data-tmdb-volver]")?.addEventListener("click", () => {
+        _seriesSeasonsCache = null;
+        apiBuscarTemporadaSerie(idx);
+    });
     dropdown.querySelectorAll("[data-tmdb-season-idx]").forEach(el => {
         el.addEventListener("click", () => {
             const s = seasons[parseInt(el.dataset.tmdbSeasonIdx)];
@@ -2255,4 +2336,152 @@ async function apiBuscarIgdbManual(anchorBtnId, modo, itemId) {
         if (btn) btn.disabled = false;
         _mostrarToast("Error al buscar en IGDB", "#ef4444");
     }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ── PORTADAS DE ISSUE POR SERIE (Comic Vine) ───────────────────
+// ═══════════════════════════════════════════════════════════════
+
+let _cvIssuesCache = null; // { sourceTitulo, volumeId, issues }
+
+async function cvBuscarPortadaTomo(idx) {
+    const dropdown = document.getElementById(`api-tomo-dropdown-${idx}`);
+    const btn      = document.getElementById(`btn-cv-tomo-${idx}`);
+    if (!dropdown) return;
+
+    const tituloForm = _obtenerTituloFormActual();
+    if (!tituloForm || tituloForm.length < 2) {
+        _mostrarToast("Escribe primero el título del cómic arriba", "#ef4444");
+        return;
+    }
+
+    if (btn) btn.disabled = true;
+
+    try {
+        if (!_cvIssuesCache || _cvIssuesCache.sourceTitulo !== tituloForm) {
+            const r = await fetch(`/api/comicvine/search?q=${encodeURIComponent(tituloForm)}`);
+            const d = await r.json();
+            if (!d?.length) { _mostrarToast("No se encontró la serie en Comic Vine", "#ef4444"); return; }
+
+            let elegido = d[0];
+            if (d.length > 1) {
+                elegido = await _cvElegirVolumen(d, dropdown, idx);
+                if (!elegido) return; // canceló
+            }
+
+            // Títulos alternativos — se rellenan solo si el contenedor está vacío
+            if (elegido.titulosAlt?.length) {
+                const cont = document.getElementById("titulos-alt-container-edit")
+                          || document.querySelector('[id^="titulos-alt-container-"]');
+                if (cont && !cont.children.length) {
+                    elegido.titulosAlt.slice(0, 3).forEach(t => {
+                        if (typeof tituloAltContador === "undefined") window.tituloAltContador = 0;
+                        const ti = tituloAltContador++;
+                        const div = document.createElement("div");
+                        div.id = `titulo-alt-row-${ti}`;
+                        div.style.cssText = "display:flex;gap:0.5rem;align-items:center";
+                        div.innerHTML = `
+                            <input type="text" id="titulo-alt-val-${ti}" value="${t}"
+                                placeholder="Título alternativo" style="flex:1">
+                            <button type="button" onclick="document.getElementById('titulo-alt-row-${ti}').remove()"
+                                style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
+                                border-radius:6px;padding:0.3rem 0.6rem;cursor:pointer;flex-shrink:0">✕</button>`;
+                        cont.appendChild(div);
+                    });
+                }
+            }
+
+            const ri = await fetch(`/api/comicvine/issues/${elegido.id}`);
+            const issues = await ri.json();
+            if (!issues?.length) { _mostrarToast("Esa serie no tiene issues con portada en Comic Vine", "#ef4444"); return; }
+
+            _cvIssuesCache = { sourceTitulo: tituloForm, volumeId: elegido.id, issues };
+        }
+
+        _cvMostrarIssues(idx, dropdown);
+    } catch {
+        _mostrarToast("Error al buscar en Comic Vine", "#ef4444");
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+
+function _cvElegirVolumen(resultados, dropdown, idx) {
+    return new Promise(resolve => {
+        dropdown.innerHTML = resultados.map((v, i) => `
+            <div style="display:flex;align-items:center;gap:0.6rem;padding:0.5rem 0.75rem;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.05)"
+                onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'"
+                data-cv-idx="${i}">
+                ${v.imagen ? `<img src="${v.imagen}" style="width:28px;height:40px;object-fit:cover;border-radius:4px;flex-shrink:0">` : ""}
+                <div style="flex:1;min-width:0">
+                    <div style="font-size:0.8rem">${v.titulo}</div>
+                    <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:#6b7280">${v.publisher || "—"}${v.anio ? " · " + v.anio : ""}${v.totalIssues ? " · " + v.totalIssues + " issues" : ""}</div>
+                </div>
+            </div>`).join("");
+        dropdown.style.display = "block";
+        dropdown.querySelectorAll("[data-cv-idx]").forEach(el => {
+            el.addEventListener("click", () => {
+                dropdown.style.display = "none";
+                resolve(resultados[parseInt(el.dataset.cvIdx)]);
+            });
+        });
+        const cerrar = (e) => {
+            if (!dropdown.contains(e.target) && e.target?.id !== `btn-cv-tomo-${idx}`) {
+                dropdown.style.display = "none";
+                document.removeEventListener("click", cerrar, true);
+                resolve(null);
+            }
+        };
+        setTimeout(() => document.addEventListener("click", cerrar, true), 0);
+    });
+}
+
+function _cvMostrarIssues(idx, dropdown) {
+    const { issues } = _cvIssuesCache;
+    const volverHTML = `
+        <div style="display:flex;align-items:center;gap:0.6rem;padding:0.5rem 0.75rem;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.1);color:#9ca3af"
+            onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'"
+            data-cv-volver="1">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            <span style="font-size:0.78rem">Volver a elegir serie</span>
+        </div>`;
+    dropdown.innerHTML = volverHTML + issues.map((iss, ii) => `
+        <div style="display:flex;align-items:center;gap:0.6rem;padding:0.5rem 0.75rem;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.05)"
+            onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'"
+            data-cv-issue-idx="${ii}">
+            <img src="${iss.imagen}" style="width:32px;height:46px;object-fit:cover;border-radius:4px;flex-shrink:0">
+            <span style="font-size:0.8rem">Issue #${iss.numero}${iss.nombre ? " — " + iss.nombre : ""}</span>
+        </div>`).join("");
+    dropdown.style.display = "block";
+    dropdown.querySelector("[data-cv-volver]")?.addEventListener("click", () => {
+        _cvIssuesCache = null;
+        cvBuscarPortadaTomo(idx);
+    });
+    dropdown.querySelectorAll("[data-cv-issue-idx]").forEach(el => {
+        el.addEventListener("click", () => {
+            const iss = issues[parseInt(el.dataset.cvIssueIdx)];
+            if (!iss) return;
+            const num = parseInt(iss.numero);
+
+            const imgInput    = document.getElementById(`tomo-imagen-${idx}`);
+            const inicioInput = document.getElementById(`tomo-inicio-${idx}`);
+            const finInput    = document.getElementById(`tomo-fin-${idx}`);
+            const anioInput   = document.getElementById(`tomo-anio-${idx}`);
+            if (imgInput) imgInput.value = iss.imagen;
+            if (inicioInput && !inicioInput.value && !isNaN(num)) inicioInput.value = num;
+            if (finInput    && !finInput.value    && !isNaN(num)) finInput.value    = num;
+            if (anioInput   && !anioInput.value   && iss.anio)    anioInput.value   = iss.anio;
+
+            dropdown.style.display = "none";
+            _mostrarToast(`Portada del issue #${iss.numero} aplicada`, "#ff6b35");
+        });
+    });
+
+    const cerrar = (e) => {
+        if (!dropdown.contains(e.target) && e.target?.id !== `btn-cv-tomo-${idx}`) {
+            dropdown.style.display = "none";
+            document.removeEventListener("click", cerrar, true);
+        }
+    };
+    setTimeout(() => document.addEventListener("click", cerrar, true), 0);
 }

@@ -59,7 +59,7 @@ const CONFIG = {
         usaPaginas:     false,
         usaTomos:       false,
         creadorLabel:   "Estudio",
-        generosOpciones: ["Acción", "Aventura", "Comedia", "Drama", "Fantasía", "Ciencia Ficción", "Romance", "Terror", "Horror", "Misterio", "Slice of Life", "Deportes", "Mecha", "Isekai", "Shounen", "Shoujo", "Seinen", "Josei", "Ecchi", "Mahou Shoujo", "Sobrenatural", "Suspenso", "School"],
+        generosOpciones: ["Acción", "Aventura", "Comedia", "Drama", "Fantasía", "Ciencia Ficción", "Romance", "Terror", "Horror", "Misterio", "Slice of Life", "Deportes", "Mecha", "Isekai", "Shounen", "Shoujo", "Seinen", "Josei", "Ecchi", "Mahou Shoujo", "Sobrenatural", "Suspenso", "School", "Harem", "Psicológico", "Militar", "Música", "Artes Marciales", "Vampiros", "Superpoderes", "Videojuegos", "Crimen Organizado", "Supervivencia", "Viajes en el Tiempo", "Espacio", "Gore", "Parodia", "Gourmet", "Ídolos", "Boys Love", "Girls Love", "Deportes de Combate", "Mitología", "Reencarnación", "Detectives", "Trabajo"],
         plataformasOpciones: ["Crunchyroll", "Netflix", "Prime Video", "Disney+", "HBO Max", "Apple TV+", "Funimation", "HIDIVE", "Otro"]
     },
 
@@ -119,7 +119,7 @@ const CONFIG = {
         tomoLabel:      "Vol.",        // etiqueta para tabs
         capituloLabel:  "Issues",       // etiqueta para subdivisiones
         creadorLabel:   "Autor",
-        generosOpciones: ["Superhéroes", "Acción", "Aventura", "Ciencia Ficción", "Fantasía", "Terror", "Horror", "Drama", "Humor", "Thriller", "Histórico", "Manga-estilo", "Indie"],
+        generosOpciones: ["Superhéroes", "Acción", "Aventura", "Ciencia Ficción", "Fantasía", "Terror", "Horror", "Drama", "Humor", "Thriller", "Histórico", "Manga-estilo", "Indie", "Crimen", "Policial", "Cyberpunk", "Post-Apocalíptico", "Bélica", "Distopía", "Sátira", "Antología", "Slice of Life", "Infantil", "Adulto", "Western", "Noir", "Autobiográfico"],
         plataformasOpciones: ["Físico", "Marvel Unlimited", "DC Universe Infinite", "Comixology", "Webtoon", "Otro"]
     },
 
@@ -138,7 +138,7 @@ const CONFIG = {
         usaPaginas:     true,
         usaTomos:       false,
         creadorLabel:   "Autor",
-        generosOpciones: ["Novela", "Fantasía", "Ciencia Ficción", "Terror", "Horror", "Thriller", "Misterio", "Romance", "Historia", "Biografía", "Ensayo", "Autoayuda", "Poesía", "Infantil", "Young Adult", "Clásico", "Distopía","Light Novel","Comedia","Ficcion","Aventura", "School"],
+        generosOpciones: ["Novela", "Fantasía", "Ciencia Ficción", "Terror", "Horror", "Thriller", "Misterio", "Romance", "Historia", "Biografía", "Ensayo", "Autoayuda", "Poesía", "Infantil", "Young Adult", "Clásico", "Distopía","Light Novel","Comedia","Ficcion","Aventura", "School", "Suspenso", "Policial", "Crimen", "Western", "Filosofía", "Religión", "Espiritualidad", "Viajes", "Cocina", "Arte", "Ciencia", "Tecnología", "Negocios", "Política", "Memorias", "Cómic / Novela Gráfica", "LGBT+", "Guerra"],
         plataformasOpciones: ["Físico", "Kindle", "Apple Books", "Google Play Books", "Audible", "Kobo", "Scribd", "Otro"]
     },
 
@@ -157,7 +157,7 @@ const CONFIG = {
         usaPaginas:     false,
         usaTomos:       true,
         creadorLabel:   "Mangaka",
-        generosOpciones: ["Acción", "Aventura", "Comedia", "Drama", "Fantasía", "Ciencia Ficción", "Romance", "Terror", "Horror", "Misterio", "Slice of Life", "Deportes", "Mecha", "Isekai", "Shounen", "Shoujo", "Seinen", "Josei", "Ecchi", "Mahou Shoujo", "Histórico", "Sobrenatural", "Suspenso"],
+        generosOpciones: ["Acción", "Aventura", "Comedia", "Drama", "Fantasía", "Ciencia Ficción", "Romance", "Terror", "Horror", "Misterio", "Slice of Life", "Deportes", "Mecha", "Isekai", "Shounen", "Shoujo", "Seinen", "Josei", "Ecchi", "Mahou Shoujo", "Histórico", "Sobrenatural", "Suspenso", "Harem", "Psicológico", "Militar", "Música", "Artes Marciales", "Vampiros", "Superpoderes", "Videojuegos", "Crimen Organizado", "Supervivencia", "Viajes en el Tiempo", "Espacio", "Gore", "Parodia", "Gourmet", "Ídolos", "Boys Love", "Girls Love", "Deportes de Combate", "Mitología", "Reencarnación", "Detectives", "Trabajo"],
         plataformasOpciones: ["Físico", "Crunchyroll Manga", "MangaPlus", "Viz Media", "Kindle", "Comixology", "Otro"]
     }
 };

@@ -609,6 +609,17 @@ function activarEdicionEnModal(id) {
                         onmouseout="this.style.background='#e91e6315'">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                     </button>` : ""}
+                    ${tipo === "comics" ? `
+                    <button type="button" id="btn-cv-tomo-${i}"
+                        onclick="cvBuscarPortadaTomo(${i})"
+                        title="Buscar portada real de issue en Comic Vine"
+                        style="padding:0.3rem 0.55rem;border-radius:6px;border:1px solid #ff6b3540;
+                        background:#ff6b3515;color:#ff6b35;cursor:pointer;
+                        flex-shrink:0;transition:all 0.15s;display:flex;align-items:center"
+                        onmouseover="this.style.background='#ff6b3530'"
+                        onmouseout="this.style.background='#ff6b3515'">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    </button>` : ""}
                     <div id="api-tomo-dropdown-${i}"
                         style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;
                         background:#141720;border:1px solid rgba(255,255,255,0.12);border-radius:10px;
@@ -1375,7 +1386,7 @@ function agregarFilaTomo(modo) {
                     <circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
                 Buscar
             </button>` : ""}
-            ${tipoActual === "mangas" ? `
+                        ${tipoActual === "mangas" ? `
             <button type="button" id="btn-mdx-tomo-${i}"
                 onclick="mdxBuscarPortadaTomo(${i})"
                 title="Buscar portada real del volumen en MangaDex"
@@ -1384,6 +1395,17 @@ function agregarFilaTomo(modo) {
                 flex-shrink:0;transition:all 0.15s;display:flex;align-items:center"
                 onmouseover="this.style.background='#e91e6330'"
                 onmouseout="this.style.background='#e91e6315'">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            </button>` : ""}
+            ${tipoActual === "comics" ? `
+            <button type="button" id="btn-cv-tomo-${i}"
+                onclick="cvBuscarPortadaTomo(${i})"
+                title="Buscar portada real de issue en Comic Vine"
+                style="padding:0.3rem 0.55rem;border-radius:6px;border:1px solid #ff6b3540;
+                background:#ff6b3515;color:#ff6b35;cursor:pointer;
+                flex-shrink:0;transition:all 0.15s;display:flex;align-items:center"
+                onmouseover="this.style.background='#ff6b3530'"
+                onmouseout="this.style.background='#ff6b3515'">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
             </button>` : ""}
             <div id="api-tomo-dropdown-${i}"
