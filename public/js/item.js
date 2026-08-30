@@ -287,8 +287,14 @@ function renderColumnaDerecha(color) {
   if (cfg.usaTomos && item.tomos?.length)            col.appendChild(buildSeccionManga(color, !isNaN(paramTomo) ? Math.max(0, paramTomo - 1) : undefined));
   if (cfg.usaCapitulos && item.capitulosTotales)     col.appendChild(buildSeccionCapitulos(color));
 
-  if (cfg.usaEpisodios && !isNaN(paramTemporada)) _actualizarPosterItem(tabActual);
-  else if (cfg.usaTomos && !isNaN(paramTomo))      _actualizarPosterItem(Math.max(0, paramTomo - 1));
+    if (cfg.usaEpisodios && !isNaN(paramTemporada)) {
+    _actualizarPosterItem(tabActual);
+    _actualizarAnioSeccion(item.temporadas?.[tabActual]?.anio);
+  } else if (cfg.usaTomos && !isNaN(paramTomo)) {
+    const idxTomo = Math.max(0, paramTomo - 1);
+    _actualizarPosterItem(idxTomo);
+    _actualizarAnioSeccion(item.tomos?.[idxTomo]?.anio);
+  }
 
   // ── Saga ──────────────────────────────────────────────
   if (item.saga) renderSeccionSaga(col, color);
@@ -597,8 +603,9 @@ function cambiarTabTemp(idx) {
     if (!sec) return;
     sec.innerHTML = buildEpisodiosInner(cfg.color??"#888", idx);
     sec.querySelectorAll(".item-ep-dot").forEach((el, i) => el.style.setProperty("--i", i));
-    // Cambiar póster según temporada
+    // Cambiar póster y año según temporada
     _actualizarPosterItem(idx);
+    _actualizarAnioSeccion(item.temporadas?.[idx]?.anio);
 }
 
 // ── Manga / Tomos ─────────────────────────────────────────
@@ -635,8 +642,9 @@ function cambiarTabTomo(idx) {
     if (!sec) return;
     sec.innerHTML = buildMangaInner(cfg.color??"#888", idx);
     sec.querySelectorAll(".item-ep-dot").forEach((el, i) => el.style.setProperty("--i", i));
-    // Cambiar póster según tomo
+    // Cambiar póster y año según tomo
     _actualizarPosterItem(idx);
+    _actualizarAnioSeccion(item.tomos?.[idx]?.anio);
 }
 
 // ── Capítulos ─────────────────────────────────────────────
@@ -770,6 +778,30 @@ function _actualizarPosterItem(idx) {
     const imagenes = Array.isArray(item.imagenes) ? item.imagenes : [];
     const imagen   = imagenes[idx] || item.imagen || null;
     _swapPosterPrincipal(imagen);
+}
+
+// Actualiza el bloque de año según la temporada/tomo activo. Si esa sección
+// no tiene año propio, cae de vuelta al año general del item (o quita el
+// bloque si tampoco lo hay).
+function _actualizarAnioSeccion(anioSeccion) {
+    const anioFinal = anioSeccion ?? item.anio ?? null;
+    let anioEl = document.getElementById("item-anio-text");
+
+    if (anioFinal) {
+        if (anioEl) {
+            anioEl.textContent = anioFinal;
+        } else {
+            const cont = document.getElementById("item-info-bloques");
+            if (cont) {
+                const div = document.createElement("div");
+                div.id = "item-anio-bloque-dinamico";
+                div.innerHTML = `<div class="item-info-label">Año de publicación</div><span class="item-info-value" id="item-anio-text" style="color:${cfg.color ?? "#888"};letter-spacing:2px">${esc(String(anioFinal))}</span>`;
+                cont.prepend(div);
+            }
+        }
+    } else if (anioEl) {
+        document.getElementById("item-anio-bloque-dinamico")?.remove();
+    }
 }
 
 // Swap genérico del póster principal a partir de una URL directa (usado
