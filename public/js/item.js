@@ -290,10 +290,12 @@ function renderColumnaDerecha(color) {
     if (cfg.usaEpisodios && !isNaN(paramTemporada)) {
     _actualizarPosterItem(tabActual);
     _actualizarAnioSeccion(item.temporadas?.[tabActual]?.anio);
+    _actualizarTituloSeccion(item.temporadas?.[tabActual]?.nombre);
   } else if (cfg.usaTomos && !isNaN(paramTomo)) {
     const idxTomo = Math.max(0, paramTomo - 1);
     _actualizarPosterItem(idxTomo);
     _actualizarAnioSeccion(item.tomos?.[idxTomo]?.anio);
+    _actualizarTituloSeccion(item.tomos?.[idxTomo]?.nombre);
   }
 
   // ── Saga ──────────────────────────────────────────────
@@ -603,9 +605,10 @@ function cambiarTabTemp(idx) {
     if (!sec) return;
     sec.innerHTML = buildEpisodiosInner(cfg.color??"#888", idx);
     sec.querySelectorAll(".item-ep-dot").forEach((el, i) => el.style.setProperty("--i", i));
-    // Cambiar póster y año según temporada
+    // Cambiar póster, año y título según temporada
     _actualizarPosterItem(idx);
     _actualizarAnioSeccion(item.temporadas?.[idx]?.anio);
+    _actualizarTituloSeccion(item.temporadas?.[idx]?.nombre);
 }
 
 // ── Manga / Tomos ─────────────────────────────────────────
@@ -642,9 +645,10 @@ function cambiarTabTomo(idx) {
     if (!sec) return;
     sec.innerHTML = buildMangaInner(cfg.color??"#888", idx);
     sec.querySelectorAll(".item-ep-dot").forEach((el, i) => el.style.setProperty("--i", i));
-    // Cambiar póster y año según tomo
+    // Cambiar póster, año y título según tomo
     _actualizarPosterItem(idx);
     _actualizarAnioSeccion(item.tomos?.[idx]?.anio);
+    _actualizarTituloSeccion(item.tomos?.[idx]?.nombre);
 }
 
 // ── Capítulos ─────────────────────────────────────────────
@@ -780,6 +784,13 @@ function _actualizarPosterItem(idx) {
     _swapPosterPrincipal(imagen);
 }
 
+// Actualiza el título según la temporada/tomo activo. Si esa sección no
+// tiene nombre propio, vuelve al título general del item.
+function _actualizarTituloSeccion(nombreSeccion) {
+    const tituloEl = document.getElementById("item-titulo-text");
+    if (tituloEl) tituloEl.textContent = nombreSeccion || item.titulo;
+}
+
 // Actualiza el bloque de año según la temporada/tomo activo. Si esa sección
 // no tiene año propio, cae de vuelta al año general del item (o quita el
 // bloque si tampoco lo hay).
@@ -837,7 +848,9 @@ function _mostrarDlcSeleccionado(imagen, nombre, anio) {
     if (_dlcPosterOriginal === null) {
         _dlcPosterOriginal = posterEl?.querySelector("img")?.src || item.imagen || null;
     }
-    if (_dlcTituloOriginal === null) _dlcTituloOriginal = item.titulo;
+    if (_dlcTituloOriginal === null) {
+        _dlcTituloOriginal = document.getElementById("item-titulo-text")?.textContent || item.titulo;
+    }
 
     if (imagen) _swapPosterPrincipal(imagen);
     const tituloEl = document.getElementById("item-titulo-text");

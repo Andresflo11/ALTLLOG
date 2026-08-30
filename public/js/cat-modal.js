@@ -32,6 +32,13 @@ function _getImagenParaSeccion(item, idx) {
     return item.imagen || null;
 }
 
+// Actualiza el título del modal según la temporada/tomo activo. Si esa
+// sección no tiene nombre propio, vuelve al título general del item.
+function _actualizarTituloModal(nombreSeccion) {
+    const tituloEl = document.getElementById("me-titulo");
+    if (tituloEl) tituloEl.textContent = nombreSeccion || meItemActual?.titulo || "";
+}
+
 function _actualizarPosterModal(imagen) {
     const poster = document.getElementById("me-poster");
     const bg     = document.getElementById("me-bg");
@@ -114,7 +121,9 @@ function meMostrarDlcSeleccionado(imagen, nombre) {
         const posterImg = document.getElementById("me-poster")?.querySelector("img");
         meDlcPosterOriginal = posterImg?.src || meItemActual?.imagen || null;
     }
-    if (meDlcTituloOriginal === null) meDlcTituloOriginal = meItemActual?.titulo ?? "";
+    if (meDlcTituloOriginal === null) {
+        meDlcTituloOriginal = document.getElementById("me-titulo")?.textContent || meItemActual?.titulo || "";
+    }
 
     _actualizarPosterModal(imagen);
     const titulo = document.getElementById("me-titulo");
@@ -189,8 +198,14 @@ function abrirModalExpandido(id) {
     poster.innerHTML    = imagenInicial ? `<img src="${esc(imagenInicial)}" alt="">` : `<span>${tipoEmoji(tipo)}</span>`;
     poster.style.borderColor = color;
 
-        // Título
-    document.getElementById("me-titulo").textContent = item.titulo;
+    // Título — usa el de la temporada/tomo inicial si tiene nombre propio
+    const _tabInicialTitulo = config.usaEpisodios ? tabInicial : config.usaTomos ? tomoInicial : null;
+    const _nombreSeccionInicial = config.usaEpisodios
+        ? item.temporadas?.[_tabInicialTitulo]?.nombre
+        : config.usaTomos
+        ? item.tomos?.[_tabInicialTitulo]?.nombre
+        : null;
+    document.getElementById("me-titulo").textContent = _nombreSeccionInicial || item.titulo;
     meDlcPosterOriginal = null;
     meDlcTituloOriginal = null;
     meAsegurarBotonVolverDlc();
@@ -915,10 +930,11 @@ function meCambiarTab(i) {
     meTabActual = i;
     meRenderTabs();
     meActualizarOpinionSeccion(i);
-    // Cambiar imagen según la temporada seleccionada
+    // Cambiar imagen y título según la temporada seleccionada
     if (meItemActual) {
         const imagen = _getImagenParaSeccion(meItemActual, i);
         if (imagen) _actualizarPosterModal(imagen);
+        _actualizarTituloModal(meItemActual.temporadas?.[i]?.nombre);
     }
 }
 
@@ -1116,10 +1132,11 @@ function meCambiarTabManga(idx) {
     });
     meRenderTabManga(idx);
     meActualizarOpinionSeccion(idx);
-    // Cambiar imagen según el tomo seleccionado
+    // Cambiar imagen y título según el tomo seleccionado
     if (meItemActual) {
         const imagen = _getImagenParaSeccion(meItemActual, idx);
         if (imagen) _actualizarPosterModal(imagen);
+        _actualizarTituloModal(meItemActual.tomos?.[idx]?.nombre);
     }
 }
 

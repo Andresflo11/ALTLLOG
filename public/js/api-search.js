@@ -1707,9 +1707,17 @@ async function apiBuscarTemporada(idx, tipoActual, modo) {
     const dropdown    = document.getElementById(`api-temp-dropdown-${idx}`);
     if (!nombreInput || !dropdown) return;
 
-    const query = nombreInput.value.trim();
-    if (query.length < 2) {
-        _mostrarToast("Escribe el nombre de la temporada para buscar", "#ef4444");
+    // Usa el título principal del formulario como base de búsqueda — si además
+    // escribiste algo en el campo de esta fila (ej: "2", "movie"), se combina
+    // como refinamiento para encontrar esa temporada/película específica.
+    const tituloPrincipal = _obtenerTituloFormActual();
+    const textoFila       = nombreInput.value.trim();
+    const query = textoFila && textoFila !== tituloPrincipal
+        ? `${tituloPrincipal} ${textoFila}`
+        : tituloPrincipal;
+
+    if (!query || query.length < 2) {
+        _mostrarToast("Escribe primero el título principal arriba", "#ef4444");
         return;
     }
 
@@ -1758,11 +1766,14 @@ async function apiBuscarTemporada(idx, tipoActual, modo) {
                     padding:2px 7px;border-radius:99px;border:1px solid ${color}40;
                     color:${color};flex-shrink:0">${r.badge}</span>` : ""}`;
 
-            item.addEventListener("click", async () => {
+                item.addEventListener("click", async () => {
                 dropdown.style.display = "none";
 
-                // Rellenar campos de la fila
-                if (nombreInput && !nombreInput.value.trim()) nombreInput.value = r.titulo;
+                // Rellenar campos de la fila — el nombre SÍ se sobrescribe siempre,
+                // ya que elegir un resultado de la lista confirma que ese es el
+                // título correcto (a diferencia de imagen/episodios, que solo se
+                // rellenan si están vacíos)
+                if (nombreInput) nombreInput.value = r.titulo;
 
                 // Episodios — si el resultado tiene temporadas, usar la primera
                 const caps = r.temporadas?.[0]?.episodios ?? null;
@@ -2467,10 +2478,12 @@ function _cvMostrarIssues(idx, dropdown) {
             const inicioInput = document.getElementById(`tomo-inicio-${idx}`);
             const finInput    = document.getElementById(`tomo-fin-${idx}`);
             const anioInput   = document.getElementById(`tomo-anio-${idx}`);
+            const nombreInput = document.getElementById(`tomo-nombre-${idx}`);
             if (imgInput) imgInput.value = iss.imagen;
             if (inicioInput && !inicioInput.value && !isNaN(num)) inicioInput.value = num;
             if (finInput    && !finInput.value    && !isNaN(num)) finInput.value    = num;
             if (anioInput   && !anioInput.value   && iss.anio)    anioInput.value   = iss.anio;
+            if (nombreInput && !nombreInput.value.trim() && iss.nombre) nombreInput.value = iss.nombre;
 
             dropdown.style.display = "none";
             _mostrarToast(`Portada del issue #${iss.numero} aplicada`, "#ff6b35");
