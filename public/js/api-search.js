@@ -1920,7 +1920,7 @@ function _obtenerTituloFormActual() {
     const candidatosDirectos = [...document.querySelectorAll('[name="titulo"]')].filter(_esVisible);
     if (candidatosDirectos.length) return candidatosDirectos[0].value?.trim() || "";
 
-    const candidatosEdit = [...document.querySelectorAll('[id^="input-titulo-"]')].filter(_esVisible);
+    const candidatosEdit = [...document.querySelectorAll('input[id^="input-titulo-"]')].filter(_esVisible);
     if (candidatosEdit.length) return candidatosEdit[0].value?.trim() || "";
 
     return "";
@@ -2223,18 +2223,16 @@ function _tmdbMostrarTemporadas(idx, dropdown) {
         _seriesSeasonsCache = null;
         apiBuscarTemporadaSerie(idx);
     });
-    dropdown.querySelectorAll("[data-tmdb-season-idx]").forEach(el => {
+            dropdown.querySelectorAll("[data-tmdb-season-idx]").forEach(el => {
         el.addEventListener("click", () => {
             const s = seasons[parseInt(el.dataset.tmdbSeasonIdx)];
             if (!s) return;
             const imgInput     = document.getElementById(`temp-imagen-${idx}`);
             const capsInput    = document.getElementById(`temp-caps-${idx}`);
             const anioInput    = document.getElementById(`temp-anio-${idx}`);
-            const nombreInput  = document.getElementById(`temp-nombre-${idx}`);
             if (imgInput && s.poster_path) imgInput.value = `https://image.tmdb.org/t/p/w500${s.poster_path}`;
             if (capsInput && !capsInput.value && s.episode_count) capsInput.value = s.episode_count;
             if (anioInput && !anioInput.value && s.air_date) anioInput.value = new Date(s.air_date).getFullYear();
-            if (nombreInput && !nombreInput.value.trim() && s.name) nombreInput.value = s.name;
             dropdown.style.display = "none";
             _mostrarToast(`Portada de "${s.name || 'temporada'}" aplicada`, "#00c030");
         });
@@ -2292,7 +2290,12 @@ async function apiBuscarIgdbManual(anchorBtnId, modo, itemId) {
         dropdown = document.createElement("div");
         dropdown.id = dropdownId;
         dropdown.style.cssText = "display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;background:#141720;border:1px solid rgba(255,255,255,0.12);border-radius:10px;z-index:99999;max-height:260px;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,0.6)";
-        btn?.parentElement?.appendChild(dropdown);
+        // Anclar al contenedor COMPLETO del título (no al grupo de botones,
+        // que es angosto y en edición queda pegado al borde derecho del modal)
+        const anchorWrap = (modo === "edit" && itemId)
+            ? document.getElementById(`input-titulo-outer-${itemId}`)
+            : btn?.closest(".api-titulo-wrap");
+        (anchorWrap || btn?.parentElement)?.appendChild(dropdown);
     }
     dropdown.style.display = "none";
 

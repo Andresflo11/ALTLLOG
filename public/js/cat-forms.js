@@ -786,9 +786,9 @@ function activarEdicionEnModal(id) {
     document.getElementById("me-form-contenido").innerHTML = `
 
         ${sec("Información básica", "Título, estado y fecha")}
-                 <div style="grid-column:1/-1;position:relative">
+            <div id="input-titulo-outer-${id}" style="grid-column:1/-1;position:relative">
             <input type="text" id="input-titulo-${id}" value="${esc(item.titulo)}"
-                placeholder="Título" style="width:100%;box-sizing:border-box;padding-right:${tipo === "juegos" ? "175" : "140"}px">
+                placeholder="Título" style="width:100%;box-sizing:border-box;padding-right:${tipo === "juegos" ? "195" : "140"}px">
             <div style="position:absolute;right:6px;top:50%;transform:translateY(-50%);
                 display:flex;align-items:center;gap:0.4rem">
                 ${tipo === "juegos" ? `
