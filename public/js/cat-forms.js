@@ -387,7 +387,7 @@ function activarEdicionEnModal(id) {
                         const dlcRows = dlcs.map((d, i) => `
             <div id="dlc-row-${i}" style="display:flex;flex-direction:column;gap:0.4rem;padding:0.5rem 0;
                 border-bottom:1px solid var(--border)">
-                <div style="display:flex;gap:0.5rem;align-items:center;position:relative">
+                                <div style="display:flex;gap:0.5rem;align-items:center;position:relative">
                     <input type="text" id="dlc-nombre-${i}" value="${esc(d.nombre ?? "")}"
                         placeholder="Nombre del DLC" style="flex:1;min-width:0">
                     <button type="button" id="btn-api-dlc-${i}" onclick="apiBuscarDlcs(${i})"
@@ -398,6 +398,14 @@ function activarEdicionEnModal(id) {
                         onmouseover="this.style.background='${config.color}30'" onmouseout="this.style.background='${config.color}15'">
                         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
                         Buscar
+                    </button>
+                    <button type="button" id="btn-igdb-dlc-${i}" onclick="apiBuscarDlcsIgdb(${i})"
+                        title="Buscar en IGDB por categoría (DLC, expansión, actualización)"
+                        style="padding:0.3rem 0.5rem;border-radius:6px;border:1px solid #9146FF40;
+                        background:#9146FF15;color:#9146FF;cursor:pointer;flex-shrink:0;
+                        display:flex;align-items:center;transition:all 0.15s"
+                        onmouseover="this.style.background='#9146FF30'" onmouseout="this.style.background='#9146FF15'">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-7 10 7-10 7-10-7z"/><path d="M2 9v6l10 7 10-7V9"/></svg>
                     </button>
                     <div id="api-dlc-dropdown-${i}"
                         style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;
@@ -1265,7 +1273,7 @@ function agregarFilaDlc() {
         : config?.color;
     const c = colorBtn ?? "#7c5cfc";
 
-    div.innerHTML = `
+        div.innerHTML = `
         <div style="display:flex;gap:0.5rem;align-items:center;position:relative">
             <input type="text" id="dlc-nombre-${i}" placeholder="Nombre del DLC" style="flex:1;min-width:0">
             <button type="button" id="btn-api-dlc-${i}" onclick="apiBuscarDlcs(${i})"
@@ -1276,6 +1284,14 @@ function agregarFilaDlc() {
                 onmouseover="this.style.background='${c}30'" onmouseout="this.style.background='${c}15'">
                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
                 Buscar
+            </button>
+            <button type="button" id="btn-igdb-dlc-${i}" onclick="apiBuscarDlcsIgdb(${i})"
+                title="Buscar en IGDB por categoría (DLC, expansión, actualización)"
+                style="padding:0.3rem 0.5rem;border-radius:6px;border:1px solid #9146FF40;
+                background:#9146FF15;color:#9146FF;cursor:pointer;flex-shrink:0;
+                display:flex;align-items:center;transition:all 0.15s"
+                onmouseover="this.style.background='#9146FF30'" onmouseout="this.style.background='#9146FF15'">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-7 10 7-10 7-10-7z"/><path d="M2 9v6l10 7 10-7V9"/></svg>
             </button>
             <div id="api-dlc-dropdown-${i}"
                 style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;

@@ -2501,3 +2501,82 @@ function _cvMostrarIssues(idx, dropdown) {
     };
     setTimeout(() => document.addEventListener("click", cerrar, true), 0);
 }
+
+// ═══════════════════════════════════════════════════════════════
+// ── BÚSQUEDA DE DLCs EN IGDB (botón dedicado, por categoría) ─────
+// Reconoce DLC, Expansión, Expansión independiente y Actualización
+// directamente por la categoría real de IGDB — más preciso que la
+// relación genérica dlcs/expansions, y trae carátula.
+// ═══════════════════════════════════════════════════════════════
+
+async function apiBuscarDlcsIgdb(idx) {
+    const dropdown = document.getElementById(`api-dlc-dropdown-${idx}`);
+    const btn      = document.getElementById(`btn-igdb-dlc-${idx}`);
+    if (!dropdown) return;
+
+    const tituloJuego = _obtenerTituloFormActual();
+    if (!tituloJuego || tituloJuego.length < 2) {
+        _mostrarToast("Escribe primero el título del juego arriba", "#ef4444");
+        return;
+    }
+
+    if (btn) btn.disabled = true;
+    dropdown.style.display = "none";
+
+    try {
+        const r = await fetch(`/api/igdb/dlcs?titulo=${encodeURIComponent(tituloJuego)}`);
+        const d = await r.json();
+        if (btn) btn.disabled = false;
+
+        if (!d.results?.length) {
+            _mostrarToast("No se encontraron DLCs/expansiones en IGDB", "#ef4444");
+            return;
+        }
+
+        dropdown.innerHTML = d.results.map((item, i) => `
+            <div style="display:flex;align-items:center;gap:0.6rem;padding:0.55rem 0.85rem;cursor:pointer;
+                border-bottom:1px solid rgba(255,255,255,0.05)"
+                onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'"
+                data-igdb-dlc-idx="${i}">
+                ${item.imagen
+                    ? `<img src="${item.imagen}" style="width:28px;height:40px;object-fit:cover;border-radius:4px;flex-shrink:0">`
+                    : `<span style="width:28px;height:40px;border-radius:4px;background:#1b2030;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0">🎮</span>`}
+                <div style="flex:1;min-width:0">
+                    <div style="font-size:0.8rem;color:#f0f2f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.nombre}</div>
+                    <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:#6b7280">${item.tipo}${item.anio ? " · " + item.anio : ""}</div>
+                </div>
+            </div>`).join("");
+        dropdown.style.display = "block";
+
+        dropdown.querySelectorAll("[data-igdb-dlc-idx]").forEach(el => {
+            el.addEventListener("click", () => {
+                const item        = d.results[parseInt(el.dataset.igdbDlcIdx)];
+                const nombreInput = document.getElementById(`dlc-nombre-${idx}`);
+                const tipoSelect  = document.getElementById(`dlc-tipo-${idx}`);
+                const imagenInput = document.getElementById(`dlc-imagen-${idx}`);
+                const anioInput   = document.getElementById(`dlc-anio-${idx}`);
+                if (nombreInput && !nombreInput.value.trim()) nombreInput.value = item.nombre;
+                if (imagenInput && !imagenInput.value.trim() && item.imagen) imagenInput.value = item.imagen;
+                if (anioInput && !anioInput.value && item.anio) anioInput.value = item.anio;
+                if (tipoSelect && tipoSelect.selectedIndex === 0) {
+                    for (const opt of tipoSelect.options) {
+                        if (opt.value === item.tipo) { tipoSelect.value = item.tipo; break; }
+                    }
+                }
+                dropdown.style.display = "none";
+                _mostrarToast(`"${item.nombre}" aplicado a campos vacíos`, "#9146FF");
+            });
+        });
+
+        const cerrar = (e) => {
+            if (!dropdown.contains(e.target) && e.target?.id !== `btn-igdb-dlc-${idx}`) {
+                dropdown.style.display = "none";
+                document.removeEventListener("click", cerrar, true);
+            }
+        };
+        setTimeout(() => document.addEventListener("click", cerrar, true), 0);
+    } catch {
+        if (btn) btn.disabled = false;
+        _mostrarToast("Error al buscar en IGDB", "#ef4444");
+    }
+}

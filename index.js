@@ -735,6 +735,72 @@ limit 10;`;
     return { results, _fallback: 'igdb' };
 }
 
+app.get('/api/igdb/dlcs', async (req, res) => {
+    try {
+        const titulo = req.query.titulo;
+        if (!titulo) return res.json({ results: [] });
+
+        const token    = await getIgdbToken();
+        const clientId = process.env.TWITCH_CLIENT_ID;
+        const qEscaped = titulo.replace(/"/g, '\\"');
+
+        // "category" está deprecado en IGDB — el campo vigente es "game_type".
+        const camposAnidados = ['dlcs', 'expansions', 'standalone_expansions', 'expanded_games']
+            .map(campo => `${campo}.name,${campo}.cover.url,${campo}.first_release_date,${campo}.game_type`)
+            .join(',');
+
+        const bodyPrincipal = `search "${qEscaped}"; fields id,name,${camposAnidados}; limit 1;`;
+        const rPrincipal = await fetch('https://api.igdb.com/v4/games', {
+            method: 'POST',
+            headers: { 'Client-ID': clientId, 'Authorization': `Bearer ${token}`, 'Content-Type': 'text/plain' },
+            body: bodyPrincipal
+        });
+        if (!rPrincipal.ok) throw new Error(`IGDB falló: HTTP ${rPrincipal.status}`);
+        const juegos = await rPrincipal.json();
+        const juego  = juegos[0];
+        if (!juego) return res.json({ results: [] });
+
+        const tipoMap = { 1: 'DLC', 2: 'Expansión', 4: 'Expansión', 10: 'Actualización', 14: 'Actualización' };
+        const itemsAnidados = [
+            ...(juego.dlcs                  || []),
+            ...(juego.expansions            || []),
+            ...(juego.standalone_expansions || []),
+            ...(juego.expanded_games        || [])
+        ];
+
+        // Intento extra: actualizaciones (game_type=14) enlazadas por parent_game
+        // en sentido inverso — no siempre funciona, pero es gratis probarlo.
+        let itemsUpdates = [];
+        try {
+            const bodyUpdates = `fields name,cover.url,first_release_date,game_type;
+where parent_game = ${juego.id} & game_type = 14;
+limit 20;`;
+            const rUpdates = await fetch('https://api.igdb.com/v4/games', {
+                method: 'POST',
+                headers: { 'Client-ID': clientId, 'Authorization': `Bearer ${token}`, 'Content-Type': 'text/plain' },
+                body: bodyUpdates
+            });
+            if (rUpdates.ok) itemsUpdates = await rUpdates.json();
+        } catch (_) { /* si falla, seguimos solo con lo anidado */ }
+
+        // Combinar y evitar duplicados por id
+        const vistos  = new Set();
+        const results = [];
+        [...itemsAnidados, ...itemsUpdates].forEach(g => {
+            if (vistos.has(g.id)) return;
+            vistos.add(g.id);
+            results.push({
+                nombre: g.name,
+                imagen: g.cover?.url ? `https:${g.cover.url.replace('t_thumb', 't_cover_big_2x')}` : null,
+                tipo:   tipoMap[g.game_type] || 'DLC',
+                anio:   g.first_release_date ? new Date(g.first_release_date * 1000).getFullYear() : null
+            });
+        });
+
+        res.json({ results, _fuente: 'igdb' });
+    } catch (err) { res.json({ results: [] }); }
+});
+
 app.get('/api/rawg/dlcs', async (req, res) => {
     try {
         const titulo = req.query.titulo;
