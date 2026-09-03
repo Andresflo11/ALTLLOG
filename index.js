@@ -768,7 +768,7 @@ app.get('/api/igdb/dlcs', async (req, res) => {
             ...(juego.expanded_games        || [])
         ];
 
-        // Intento extra: actualizaciones (game_type=14) enlazadas por parent_game
+                // Intento extra: actualizaciones (game_type=14) enlazadas por parent_game
         // en sentido inverso — no siempre funciona, pero es gratis probarlo.
         let itemsUpdates = [];
         try {
@@ -782,6 +782,25 @@ limit 20;`;
             });
             if (rUpdates.ok) itemsUpdates = await rUpdates.json();
         } catch (_) { /* si falla, seguimos solo con lo anidado */ }
+
+        // Fallback: muchas "update" en IGDB NO tienen parent_game relleno.
+        // Si el intento por relación no trajo nada, buscamos por texto (nombre
+        // del juego) filtrando solo por game_type=14 — menos preciso, pero
+        // rescata updates que la relación inversa no puede encontrar.
+        if (!itemsUpdates.length) {
+            try {
+                const bodyUpdatesTexto = `search "${qEscaped}";
+fields name,cover.url,first_release_date,game_type,parent_game;
+where game_type = 14;
+limit 20;`;
+                const rUpdatesTexto = await fetch('https://api.igdb.com/v4/games', {
+                    method: 'POST',
+                    headers: { 'Client-ID': clientId, 'Authorization': `Bearer ${token}`, 'Content-Type': 'text/plain' },
+                    body: bodyUpdatesTexto
+                });
+                if (rUpdatesTexto.ok) itemsUpdates = await rUpdatesTexto.json();
+            } catch (_) { /* si también falla, nos quedamos sin updates */ }
+        }
 
         // Combinar y evitar duplicados por id
         const vistos  = new Set();
