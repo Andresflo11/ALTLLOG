@@ -167,9 +167,11 @@ const CONFIG = {
 // Texto de la valoración: 5 → "Me Encanta", 0 → "Evalúa"
 function valoracionLabel(v) {
     return {
-        5: "Me Encanta",
-        4: "Me gustó",
-        3: "Indiferente",
+        7: "Me Encanta",
+        6: "Me gustó",
+        5: "Algo bien",
+        4: "Indiferente",
+        3: "Algo mal",
         2: "No me gustó",
         1: "Pésimo",
         0: "Evalúa"
@@ -188,9 +190,11 @@ function claseLogros(valor) {
 // Color de la valoración: 5 → verde brillante, 1 → rojo
 function valoracionColor(v) {
     return {
-        5: "#00c853",
-        4: "#64dd17",
-        3: "#ffd600",
+        7: "#00c853",
+        6: "#64dd17",
+        5: "#a8d600",
+        4: "#ffd600",
+        3: "#ff9800",
         2: "#ff6d00",
         1: "#d50000",
         0: "#6b7280"

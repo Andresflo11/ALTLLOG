@@ -111,9 +111,11 @@ function buildFormModalCampos(t) {
 
     add(`<select name="valoracion" title="Tu valoración">
         <option value="0">Sin valorar</option>
-        <option value="5">Me Encanta</option>
-        <option value="4">Me gustó</option>
-        <option value="3">Indiferente</option>
+        <option value="7">Me Encanta</option>
+        <option value="6">Me gustó</option>
+        <option value="5">Algo bien</option>
+        <option value="4">Indiferente</option>
+        <option value="3">Algo mal</option>
         <option value="2">No me gustó</option>
         <option value="1">Pésimo</option>
     </select>`);

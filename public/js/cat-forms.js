@@ -38,9 +38,11 @@ form.setAttribute("autocomplete", "off");
     setTimeout(() => { initDatePickers(); wrapNumberInputs(); }, 0);
     add(`<input type="text" name="imagen" placeholder="URL imagen (opcional)">`);
     add(`<select name="valoracion">
-        <option value="5">Me Encanta</option>
-        <option value="4">Me gustó</option>
-        <option value="3">Indiferente</option>
+        <option value="7">Me Encanta</option>
+        <option value="6">Me gustó</option>
+        <option value="5">Algo bien</option>
+        <option value="4">Indiferente</option>
+        <option value="3">Algo mal</option>
         <option value="2">No me gustó</option>
         <option value="1">Pésimo</option>
         <option value="0">Sin valorar</option>
@@ -282,9 +284,9 @@ function activarEdicionEnModal(id) {
     const estadoOpts = config.estados
         .map(e => `<option value="${e}" ${e === item.estado ? "selected" : ""}>${e}</option>`)
         .join("");
-    const valOpts = [
-        [5,"Me Encanta"],[4,"Me gustó"],[3,"Indiferente"],
-        [2,"No me gustó"],[1,"Pésimo"],[0,"Sin valorar"]
+        const valOpts = [
+        [7,"Me Encanta"],[6,"Me gustó"],[5,"Algo bien"],[4,"Indiferente"],
+        [3,"Algo mal"],[2,"No me gustó"],[1,"Pésimo"],[0,"Sin valorar"]
     ].map(([v, l]) => `<option value="${v}" ${item.valoracion == v ? "selected" : ""}>${l}</option>`).join("");
 
     // Géneros
