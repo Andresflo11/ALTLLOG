@@ -303,15 +303,18 @@ function mostrar(lista) {
     }
 }
 
-// ── Renderizar agrupado por año ───────────────────────────
-// Se usa cuando el select de ordenar tiene "año-desc" o "año-asc"
-function mostrarPorAño(lista) {
-    const contenedor = document.getElementById("lista");
-    document.getElementById("showing-count").textContent =
-        `${lista.length} elemento${lista.length !== 1 ? "s" : ""}`;
+// ── Renderizar por año con tabs ───────────────────────────
+// Se usa cuando el select de ordenar tiene "año-desc" o "año-asc".
+// Muestra pestañas de año (como las de temporada en item.html) y
+// solo pinta el grid del año seleccionado, con paginación normal.
+function mostrarPorAño(lista, sortOverride) {
+    const sort     = sortOverride ?? document.getElementById("sort-select")?.value;
+    const wrapTabs = document.getElementById("año-tabs-wrap");
 
     if (!lista.length) {
-        contenedor.innerHTML = `
+        if (wrapTabs) wrapTabs.innerHTML = "";
+        document.getElementById("showing-count").textContent = "0 elementos";
+        document.getElementById("lista").innerHTML = `
             <div class="empty-state">
                 <div class="big-icon">${config.label?.split(" ")[0] ?? "📌"}</div>
                 <h3>Sin resultados</h3>
@@ -319,8 +322,6 @@ function mostrarPorAño(lista) {
             </div>`;
         return;
     }
-
-    const sort = document.getElementById("sort-select")?.value;
 
     // Agrupar items por año
     const grupos = {};
@@ -330,26 +331,38 @@ function mostrarPorAño(lista) {
         grupos[año].push(item);
     });
 
-    // Ordenar los grupos según dirección
+    // Ordenar las claves de año según dirección
     const claves = Object.keys(grupos).sort((a, b) => {
         if (a === "Sin fecha") return 1;
         if (b === "Sin fecha") return -1;
         return sort === "año-desc" ? b - a : a - b;
     });
 
-    contenedor.className = "";
-contenedor.innerHTML = claves.map(año => `
-    <div class="año-grupo">
-        <div class="año-separador">
-            <div class="año-linea"></div>
-            <span class="año-label">${año}</span>
-            <div class="año-linea"></div>
-            <span class="año-count">${grupos[año].length}</span>
-        </div>
-        <div class="${vistaActual === "list" ? "media-list" : "media-grid"}">
-            ${grupos[año].map((item, i) => vistaActual === "list" ? renderListItem(item, i) : renderCard(item, i)).join("")}
-        </div>
-    </div>`).join("");
+    // Si el año activo ya no existe en este conjunto filtrado, volver al primero
+    if (!filtroAño || !claves.includes(filtroAño)) {
+        filtroAño = claves[0];
+    }
+
+    // Renderizar las pestañas de año
+    if (wrapTabs) {
+        wrapTabs.innerHTML = `<div class="item-tabs" style="margin-bottom:0">${
+            claves.map(año => {
+                const activo = año === filtroAño;
+                return `<button class="item-tab ${activo ? "activo" : ""}"
+                    style="${activo ? `background:${config.color};border-color:${config.color};color:#000` : ""}"
+                    onclick="cambiarTabAño('${año}')">${año} <span style="opacity:0.6">(${grupos[año].length})</span></button>`;
+            }).join("")
+        }</div>`;
+    }
+
+    mostrar(grupos[filtroAño] ?? []);
+}
+
+// ── Cambiar de pestaña de año ──────────────────────────────
+function cambiarTabAño(año) {
+    filtroAño       = año;
+    catPaginaActual = 1;
+    aplicarOrden();
 }
 
 // ── Filtrar + ordenar + mostrar ───────────────────────────
@@ -376,8 +389,11 @@ function aplicarOrden(resetPagina = false) {
     else if (sort === "año-asc")     lista.sort((a, b) => extraerAñoItem(a) - extraerAñoItem(b));
 
     if (sort === "año-desc" || sort === "año-asc") {
-        mostrarPorAño(lista);
+        mostrarPorAño(lista, sort);
     } else {
+        const wrapTabs = document.getElementById("año-tabs-wrap");
+        if (wrapTabs) wrapTabs.innerHTML = "";
+        filtroAño = null;
         mostrar(lista);
     }
 }

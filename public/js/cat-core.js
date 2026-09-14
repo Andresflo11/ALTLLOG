@@ -21,6 +21,7 @@ let todosLosItemsGlobal = [];
 let filtroEstado      = null;
 let filtroEstadoSerie = null;
 let filtroValoracion  = null;
+let filtroAño         = null;
 let vistaActual  = "grid";
 let idAEliminar  = null;
 
