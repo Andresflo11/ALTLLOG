@@ -113,9 +113,9 @@ function buildFormModalCampos(t) {
         <option value="0">Sin valorar</option>
         <option value="7">Me Encanta</option>
         <option value="6">Me gustó</option>
-        <option value="5">Algo bien</option>
+        <option value="5">Está bien</option>
         <option value="4">Indiferente</option>
-        <option value="3">Algo mal</option>
+        <option value="3">Está mal</option>
         <option value="2">No me gustó</option>
         <option value="1">Pésimo</option>
     </select>`);
@@ -147,7 +147,7 @@ function buildFormModalCampos(t) {
         const sel = document.createElement("select");
         sel.name  = "estadoSerie";
         sel.title = "Estado de la obra";
-        ["En emisión","Finalizada","Temporada confirmada","Cancelada","Temporada sin confirmar","Publicación"]
+        ["En emisión","Finalizada","Temporada confirmada","Temporada sin confirmar","No se continúa","Cancelada","Publicación"]
             .forEach(e => {
                 const o = document.createElement("option");
                 o.value = e; o.textContent = e;

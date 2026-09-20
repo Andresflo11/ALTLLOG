@@ -48,7 +48,13 @@
 }
 @media (max-width: 680px) {
   .item-body { grid-template-columns: 1fr; padding: 1.25rem 1rem 3rem; }
-  .item-left-col { flex-direction: row; gap: 1.25rem; align-items: flex-start; }
+  .item-left-col {
+    flex-direction: row;
+    gap: 1.25rem;
+    align-items: flex-start;
+    position: static !important;
+    top: auto !important;
+  }
   .item-poster { width: 120px !important; flex-shrink: 0; }
   .item-left-meta { flex: 1; }
 }

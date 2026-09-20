@@ -499,7 +499,7 @@ function crearFiltros() {
         btnTodasVal.setAttribute("data-grupo", "val");
 
                 // Mostrar solo valoraciones que existen en los datos
-        const labels = { 7: "Me Encanta", 6: "Me gustó", 5: "Algo bien", 4: "Indiferente", 3: "Algo mal", 2: "No me gustó", 1: "Pésimo", 0: "Sin valorar" };
+        const labels = { 7: "Me Encanta", 6: "Me gustó", 5: "Está bien", 4: "Indiferente", 3: "Está mal", 2: "No me gustó", 1: "Pésimo", 0: "Sin valorar" };
         const colors = { 7: "#00c853", 6: "#64dd17", 5: "#a8d600", 4: "#ffd600", 3: "#ff9800", 2: "#ff6d00", 1: "#d50000", 0: "#6b7280" };
         [7, 6, 5, 4, 3, 2, 1, 0].forEach(v => {
             const cnt = dataOriginal.filter(i => i.valoracion === v).length;

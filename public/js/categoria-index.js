@@ -32,8 +32,8 @@ function getDefinicionFiltros() {
         defs.push({ id: "plataformas", label: CFG.usaPlataforma ? "Plataforma / Servicio" : "Formato", tipo: "chips-multi", opciones: CFG.plataformasOpciones });
     if (CFG.creadorLabel)
         defs.push({ id: "creador", label: CFG.creadorLabel, tipo: "texto", placeholder: `Buscar por ${CFG.creadorLabel.toLowerCase()}...` });
-    if (CFG.usaEstadoSerie)
-        defs.push({ id: "estadoSerie", label: "Estado de la obra", tipo: "chips-uno", opciones: ["En emisión","Finalizada","Temporada confirmada","Cancelada","Temporada sin confirmar","Publicación"] });
+        if (CFG.usaEstadoSerie)
+        defs.push({ id: "estadoSerie", label: "Estado de la obra", tipo: "chips-uno", opciones: ["En emisión","Finalizada","Temporada confirmada","Temporada sin confirmar","No se continúa","Cancelada","Publicación"] });
     return defs;
 }
 

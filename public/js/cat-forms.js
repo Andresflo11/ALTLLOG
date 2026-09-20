@@ -40,9 +40,9 @@ form.setAttribute("autocomplete", "off");
     add(`<select name="valoracion">
         <option value="7">Me Encanta</option>
         <option value="6">Me gustó</option>
-        <option value="5">Algo bien</option>
+        <option value="5">Está bien</option>
         <option value="4">Indiferente</option>
-        <option value="3">Algo mal</option>
+        <option value="3">Está mal</option>
         <option value="2">No me gustó</option>
         <option value="1">Pésimo</option>
         <option value="0">Sin valorar</option>
@@ -141,7 +141,7 @@ form.setAttribute("autocomplete", "off");
     if (config.usaEstadoSerie) {
         const sel = document.createElement("select");
         sel.name = "estadoSerie";
-        ["En emisión","Finalizada","Temporada confirmada","Cancelada","Temporada sin confirmar","Publicación"]
+        ["En emisión","Finalizada","Temporada confirmada","Temporada sin confirmar","No se continúa","Cancelada","Publicación"]
             .forEach(e => { const o = document.createElement("option"); o.value = e; o.textContent = e; sel.appendChild(o); });
         form.appendChild(sel);
     }
@@ -285,8 +285,8 @@ function activarEdicionEnModal(id) {
         .map(e => `<option value="${e}" ${e === item.estado ? "selected" : ""}>${e}</option>`)
         .join("");
         const valOpts = [
-        [7,"Me Encanta"],[6,"Me gustó"],[5,"Algo bien"],[4,"Indiferente"],
-        [3,"Algo mal"],[2,"No me gustó"],[1,"Pésimo"],[0,"Sin valorar"]
+        [7,"Me Encanta"],[6,"Me gustó"],[5,"Está bien"],[4,"Indiferente"],
+        [3,"Está mal"],[2,"No me gustó"],[1,"Pésimo"],[0,"Sin valorar"]
     ].map(([v, l]) => `<option value="${v}" ${item.valoracion == v ? "selected" : ""}>${l}</option>`).join("");
 
     // Géneros
@@ -373,7 +373,7 @@ function activarEdicionEnModal(id) {
     // Estado de la obra
     let estadoSerieHTML = "";
     if (config.usaEstadoSerie) {
-        const opts = ["En emisión","Finalizada","Temporada confirmada","Cancelada","Temporada sin confirmar","Publicación"]
+        const opts = ["En emisión","Finalizada","Temporada confirmada","Temporada sin confirmar","No se continúa","Cancelada","Publicación"]
             .map(e => `<option value="${e}" ${e === item.estadoSerie ? "selected" : ""}>${e}</option>`).join("");
         estadoSerieHTML = `<div>
             ${lbl("Estado de la obra")}

@@ -169,9 +169,9 @@ function valoracionLabel(v) {
     return {
         7: "Me Encanta",
         6: "Me gustó",
-        5: "Algo bien",
+        5: "Está bien",
         4: "Indiferente",
-        3: "Algo mal",
+        3: "Está mal",
         2: "No me gustó",
         1: "Pésimo",
         0: "Evalúa"
