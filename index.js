@@ -1491,7 +1491,7 @@ app.get('/wrapped', (req, res) => {
 // ── Arrancar servidor ─────────────────────────────────────
 initDB().then(() => {
     app.listen(PORT, () => {
-        console.log(`\n🚀 NEXUS corriendo en http://localhost:${PORT}`);
+        console.log(`\n🚀 ALTLLOG corriendo en http://localhost:${PORT}`);
     });
 }).catch(err => {
     console.error('Error al inicializar la BD:', err);
