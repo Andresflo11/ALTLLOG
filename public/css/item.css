@@ -170,7 +170,7 @@
   border: 1px solid var(--border2);
   font-family: 'JetBrains Mono', monospace; font-size: 0.63rem; color: var(--muted);
 }
-.item-tag-anio  { color: var(--accent); border-color: rgba(232,255,71,0.35); background: rgba(232,255,71,0.08); }
+.item-tag-anio  { color: var(--accent); border-color: rgba(63,240,224,0.35); background: rgba(63,240,224,0.08); }
 .item-tag-serie { color: #4ade80; border-color: rgba(74,222,128,0.3); background: rgba(74,222,128,0.07); }
 .item-tag-duracion { background: var(--surface2); }
 

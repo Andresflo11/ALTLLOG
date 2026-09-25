@@ -1004,7 +1004,7 @@ function _fillCamposComunes(data, formId, tipo, soloVacios = false) {
             // Buscar el contenedor de chips — puede estar en el form-modal o en el form inline
             const chipsContainer = document.getElementById("generos-chips");
             if (!chipsContainer) return;
-            const color = CONFIG[tipo]?.color || "#e8ff47";
+            const color = CONFIG[tipo]?.color || "#3ff0e0";
 
             // Primero deseleccionar todos
             chipsContainer.querySelectorAll(".genero-chip").forEach(chip => {
@@ -1253,7 +1253,7 @@ function apiSearchInyectarEnCatForm(tipo) {
 }
 
 // ── Toast de confirmación ─────────────────────────────────────
-function _mostrarToast(msg, color = "#e8ff47") {
+function _mostrarToast(msg, color = "#3ff0e0") {
     const prev = document.getElementById("api-toast");
     if (prev) prev.remove();
 

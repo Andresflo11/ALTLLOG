@@ -198,11 +198,11 @@
 
 /* Tags con colores específicos */
 .me-tag-fecha      { background: rgba(255,255,255,0.04); border-color: var(--border); color: var(--muted); }
-.me-tag-plataforma { background: rgba(232,255,71,0.07);  border-color: rgba(232,255,71,0.2); color: var(--accent); font-weight: 500; }
+.me-tag-plataforma { background: rgba(63,240,224,0.07);  border-color: rgba(63,240,224,0.2); color: var(--accent); font-weight: 500; }
 .me-tag-estado     { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12); color: var(--text); }
 .me-tag-serie { background: rgba(148,163,184,0.08); border-color: rgba(148,163,184,0.2); color: #94a3b8; }
 .me-tag-logros-todos    { background: rgba(100,221,23,0.08);  border: 1px solid rgba(100,221,23,0.25);  color: #64dd17; }
-.me-tag-logros-algunos  { background: rgba(232,255,71,0.07);  border: 1px solid rgba(232,255,71,0.2);   color: var(--accent); }
+.me-tag-logros-algunos  { background: rgba(63,240,224,0.07);  border: 1px solid rgba(63,240,224,0.2);   color: var(--accent); }
 .me-tag-logros-proceso  { background: rgba(255,107,53,0.08);  border: 1px solid rgba(255,107,53,0.25);  color: #ff6b35; }
 .me-tag-logros-sin      { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); color: #9ca3af; }
 .me-tag-logros-ninguno  { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);  color: #6b7280; }

@@ -55,7 +55,7 @@
 }
 
 .form-grid input:focus,
-.form-grid select:focus { border-color: rgba(232, 255, 71, 0.35); }
+.form-grid select:focus { border-color: rgba(63, 240, 224, 0.35); }
 
 .form-grid select option { background: var(--surface2); }
 
@@ -120,7 +120,7 @@
 #modal-contenido input:focus,
 #modal-contenido select:focus,
 #me-form-contenido input:focus,
-#me-form-contenido select:focus { border-color: rgba(232, 255, 71, 0.35); }
+#me-form-contenido select:focus { border-color: rgba(63, 240, 224, 0.35); }
 
 #modal-contenido select option,
 #me-form-contenido select option { background: var(--surface2); }
@@ -160,7 +160,7 @@
 }
 
 .search-wrap input[type="search"]:focus {
-  border-color: rgba(232, 255, 71, 0.35);
+  border-color: rgba(63, 240, 224, 0.35);
   width: 720px;
 }
 
@@ -168,7 +168,7 @@
 
 .search-wrap input[type="search"].expandido {
     width: 720px;
-    border-color: rgba(232, 255, 71, 0.35);
+    border-color: rgba(63, 240, 224, 0.35);
 }
 
 #filtroBusqueda-texto {
@@ -385,7 +385,7 @@ input[type="number"] {
 }
 
 .num-btn:hover {
-  background: rgba(232, 255, 71, 0.08);
+  background: rgba(63, 240, 224, 0.08);
   color: var(--accent);
 }
 

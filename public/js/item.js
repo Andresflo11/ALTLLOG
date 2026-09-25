@@ -54,7 +54,7 @@ async function cargarItem() {
 
 function renderItem() {
   const color = cfg.color ?? "#888";
-  document.title = `NEXUS — ${item.titulo}`;
+  document.title = `ALTLLOG — ${item.titulo}`;
 
   // Fondo blur de fondo de página
   const bg = document.getElementById("item-bg");

@@ -7,7 +7,7 @@ const TIPO   = params.get("tipo") || "juegos";
 const CFG    = CONFIG[TIPO] || {};
 
 document.documentElement.style.setProperty("--cat-color", CFG.color || "var(--accent)");
-document.title = `NEXUS — ${CFG.label?.slice(2) || TIPO}`;
+document.title = `ALTLLOG — ${CFG.label?.slice(2) || TIPO}`;
 
 let todosItems   = [];
 let dashIds      = new Set();

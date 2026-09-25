@@ -101,7 +101,7 @@ body::before {
 }
 
 .search-filtro-opt:hover  { background: var(--surface2); color: var(--text); }
-.search-filtro-opt.activo { background: rgba(232,255,71,0.08); color: var(--accent); }
+.search-filtro-opt.activo { background: rgba(63,240,224,0.08); color: var(--accent); }
 
 .fmc-cat-btn {
     display: inline-flex;
