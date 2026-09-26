@@ -23,7 +23,8 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // ── Base de datos ───────────────────────────────────
 const db = createClient({
-    url:      'file:database.db',
+    url:       process.env.TURSO_DATABASE_URL || 'file:database.db',
+    authToken: process.env.TURSO_AUTH_TOKEN || undefined,
 });
 
 async function dbRun(sql, args = []) { return db.execute({ sql, args }); }
