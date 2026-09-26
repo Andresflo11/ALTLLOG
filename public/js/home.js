@@ -81,7 +81,7 @@ function renderHomeCategories(items, homeDashIds = new Set(), _u = null, mostrar
         const card = document.createElement("div");
         card.className = "home-item-card";
         card.style.position = "relative";
-        card.onclick = () => window.location.href = `/pages/item.html?id=${it.id}`;
+        card.onclick = () => window.location.href = urlItem(it);
         const posterHTML = it.imagen
           ? `<img src="${it.imagen}" alt="${it.titulo}" loading="lazy"/>`
           : cfg.label.split(' ')[0];

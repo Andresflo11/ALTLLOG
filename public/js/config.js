@@ -247,3 +247,17 @@ function normalizarPlataformas(val) {
     if (typeof val === "string") return [val];
     return [];
 }
+
+// Convierte un título en slug URL-friendly: "The Legend of Zelda" → "the-legend-of-zelda"
+function slugify(str) {
+    return String(str ?? "")
+        .toLowerCase()
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)/g, "");
+}
+
+// Construye la URL amigable de un item: { id, tipo, titulo } → /juegos/123-titulo
+function urlItem(item) {
+    return `/${item.tipo}/${item.id}-${slugify(item.titulo)}`;
+}

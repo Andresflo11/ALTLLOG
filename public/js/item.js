@@ -25,8 +25,9 @@ const PLAT_COLORS = {
 };
 function platColor(n) { return PLAT_COLORS[n] ?? "#6b7280"; }
 
-const params    = new URLSearchParams(window.location.search);
-const itemId    = parseInt(params.get("id"));
+const params    = new URLSearchParams(window.location.search); // sigue sirviendo para ?temporada, ?tomo, ?origen
+const slugPath  = window.location.pathname.split("/").filter(Boolean); // [tipo, "123-titulo"]
+const itemId    = parseInt(slugPath[1]); // parseInt lee los dígitos iniciales, ignora el resto del slug
 let   item      = null;
 let   cfg       = null;
 let tabActual = 0;

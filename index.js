@@ -199,6 +199,19 @@ app.get('/wrapped', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'pages', 'wrapped.html'));
 });
 
+// ── Rutas amigables: /juegos, /juegos/123-titulo-del-item ──
+const TIPOS_CATEGORIA = ["juegos","peliculas","series","animes","mangas","comics","libros"];
+
+app.get('/:tipo', (req, res, next) => {
+    if (!TIPOS_CATEGORIA.includes(req.params.tipo)) return next();
+    res.sendFile(path.join(__dirname, 'public', 'pages', 'categoria-index.html'));
+});
+
+app.get('/:tipo/:slug', (req, res, next) => {
+    if (!TIPOS_CATEGORIA.includes(req.params.tipo)) return next();
+    res.sendFile(path.join(__dirname, 'public', 'pages', 'item.html'));
+});
+
 // ── API: GET items por lista de IDs (relacionados) ────────
 // ⚠️ Esta ruta va ANTES de /items/:tipo para que no la capture
 app.get('/items/bulk/:ids', async (req, res) => {

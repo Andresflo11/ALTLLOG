@@ -2,8 +2,7 @@
 // ║  categoria-index.js — Vista explorador de categoría     ║
 // ╚══════════════════════════════════════════════════════════╝
 
-const params = new URLSearchParams(location.search);
-const TIPO   = params.get("tipo") || "juegos";
+const TIPO = location.pathname.split("/").filter(Boolean)[0] || "juegos";
 const CFG    = CONFIG[TIPO] || {};
 
 document.documentElement.style.setProperty("--cat-color", CFG.color || "var(--accent)");
@@ -245,7 +244,7 @@ function renderizarGrid() {
         card.onclick = () => {
             const origen = encodeURIComponent(window.location.pathname + window.location.search);
             sessionStorage.setItem("nexus_item_origen", decodeURIComponent(origen));
-            window.location.href = `/pages/item.html?id=${it.id}&origen=${origen}`;
+            window.location.href = `${urlItem(it)}?origen=${origen}`;
         };
 
         const posterHTML = it.imagen
