@@ -346,7 +346,8 @@ window.addEventListener("hashchange", () => {
     }
 });
 
-window.addEventListener("pageshow", () => {
+window.addEventListener("pageshow", (e) => {
+    if (!e.persisted) return; // ya se cargó por DOMContentLoaded — evita el doble render
     aplicarPermisos();
     const lista = document.getElementById("lista");
     if (lista) lista.innerHTML = "";

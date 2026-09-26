@@ -334,5 +334,7 @@ document.getElementById("ci-orden").addEventListener("change", e => {
     paginaActual = 1; renderizarGrid();
 });
 
-window.addEventListener("pageshow", () => cargar());
+window.addEventListener("pageshow", (e) => {
+    if (e.persisted) cargar(); // solo recargar al volver del historial (bfcache)
+});
 cargar();
