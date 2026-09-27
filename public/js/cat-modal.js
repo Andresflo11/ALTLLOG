@@ -209,11 +209,10 @@ function abrirModalExpandido(id) {
     meDlcPosterOriginal = null;
     meDlcTituloOriginal = null;
     meAsegurarBotonVolverDlc();
-    const btnIrItem = document.getElementById("btn-ir-item");
+        const btnIrItem = document.getElementById("btn-ir-item");
     if (btnIrItem) {
-        const paginaActual = window.location.pathname.split("/").pop() || "index.html";
         const origen = encodeURIComponent(window.location.pathname + window.location.search);
-        btnIrItem.href = `/pages/item.html?id=${item.id}&origen=${origen}`;
+        btnIrItem.href = `${urlItem(item)}?origen=${origen}`;
         btnIrItem.removeAttribute("target"); // nunca abrir en pestaña nueva
     }
 
