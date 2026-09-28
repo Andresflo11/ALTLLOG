@@ -425,7 +425,7 @@ function vistaGeneral(d) {
             const cfg   = CONFIG[it.tipo] ?? {};
             const color = cfg.color ?? "#888";
             return `
-            <div class="wrapped-top-item" onclick="window.location.href='/pages/item.html?id=${it.id}'" style="--hc:${color}">
+            <div class="wrapped-top-item" onclick="window.location.href='${urlItem(it)}'" style="--hc:${color}">
                 <div class="wrapped-top-num" style="color:${i===0?'var(--accent)':'var(--muted)'}">${i+1}</div>
                 <div class="wrapped-top-poster">${it.imagen ? `<img src="${it.imagen}" alt="">` : tipoEmoji(it.tipo)}</div>
                 <div class="wrapped-top-info">
@@ -479,7 +479,7 @@ function vistaGeneral(d) {
             if (!item) return `<div class="wrapped-destac-item" style="opacity:0.3;cursor:default"><div><div class="wrapped-destac-sublabel">${sublabel}</div><div style="color:var(--muted);font-size:0.8rem">Sin datos</div></div></div>`;
             const color = CONFIG[item.tipo]?.color ?? "#888";
             return `
-            <div class="wrapped-destac-item" onclick="window.location.href='/pages/item.html?id=${item.id}'" style="border-color:${color}30">
+            <div class="wrapped-destac-item" onclick="window.location.href='${urlItem(item)}'" style="border-color:${color}30">
                 <div class="wrapped-destac-poster">${item.imagen ? `<img src="${item.imagen}" alt="">` : tipoEmoji(item.tipo)}</div>
                 <div>
                     <div class="wrapped-destac-sublabel">${sublabel}</div>
@@ -563,7 +563,7 @@ function vistaCategorias(d) {
     const topCat = d.topPorCategoria?.[tipo] ?? [];
     if (topCat.length) {
         const items = topCat.map((it, i) => `
-            <div class="wrapped-top-item" onclick="window.location.href='/pages/item.html?id=${it.id}'">
+            <div class="wrapped-top-item" onclick="window.location.href='${urlItem({ id: it.id, tipo, titulo: it.titulo })}'">
                 <div class="wrapped-top-num" style="color:${i===0?color:'var(--muted)'}">${i+1}</div>
                 <div class="wrapped-top-poster">${it.imagen ? `<img src="${it.imagen}" alt="">` : tipoEmoji(tipo)}</div>
                 <div class="wrapped-top-info">

@@ -49,7 +49,7 @@ function renderHomeCategories(items, homeDashIds = new Set(), _u = null, mostrar
     bloque.innerHTML = `
       <div class="home-cat-titulo" style="--cat-color:${cfg.color}">
         ${svgIcon}
-        <a href="/pages/categoria-index.html?tipo=${tipo}">${cfg.label.slice(2).toUpperCase()}</a>
+        <a href="/${tipo}">${cfg.label.slice(2).toUpperCase()}</a>
       </div>
       ${lista.length === 0
         ? `<div class="home-cat-empty">Sin elementos todavía — <a href="#" onclick="abrirFormModal()" style="color:var(--accent);text-decoration:none">añadir</a></div>`

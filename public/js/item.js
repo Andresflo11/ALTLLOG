@@ -69,10 +69,15 @@ function renderItem() {
       sessionStorage.setItem("nexus_item_origen", decodeURIComponent(origenParam));
   } else {
       // Fallback: usar referrer
-  const referrer = document.referrer;
-      if (referrer.includes("categoria.html") || referrer.includes("categoria-index.html") || referrer.includes("dashboard.html")) {
+      const referrer = document.referrer;
+      let referrerPath = "";
+      try { referrerPath = new URL(referrer, window.location.origin).pathname; } catch { referrerPath = ""; }
+      const segsRef             = referrerPath.split("/").filter(Boolean);
+      const esCategoriaIndexRef = segsRef.length === 1 && CONFIG[segsRef[0]];
+      const esItemRef           = segsRef.length === 2 && CONFIG[segsRef[0]];
+      if (referrer.includes("categoria.html") || referrer.includes("dashboard.html") || esCategoriaIndexRef) {
           sessionStorage.setItem("nexus_item_origen", referrer);
-      } else if (!referrer.includes("item.html")) {
+      } else if (!esItemRef) {
           sessionStorage.removeItem("nexus_item_origen");
       }
   }
@@ -367,7 +372,7 @@ function construirSegmentosSaga(items, modo) {
                     : t.tipo === "ona"      ? `ONA ${t.numero}`
                     : `Temp ${t.numero}`;
         segmentos.push({
-          itemId: it.id, tipo: it.tipo,
+          itemId: it.id, tipo: it.tipo, titulo: it.titulo,
           imagen: t.imagen || it.imagen || null,
           label, anio: t.anio ?? null,
           inicio: ini, fin: fin,
@@ -383,7 +388,7 @@ function construirSegmentosSaga(items, modo) {
         const ini = t[campoIni], fin = t[campoFin];
         if (ini == null || fin == null) return;
         segmentos.push({
-          itemId: it.id, tipo: it.tipo,
+          itemId: it.id, tipo: it.tipo, titulo: it.titulo,
           imagen: t.imagen || it.imagen || null,
           label: `${tomoLabel} ${t.numero}`, anio: t.anio ?? null,
           inicio: ini, fin: fin,
@@ -395,7 +400,7 @@ function construirSegmentosSaga(items, modo) {
       const ini = it[campoIni], fin = it[campoFin];
       if (ini == null || fin == null) return;
       segmentos.push({
-        itemId: it.id, tipo: it.tipo,
+        itemId: it.id, tipo: it.tipo, titulo: it.titulo,
         imagen: it.imagen || null,
         label: cfg2.label?.slice(2)?.trim() ?? it.tipo, anio: it.anio ?? null,
         inicio: ini, fin: fin,
@@ -472,9 +477,10 @@ function renderLineaTiempoSaga(items, color) {
           : lineY + 20 + nivel * LANE_H;
       const conectorTop    = arriba ? posterTop + 104 : lineY + 4;
       const conectorAltura = arriba ? Math.max(lineY - conectorTop, 4) : Math.max(posterTop - conectorTop, 4);
-      const url = s.seccionTipo === "temporada" ? `/pages/item.html?id=${s.itemId}&temporada=${s.seccionIdx + 1}`
-                : s.seccionTipo === "tomo"       ? `/pages/item.html?id=${s.itemId}&tomo=${s.seccionIdx + 1}`
-                : `/pages/item.html?id=${s.itemId}`;
+      const urlBase = urlItem({ id: s.itemId, tipo: s.tipo, titulo: s.titulo });
+      const url = s.seccionTipo === "temporada" ? `${urlBase}?temporada=${s.seccionIdx + 1}`
+                : s.seccionTipo === "tomo"       ? `${urlBase}?tomo=${s.seccionIdx + 1}`
+                : urlBase;
       return `
       <div class="saga-tl-barra" style="left:${left}%;width:${width}%;top:${lineY - 2}px;background:${colorFila}"></div>
       <div class="saga-tl-connector" style="left:${left}%;top:${conectorTop}px;height:${conectorAltura}px"></div>
@@ -739,7 +745,7 @@ function buildSeccionRelacionados(color) {
       wrap.innerHTML = rels.map(r => {
         const c2 = CONFIG[r.tipo], col2 = c2?.color??"#888";
         return `<div class="item-rel-card" style="--rel-color:${col2}"
-          onclick="window.location.href='/pages/item.html?id=${r.id}'">
+          onclick="window.location.href='${urlItem(r)}'">
           <div class="item-rel-poster">
             ${r.imagen?`<img src="${esc(r.imagen)}" alt="">`:`<div class="item-rel-poster-ph">${c2?.label.split(" ")[0]??"?"}</div>`}
             <div class="item-rel-bar"></div>

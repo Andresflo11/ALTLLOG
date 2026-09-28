@@ -215,7 +215,7 @@ buscador.addEventListener("input", function () {
                     buscador.value = "";
                     const esIndex = window.location.pathname === "/" || window.location.pathname.endsWith("index.html");
                     if (esIndex) {
-                        window.location.href = `/pages/item.html?id=${item.id}`;
+                        window.location.href = urlItem(item);
                         return;
                     }
                     const tipoActual = new URLSearchParams(window.location.search).get("tipo");

@@ -490,7 +490,7 @@ const pctGlobal = capMax > 0 ? Math.min(100, Math.round((capActual / capMax) * 1
                     const html = rels.map(r => {
                     const cfg2 = CONFIG[r.tipo];
                     return `<div style="display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:10px;transition:border-color 0.2s,transform 0.15s;overflow:hidden;cursor:pointer"
-                        onclick="window.location.href='/pages/item.html?id=${r.id}'"
+                        onclick="window.location.href='${urlItem(r)}'"
                         onmouseover="this.style.borderColor='${cfg2?.color ?? color}';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform=''">
                         ${r.imagen
                             ? `<img src="${r.imagen}" style="width:100%;aspect-ratio:2/3;object-fit:cover;display:block">`
