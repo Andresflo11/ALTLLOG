@@ -198,6 +198,9 @@ app.get('/categoria', (req, res) => {
 app.get('/wrapped', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'pages', 'wrapped.html'));
 });
+app.get('/dashboard', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
+});
 
 // ── Rutas amigables: /juegos, /juegos/123-titulo-del-item ──
 const TIPOS_CATEGORIA = ["juegos","peliculas","series","animes","mangas","comics","libros"];

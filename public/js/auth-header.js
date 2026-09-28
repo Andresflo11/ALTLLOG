@@ -310,7 +310,7 @@ window.addEventListener("storage", (e) => {
 });
 
 (function() {
-    const paginasProtegidas = ["/dashboard.html", "/pages/categoria.html", "/pages/item.html"];
+    const paginasProtegidas = ["/dashboard", "/pages/categoria.html", "/pages/item.html"];
     const esProtegida = paginasProtegidas.some(p => window.location.pathname.startsWith(p));
     if (!esProtegida) return;
 

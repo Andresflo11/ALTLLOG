@@ -193,7 +193,7 @@ function renderColumnaIzquierda(color) {
         wrap.innerHTML = `<div style="padding:0.65rem 1rem;background:#22c55e0d;border:1px solid #22c55e35;border-radius:12px;color:#22c55e;font-size:0.8rem;display:flex;align-items:center;gap:0.5rem">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
             Ya en tu dashboard</div>`;
-        wrap.insertAdjacentElement("afterend", _crearBtnVerDashboard(color, `/dashboard.html?abrirItem=${item.id}`, "Ver en mi Dashboard"));
+        wrap.insertAdjacentElement("afterend", _crearBtnVerDashboard(color, `/dashboard?abrirItem=${item.id}`, "Ver en mi Dashboard"));
       }
     }).catch(() => {});
   }
@@ -777,7 +777,7 @@ async function agregarAlDashboard() {
         // Mostrar el botón "Ver en mi Dashboard" al instante, sin recargar
         if (!document.getElementById("item-btn-ver-dashboard")) {
           const c = cfg.color ?? "#888";
-          wrap.insertAdjacentElement("afterend", _crearBtnVerDashboard(c, `/dashboard.html?abrirItem=${item.id}`, "Ver en mi Dashboard"));
+          wrap.insertAdjacentElement("afterend", _crearBtnVerDashboard(c, `/dashboard?abrirItem=${item.id}`, "Ver en mi Dashboard"));
         }
       }
     }
