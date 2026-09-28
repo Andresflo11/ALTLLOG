@@ -211,7 +211,10 @@ function abrirModalExpandido(id) {
     meAsegurarBotonVolverDlc();
         const btnIrItem = document.getElementById("btn-ir-item");
     if (btnIrItem) {
-        const origen = encodeURIComponent(window.location.pathname + window.location.search);
+        const urlVuelta = new URL(window.location.pathname + window.location.search, window.location.origin);
+        if (window.location.pathname.startsWith("/categoria/")) urlVuelta.searchParams.set("abrirId", item.id);
+        else if (window.location.pathname === "/dashboard")      urlVuelta.searchParams.set("abrirItem", item.id);
+        const origen = encodeURIComponent(urlVuelta.pathname + urlVuelta.search);
         btnIrItem.href = `${urlItem(item)}?origen=${origen}`;
         btnIrItem.removeAttribute("target"); // nunca abrir en pestaña nueva
     }

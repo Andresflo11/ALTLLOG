@@ -175,7 +175,7 @@ function renderColumnaIzquierda(color) {
   const _u = (() => { try { return JSON.parse(localStorage.getItem("nexus_user")) || JSON.parse(sessionStorage.getItem("nexus_user")); } catch { return null; } })();
   if (_u && _u.rol === "admin") {
     // Admin → lleva a categoria.html y abre el modal expandido directamente
-    const urlAdmin = `/pages/categoria.html?tipo=${item.tipo}&abrirId=${item.id}`;
+    const urlAdmin = `/categoria/${item.tipo}?abrirId=${item.id}`;
     col.appendChild(_crearBtnVerDashboard(color, urlAdmin, "Editar en categoría"));
   } else if (_u) {
     const wrap = document.createElement("div");

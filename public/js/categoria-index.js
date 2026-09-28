@@ -241,9 +241,12 @@ function renderizarGrid() {
         const card = document.createElement("div");
         card.className = "ci-card";
         card.style.animationDelay = `${Math.min(i, 12) * 30}ms`;
+        card.id = `ci-card-${it.id}`;
         card.onclick = () => {
             const origen = encodeURIComponent(window.location.pathname + window.location.search);
             sessionStorage.setItem("nexus_item_origen", decodeURIComponent(origen));
+            sessionStorage.setItem(`nexus_ci_pagina_${TIPO}`, paginaActual);
+            sessionStorage.setItem(`nexus_ci_item_${TIPO}`, it.id);
             window.location.href = `${urlItem(it)}?origen=${origen}`;
         };
 
@@ -319,7 +322,26 @@ async function cargar() {
         }
         document.getElementById("ci-titulo").textContent = (CFG.label || TIPO).slice(2).toUpperCase();
         renderizarSidebar();
+
+        const pagGuardada = sessionStorage.getItem(`nexus_ci_pagina_${TIPO}`);
+        if (pagGuardada) paginaActual = parseInt(pagGuardada) || 1;
+
         renderizarGrid();
+
+        const idGuardado = sessionStorage.getItem(`nexus_ci_item_${TIPO}`);
+        if (idGuardado) {
+            sessionStorage.removeItem(`nexus_ci_pagina_${TIPO}`);
+            sessionStorage.removeItem(`nexus_ci_item_${TIPO}`);
+            setTimeout(() => {
+                const card = document.getElementById(`ci-card-${idGuardado}`);
+                if (card) {
+                    card.scrollIntoView({ behavior: "smooth", block: "center" });
+                    card.style.outline = `2px solid var(--cat-color)`;
+                    card.style.outlineOffset = "3px";
+                    setTimeout(() => { card.style.outline = ""; card.style.outlineOffset = ""; }, 2000);
+                }
+            }, 150);
+        }
     } catch(e) { console.error(e); }
 }
 

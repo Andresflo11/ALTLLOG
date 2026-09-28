@@ -250,7 +250,7 @@ buscador.addEventListener("input", function () {
                             }
                         }
                     } else {
-                        window.location.href = `/pages/categoria.html?tipo=${item.tipo}&buscarId=${item.id}`;
+                        window.location.href = `/categoria/${item.tipo}?buscarId=${item.id}`;
                     }
                 });
 

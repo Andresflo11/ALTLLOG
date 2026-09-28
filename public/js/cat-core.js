@@ -3,7 +3,7 @@
 // ╚══════════════════════════════════════════════════════════╝
 
 const params = new URLSearchParams(window.location.search);
-const tipo   = params.get("tipo");
+const tipo   = window.location.pathname.split("/").filter(Boolean)[1] ?? params.get("tipo");
 const config = CONFIG[tipo];
 
 if (!tipo || !config) {
@@ -30,7 +30,7 @@ document.getElementById("titulo-categoria").textContent =
 
 document.querySelectorAll(".platform-btn").forEach(btn => {
     const href = btn.getAttribute("href") ?? "";
-    btn.classList.toggle("active", href.includes(`tipo=${tipo}`));
+    btn.classList.toggle("active", href === `/categoria/${tipo}`);
 });
 
 async function cargarItems() {

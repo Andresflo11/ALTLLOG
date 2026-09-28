@@ -113,7 +113,7 @@ function renderStats(items) {
         const lista = items.filter(i => i.tipo === tipo);
         const comp  = lista.filter(i => cfg.estadosCompletados?.includes(i.estado)).length;
         const a = document.createElement("a");
-        a.href      = `/pages/categoria.html?tipo=${tipo}`;
+        a.href      = `/categoria/${tipo}`;
         a.className = `stat-card d${Math.min(idx + 1, 6)}`;
         a.style.borderColor = `${cfg.color}30`;
         a.innerHTML = `
