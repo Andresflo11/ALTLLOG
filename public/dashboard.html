@@ -18,6 +18,10 @@
 </script>
 <header>
   <div class="logo"><a href="/" style="text-decoration:none;color:inherit">ALTLLOG<span>.</span></a></div>
+  <button class="sidebar-movil-btn" onclick="toggleSidebarMovil()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+    Categorías
+  </button>
   <div class="header-stats">
     <div class="header-stat"><strong id="total-count">0</strong>ELEMENTOS</div>
     <div class="header-stat"><strong id="categorias-count">0</strong>CATEGORÍAS</div>
@@ -87,6 +91,7 @@
 
 <div class="layout">
   <aside>
+    <button class="sidebar-movil-cerrar" onclick="cerrarSidebarMovil()">✕ Cerrar</button>
     <div class="section-label">Ordenar</div>
     <select id="sort-index" onchange="ordenarDashboard()" style="width:100%;padding:0.5rem 0.75rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.8rem;outline:none;">
       <option value="reciente">Más reciente</option>
@@ -263,6 +268,7 @@
 </div>
 <script src="/js/datePicker.js"></script>
 <script src="/js/config.js"></script>
+<script src="/js/sidebar-movil.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2"></script>
 <script src="/js/busquedaGlobal.js"></script>
 <script src="/js/cat-forms.js"></script>
