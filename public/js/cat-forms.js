@@ -463,6 +463,9 @@ function activarEdicionEnModal(id) {
                     </select>
                     <span style="font-family:'JetBrains Mono',monospace;font-size:0.62rem;
                         color:var(--muted);white-space:nowrap">Nº ${i + 1}</span>
+                    <input type="number" id="temp-parte-${i}" value="${t.parte ?? ""}" placeholder="Parte" min="2"
+                        title="Rellena solo si es la 2ª parte (o posterior) de esta misma temporada"
+                        style="width:64px;font-size:0.75rem">
                     <div style="flex:1"></div>
                                         <button type="button" onclick="eliminarFilaTemporada(${i})"
                         style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
@@ -1582,7 +1585,7 @@ function agregarFilaTemporada(modo) {
         display:flex;flex-direction:column;gap:0.5rem`;
 
     div.innerHTML = `
-        <!-- Fila 1: tipo + número + botón eliminar -->
+        <!-- Fila 1: tipo + número + parte + botón eliminar -->
         <div style="display:flex;align-items:center;gap:0.5rem">
             <select id="temp-tipo-${i}" style="flex-shrink:0;width:110px;font-size:0.8rem"
                 onchange="_actualizarLabelImagenTemporada(${i}, this.value)">
@@ -1594,6 +1597,9 @@ function agregarFilaTemporada(modo) {
             </select>
             <span style="font-family:'JetBrains Mono',monospace;font-size:0.62rem;
                 color:var(--muted);white-space:nowrap">Nº ${i + 1}</span>
+            <input type="number" id="temp-parte-${i}" placeholder="Parte" min="2"
+                title="Rellena solo si es la 2ª parte (o posterior) de esta misma temporada"
+                style="width:64px;font-size:0.75rem">
             <div style="flex:1"></div>
             <button type="button"
                 onclick="eliminarFilaTemporada(${i});_eliminarFilaImagenTemporada(${i})"
@@ -1753,25 +1759,38 @@ function leerTemporadasDelForm(modo) {
        ?? document.getElementById("temporadas-container-new");
     if (!container) return null;
 
-    const contadores = { normal: 0, ova: 0, especial: 0, pelicula: 0, ona: 0 };
+    const contadores   = { normal: 0, ova: 0, especial: 0, pelicula: 0, ona: 0 };
+    const ultimoNumero = { normal: 0, ova: 0, especial: 0, pelicula: 0, ona: 0 };
     const temporadas = [];
 
     container.querySelectorAll("[id^='temp-caps-']").forEach(input => {
-        const i       = input.id.split("-").pop();
-        const caps    = parseInt(input.value);
-        const tipoSel = document.getElementById(`temp-tipo-${i}`)?.value ?? "normal";
-        const nombre  = document.getElementById(`temp-nombre-${i}`)?.value.trim() || null;
-        const imagen  = document.getElementById(`temp-imagen-${i}`)?.value.trim() || null;
-        const anioVal = parseInt(document.getElementById(`temp-anio-${i}`)?.value);
-        const pubIni  = parseFloat(document.getElementById(`temp-pub-inicio-${i}`)?.value);
-        const pubFin  = parseFloat(document.getElementById(`temp-pub-fin-${i}`)?.value);
-        const croIni  = parseFloat(document.getElementById(`temp-crono-inicio-${i}`)?.value);
-        const croFin  = parseFloat(document.getElementById(`temp-crono-fin-${i}`)?.value);
+        const i        = input.id.split("-").pop();
+        const caps     = parseInt(input.value);
+        const tipoSel  = document.getElementById(`temp-tipo-${i}`)?.value ?? "normal";
+        const nombre   = document.getElementById(`temp-nombre-${i}`)?.value.trim() || null;
+        const imagen   = document.getElementById(`temp-imagen-${i}`)?.value.trim() || null;
+        const anioVal  = parseInt(document.getElementById(`temp-anio-${i}`)?.value);
+        const parteVal = parseInt(document.getElementById(`temp-parte-${i}`)?.value) || null;
+        const pubIni   = parseFloat(document.getElementById(`temp-pub-inicio-${i}`)?.value);
+        const pubFin   = parseFloat(document.getElementById(`temp-pub-fin-${i}`)?.value);
+        const croIni   = parseFloat(document.getElementById(`temp-crono-inicio-${i}`)?.value);
+        const croFin   = parseFloat(document.getElementById(`temp-crono-fin-${i}`)?.value);
         if (isNaN(caps) || caps < 1) return;
 
-        contadores[tipoSel]++;
+        // Si tiene "parte" ≥ 2, es continuación de la temporada anterior del
+        // mismo tipo — reutiliza su número en vez de sumar una nueva
+        let numeroFinal;
+        if (parteVal && parteVal >= 2 && ultimoNumero[tipoSel]) {
+            numeroFinal = ultimoNumero[tipoSel];
+        } else {
+            contadores[tipoSel]++;
+            numeroFinal = contadores[tipoSel];
+        }
+        ultimoNumero[tipoSel] = numeroFinal;
+
         temporadas.push({
-            numero:      contadores[tipoSel],
+            numero:      numeroFinal,
+            parte:       parteVal,
             capitulos:   caps,
             tipo:        tipoSel,
             nombre:      nombre,

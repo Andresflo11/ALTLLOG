@@ -90,14 +90,7 @@ function renderCard(item, idx) {
             .reduce((s, t) => s + t.capitulos, 0) + (item.progreso.capitulo ?? 0);
         const pct = totalCaps ? Math.min(100, Math.round((capActual / totalCaps) * 100)) : 0;
         progreso = `
-            <div class="progress-info">${(() => {
-    const t = item.temporadas[item.progreso.temporada - 1];
-    return t?.tipo === "ova"      ? `OVA ${t.numero}`
-         : t?.tipo === "especial" ? `ESP ${t.numero}`
-         : t?.tipo === "pelicula" ? `PEL ${t.numero}`
-         : t?.tipo === "ona"      ? `ONA ${t.numero}`
-         : `T${item.progreso.temporada}`;
-})()} (${pct}%)</div>
+            <div class="progress-info">${labelTemporadaCorta(item.temporadas[item.progreso.temporada - 1])} (${pct}%)</div>
             <div class="progress-wrap" style="--pct:${pct}%"><div class="progress-fill" style="background:${color}"></div></div>
             <div class="progress-btns">
                 <button class="prog-btn" onclick="cambiarEpisodio(${item.id}, -1)"style="color:#6b7280"onmouseenter="this.style.background='${color}30';this.style.borderColor='${color}';this.style.color='#fff'"onmouseleave="this.style.background='';this.style.borderColor='';this.style.color='#6b7280'">−</button>
@@ -189,11 +182,7 @@ function renderListItem(item, idx) {
         const capActual = item.temporadas.slice(0, item.progreso.temporada - 1).reduce((s, t) => s + t.capitulos, 0) + (item.progreso.capitulo ?? 0);
         const pct = totalCaps ? Math.min(100, Math.round((capActual / totalCaps) * 100)) : 0;
         const t = item.temporadas[item.progreso.temporada - 1];
-        const label = t?.tipo === "ova"      ? `OVA ${t.numero}`
-                    : t?.tipo === "especial" ? `ESP ${t.numero}`
-                    : t?.tipo === "pelicula" ? `PEL ${t.numero}`
-                    : t?.tipo === "ona"      ? `ONA ${t.numero}`
-                    : `T${item.progreso.temporada}`;
+        const label = labelTemporadaCorta(t);
         extra = `<span style="font-size:0.68rem;color:var(--muted);font-family:'JetBrains Mono',monospace"> · ${label} Ep ${item.progreso.capitulo} (${pct}%)</span>`;
     }
     if (config.usaCapitulos && item.capitulosTotales)

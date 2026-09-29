@@ -261,3 +261,26 @@ function slugify(str) {
 function urlItem(item) {
     return `/${item.tipo}/${item.id}-${slugify(item.titulo)}`;
 }
+
+// Etiqueta corta de una temporada/OVA/especial/película/ONA — para tabs y cards.
+// Si tiene "parte" (temporada dividida en cours), la añade como ".N"
+function labelTemporadaCorta(t) {
+    if (!t) return "";
+    const base = t.tipo === "ova"      ? `OVA ${t.numero}`
+               : t.tipo === "especial" ? `ESP ${t.numero}`
+               : t.tipo === "pelicula" ? `PEL ${t.numero}`
+               : t.tipo === "ona"      ? `ONA ${t.numero}`
+               : `T${t.numero}`;
+    return t.parte ? `${base}.${t.parte}` : base;
+}
+
+// Etiqueta larga — para títulos y encabezados
+function labelTemporadaLarga(t) {
+    if (!t) return "";
+    const base = t.tipo === "ova"      ? `OVA ${t.numero}`
+               : t.tipo === "especial" ? `Especial ${t.numero}`
+               : t.tipo === "pelicula" ? `Película ${t.numero}`
+               : t.tipo === "ona"      ? `ONA ${t.numero}`
+               : `Temporada ${t.numero}`;
+    return t.parte ? `${base} - Parte ${t.parte}` : base;
+}

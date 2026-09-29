@@ -834,11 +834,7 @@ function meActualizarEpisodios(color = config.color) {
     const pct = totalCaps ? Math.min(100, Math.round((capActual / totalCaps) * 100)) : 0;
 
     const tempActual = item.temporadas[item.progreso.temporada - 1];
-const labelTemp  = tempActual?.tipo === "ova"      ? `OVA ${tempActual.numero}`
-                 : tempActual?.tipo === "especial" ? `ESP ${tempActual.numero}`
-                 : tempActual?.tipo === "pelicula" ? `PEL ${tempActual.numero}`
-                 : tempActual?.tipo === "ona"      ? `ONA ${tempActual.numero}`
-                 : `T${item.progreso.temporada}`;
+    const labelTemp   = labelTemporadaCorta(tempActual);
 document.getElementById("me-progreso-texto").textContent = `${labelTemp} · Ep ${item.progreso.capitulo} — ${pct}%`;
 
 const numEl = document.getElementById("me-ep-num");
@@ -855,11 +851,7 @@ function meRenderTabs(color = config.color) {
     const tabsEl   = document.getElementById("me-tabs");
     const tabIndex = Math.max(0, Math.min(meTabActual, item.temporadas.length - 1));
 const tabsHTML = item.temporadas.map((t, i) => {
-    const label = t.tipo === "ova"      ? `OVA ${t.numero}`
-                : t.tipo === "especial" ? `ESP ${t.numero}`
-                : t.tipo === "pelicula" ? `PEL ${t.numero}`
-                : t.tipo === "ona"      ? `ONA ${t.numero}`
-                : `T${t.numero}`;
+    const label = labelTemporadaCorta(t);
     return `<button type="button" class="me-tab ${i === meTabActual ? "activo" : ""}"
         style="${i === meTabActual ? `background:${color};border-color:${color};color:#000` : ""}"
         onclick="meCambiarTab(${i})">${label}</button>`;
@@ -902,13 +894,7 @@ function meRenderTabContenido(color = config.color) {
     contEl.innerHTML = `
         <div class="me-temp-info">
             <div class="me-temp-header">
-                <span style="font-family:'Bebas Neue',cursive;font-size:1.1rem;letter-spacing:1px">TEMPORADA ${
-    temp.tipo === "ova"      ? `OVA ${temp.numero}` :
-    temp.tipo === "especial" ? `Especial ${temp.numero}` :
-    temp.tipo === "pelicula" ? `Película ${temp.numero}` :
-    temp.tipo === "ona"      ? `ONA ${temp.numero}` :
-    `Temporada ${temp.numero}`
-}</span>
+                <span style="font-family:'Bebas Neue',cursive;font-size:1.1rem;letter-spacing:1px">${labelTemporadaLarga(temp).toUpperCase()}</span>
                 <span style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--muted)">${temp.capitulos} capítulos</span>
             </div>
             <div class="progress-wrap" style="margin:0.5rem 0">
@@ -1065,11 +1051,7 @@ function parchearProgresoEpisodio(id) {
     const pct = totalCaps ? Math.min(100, Math.round((capActual / totalCaps) * 100)) : 0;
 
     const tempActual = item.temporadas[item.progreso.temporada - 1];
-const labelTemp  = tempActual?.tipo === "ova"      ? `OVA ${tempActual.numero}`
-                 : tempActual?.tipo === "especial" ? `ESP ${tempActual.numero}`
-                 : tempActual?.tipo === "pelicula" ? `PEL ${tempActual.numero}`
-                 : tempActual?.tipo === "ona"      ? `ONA ${tempActual.numero}`
-                 : `T${item.progreso.temporada}`;
+    const labelTemp   = labelTemporadaCorta(tempActual);
 card.querySelector(".progress-info").textContent = `${labelTemp} (${pct}%)`;
     card.querySelector(".progress-wrap").style.setProperty("--pct", `${pct}%`);
     card.querySelector(".prog-num").textContent = `Ep ${item.progreso.capitulo}`;
