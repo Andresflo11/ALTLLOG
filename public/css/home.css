@@ -713,8 +713,7 @@
 
 /* Asegura que el contenido quede encima del fondo */
 .home-hero,
-.home-categorias,
-.home-topbar {
+.home-categorias {
   position: relative;
   z-index: 1;
 }
