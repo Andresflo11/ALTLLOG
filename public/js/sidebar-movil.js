@@ -44,3 +44,86 @@ function cerrarSidebarMovil() {
 window.addEventListener("resize", () => {
     if (window.innerWidth > 860) cerrarSidebarMovil();
 });
+
+// ── Gestos táctiles: deslizar para abrir/cerrar el panel en móvil ──
+(function () {
+    const BORDE_ACTIVACION = 24;  // px desde el borde izquierdo para empezar a abrir
+    const UMBRAL_SWIPE     = 60;  // px mínimos de deslizamiento para completar la acción
+
+    let inicioX = null, inicioY = null, arrastrando = false, modo = null;
+
+    document.addEventListener("touchstart", (e) => {
+        if (window.innerWidth > 860) return;
+        const aside = document.querySelector(".layout > aside");
+        if (!aside) return;
+
+        const x = e.touches[0].clientX;
+        const abierto = aside.classList.contains("abierto");
+
+        if (!abierto && x <= BORDE_ACTIVACION) {
+            modo = "abrir";
+        } else if (abierto) {
+            modo = "cerrar";
+        } else {
+            modo = null;
+            return;
+        }
+
+        inicioX = x;
+        inicioY = e.touches[0].clientY;
+        arrastrando = true;
+    }, { passive: true });
+
+    document.addEventListener("touchmove", (e) => {
+        if (!arrastrando || inicioX === null) return;
+        const aside = document.querySelector(".layout > aside");
+        if (!aside) return;
+
+        const x = e.touches[0].clientX;
+        const y = e.touches[0].clientY;
+        const deltaX = x - inicioX;
+        const deltaY = y - inicioY;
+
+        // Si el movimiento es más vertical que horizontal, es scroll normal — ignorar
+        if (Math.abs(deltaY) > Math.abs(deltaX)) { arrastrando = false; return; }
+
+        const anchoPanel = aside.offsetWidth;
+
+        if (modo === "abrir") {
+            const overlay = _crearOverlaySidebar();
+            aside.style.transition = "none";
+            overlay.style.display  = "block";
+            const progreso = Math.max(0, Math.min(deltaX, anchoPanel));
+            aside.style.transform  = `translateX(${progreso - anchoPanel}px)`;
+            overlay.style.opacity  = String((progreso / anchoPanel) * 0.5);
+        } else if (modo === "cerrar") {
+            const overlay = document.querySelector(".sidebar-overlay");
+            aside.style.transition = "none";
+            const progreso = Math.min(0, deltaX);
+            aside.style.transform  = `translateX(${progreso}px)`;
+            if (overlay) overlay.style.opacity = String(0.5 * (1 - Math.abs(progreso) / anchoPanel));
+        }
+    }, { passive: true });
+
+    document.addEventListener("touchend", (e) => {
+        if (!arrastrando || inicioX === null) { arrastrando = false; return; }
+        const aside = document.querySelector(".layout > aside");
+        if (!aside) { arrastrando = false; return; }
+
+        const deltaX  = (e.changedTouches[0]?.clientX ?? inicioX) - inicioX;
+        const overlay = document.querySelector(".sidebar-overlay");
+
+        // Limpiar estilos inline del arrastre — dejar que las clases CSS controlen la posición final
+        aside.style.transition = "";
+        aside.style.transform  = "";
+        if (overlay) { overlay.style.opacity = ""; overlay.style.display = ""; }
+
+        if (modo === "abrir" && deltaX > UMBRAL_SWIPE) {
+            toggleSidebarMovil();
+        } else if (modo === "cerrar" && deltaX < -UMBRAL_SWIPE) {
+            cerrarSidebarMovil();
+        }
+
+        inicioX = null; inicioY = null; arrastrando = false; modo = null;
+    });
+})();
