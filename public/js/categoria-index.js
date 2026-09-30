@@ -299,17 +299,128 @@ function renderizarGrid() {
     });
 }
 
-// ── Toggle sidebar móvil ──────────────────────────────────
+// ── Toggle sidebar: escritorio oculta/muestra, móvil abre panel deslizable ──
+function toggleSidebarCi() {
+    if (window.innerWidth <= 860) toggleSidebarMovil();
+    else toggleSidebarColapsadoCi();
+}
+
+function toggleSidebarColapsadoCi() {
+    const wrap = document.querySelector(".ci-wrap");
+    if (!wrap) return;
+    const colapsado = wrap.classList.toggle("sidebar-colapsado");
+    localStorage.setItem("nexus_ci_sidebar_colapsado", colapsado ? "1" : "0");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    if (localStorage.getItem("nexus_ci_sidebar_colapsado") === "1") {
+        document.querySelector(".ci-wrap")?.classList.add("sidebar-colapsado");
+    }
+});
+
+function _crearOverlaySidebarCi() {
+    let overlay = document.querySelector(".sidebar-overlay");
+    if (!overlay) {
+        const sidebar = document.getElementById("ci-sidebar");
+        overlay = document.createElement("div");
+        overlay.className = "sidebar-overlay";
+        overlay.onclick = cerrarSidebarMovil;
+        sidebar?.parentNode?.insertBefore(overlay, sidebar);
+    }
+    return overlay;
+}
+
 function toggleSidebarMovil() {
     const sidebar = document.getElementById("ci-sidebar");
+    if (!sidebar) return;
+    const overlay = _crearOverlaySidebarCi();
     const abierto = sidebar.classList.toggle("abierto");
+    overlay.classList.toggle("visible", abierto);
     document.body.style.overflow = abierto ? "hidden" : "";
 }
 
 function cerrarSidebarMovil() {
-    document.getElementById("ci-sidebar").classList.remove("abierto");
+    const sidebar = document.getElementById("ci-sidebar");
+    if (sidebar) sidebar.classList.remove("abierto");
+    document.querySelector(".sidebar-overlay")?.classList.remove("visible");
     document.body.style.overflow = "";
 }
+
+// Si el panel móvil queda abierto y la pantalla crece a escritorio, limpiarlo
+window.addEventListener("resize", () => {
+    if (window.innerWidth > 860) cerrarSidebarMovil();
+});
+
+// ── Gestos táctiles: deslizar para abrir/cerrar el panel en móvil ──
+(function () {
+    const BORDE_ACTIVACION = 45;
+    const UMBRAL_SWIPE     = 60;
+    let inicioX = null, inicioY = null, arrastrando = false, modo = null;
+
+    document.addEventListener("touchstart", (e) => {
+        if (window.innerWidth > 860) return;
+        const sidebar = document.getElementById("ci-sidebar");
+        if (!sidebar) return;
+
+        const x = e.touches[0].clientX;
+        const abierto = sidebar.classList.contains("abierto");
+
+        if (!abierto && x <= BORDE_ACTIVACION) modo = "abrir";
+        else if (abierto) modo = "cerrar";
+        else { modo = null; return; }
+
+        inicioX = x;
+        inicioY = e.touches[0].clientY;
+        arrastrando = true;
+    }, { passive: true });
+
+    document.addEventListener("touchmove", (e) => {
+        if (!arrastrando || inicioX === null) return;
+        const sidebar = document.getElementById("ci-sidebar");
+        if (!sidebar) return;
+
+        const x = e.touches[0].clientX;
+        const y = e.touches[0].clientY;
+        const deltaX = x - inicioX;
+        const deltaY = y - inicioY;
+        if (Math.abs(deltaY) > Math.abs(deltaX)) { arrastrando = false; return; }
+
+        const anchoPanel = sidebar.offsetWidth;
+
+        if (modo === "abrir") {
+            const overlay = _crearOverlaySidebarCi();
+            sidebar.style.transition = "none";
+            overlay.style.display    = "block";
+            const progreso = Math.max(0, Math.min(deltaX, anchoPanel));
+            sidebar.style.transform  = `translateX(${progreso - anchoPanel}px)`;
+            overlay.style.opacity    = String((progreso / anchoPanel) * 0.5);
+        } else if (modo === "cerrar") {
+            const overlay = document.querySelector(".sidebar-overlay");
+            sidebar.style.transition = "none";
+            const progreso = Math.min(0, deltaX);
+            sidebar.style.transform  = `translateX(${progreso}px)`;
+            if (overlay) overlay.style.opacity = String(0.5 * (1 - Math.abs(progreso) / anchoPanel));
+        }
+    }, { passive: true });
+
+    document.addEventListener("touchend", (e) => {
+        if (!arrastrando || inicioX === null) { arrastrando = false; return; }
+        const sidebar = document.getElementById("ci-sidebar");
+        if (!sidebar) { arrastrando = false; return; }
+
+        const deltaX  = (e.changedTouches[0]?.clientX ?? inicioX) - inicioX;
+        const overlay = document.querySelector(".sidebar-overlay");
+
+        sidebar.style.transition = "";
+        sidebar.style.transform  = "";
+        if (overlay) { overlay.style.opacity = ""; overlay.style.display = ""; }
+
+        if (modo === "abrir" && deltaX > UMBRAL_SWIPE) toggleSidebarMovil();
+        else if (modo === "cerrar" && deltaX < -UMBRAL_SWIPE) cerrarSidebarMovil();
+
+        inicioX = null; inicioY = null; arrastrando = false; modo = null;
+    });
+})();
 
 // ── Cargar datos ──────────────────────────────────────────
 async function cargar() {
