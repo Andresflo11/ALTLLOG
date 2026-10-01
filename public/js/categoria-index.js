@@ -432,7 +432,19 @@ async function cargar() {
             dashIds = new Set((await (await fetch(`/mi-dashboard/${_u.id}`)).json()).map(i => i.id));
         }
         document.getElementById("ci-titulo").textContent = (CFG.label || TIPO).slice(2).toUpperCase();
+        renderCategoriasHeader();
         renderizarSidebar();
+
+        // ── Links a las demás categorías en el header (excluye la actual) ──
+function renderCategoriasHeader() {
+    const cont = document.getElementById("ci-cats-links");
+    if (!cont) return;
+    const TODOS = ["juegos","peliculas","series","animes","mangas","comics","libros"];
+    cont.innerHTML = TODOS
+        .filter(t => t !== TIPO)
+        .map(t => `<a href="/${t}">${CONFIG[t]?.label?.slice(2) ?? t}</a>`)
+        .join("");
+}
 
         const pagGuardada = sessionStorage.getItem(`nexus_ci_pagina_${TIPO}`);
         if (pagGuardada) paginaActual = parseInt(pagGuardada) || 1;

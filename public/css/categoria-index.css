@@ -668,3 +668,10 @@
     font-size: 16px;
   }
 }
+
+/* El header de esta página no tiene buscador con margin-left:auto
+   como las demás, así que forzamos el avatar al borde derecho
+   agrupando toggle+logo en un bloque y repartiendo con space-between */
+.ci-header-bar {
+  justify-content: space-between;
+}
