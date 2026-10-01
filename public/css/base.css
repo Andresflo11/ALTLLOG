@@ -67,6 +67,8 @@ body::before {
     border: 1px solid var(--border);
     border-radius: 8px;
     overflow: visible;
+    min-width: 0;
+    flex: 1 1 auto;
 }
 /* DESPUÉS — quitar esta regla genérica y añadir una específica */
 .search-wrap .search-icon {

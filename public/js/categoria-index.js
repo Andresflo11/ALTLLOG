@@ -364,7 +364,12 @@ function cerrarSidebarMovil() {
 }
 
 // Si el panel móvil queda abierto y la pantalla crece a escritorio, limpiarlo
+let _resizeTimerCi;
 window.addEventListener("resize", () => {
+    document.body.classList.add("resize-en-curso");
+    clearTimeout(_resizeTimerCi);
+    _resizeTimerCi = setTimeout(() => document.body.classList.remove("resize-en-curso"), 200);
+
     if (window.innerWidth > 860) cerrarSidebarMovil();
 });
 

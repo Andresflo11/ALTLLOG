@@ -41,7 +41,12 @@ function cerrarSidebarMovil() {
 // Si el panel móvil queda abierto y la pantalla crece a tamaño
 // escritorio, limpiar su estado — evita que las clases de móvil
 // queden pegadas y descuadren el grid del layout.
+let _resizeTimerSidebar;
 window.addEventListener("resize", () => {
+    document.body.classList.add("resize-en-curso");
+    clearTimeout(_resizeTimerSidebar);
+    _resizeTimerSidebar = setTimeout(() => document.body.classList.remove("resize-en-curso"), 200);
+
     if (window.innerWidth > 860) cerrarSidebarMovil();
 });
 

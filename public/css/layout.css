@@ -67,6 +67,29 @@ header {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  min-width: 0;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+}
+
+.header-actions .search-wrap {
+  flex-shrink: 1;
+  flex-grow: 0;
+  flex-basis: content;
+}
+
+header > .cta-btn,
+#user-menu-wrap {
+  flex-shrink: 0;
+}
+
+@media (max-width: 1100px) {
+  header { gap: 0.75rem; padding: 0 1rem; }
+  .header-stats { gap: 0.85rem; }
+}
+
+@media (max-width: 960px) {
+  .header-stats { display: none; }
 }
 
 /* ── Layout principal (sidebar + contenido) ─────────────
@@ -78,11 +101,6 @@ header {
   grid-template-columns: 240px 1fr;  /* ← ancho del sidebar */
   min-height: calc(100vh - 64px);
   position: relative;
-  z-index: 1;
-}
-
-@media (max-width: 860px) {
-  .layout.menu-movil-abierto { z-index: 600; }
 }
 
 /* Overlay oscuro del panel móvil — SIEMPRE fixed/none por defecto,
@@ -94,7 +112,7 @@ header {
   display: none;
   position: fixed;
   inset: 0;
-  z-index: 500;
+  z-index: 9998;
   background: rgba(0,0,0,0.5);
 }
 .sidebar-overlay.visible { display: block; }
@@ -308,7 +326,7 @@ main {
     top: 0;
     left: 0;
     bottom: 0;
-    z-index: 501;
+    z-index: 9999;
     width: 78%;
     max-width: 300px;
     height: 100vh;
@@ -398,4 +416,11 @@ main {
   }
   .sidebar-colapsado .platform-btn svg  { width: 20px; height: 20px; }
   .sidebar-colapsado .platform-dot      { width: 10px; height: 10px; }
+}
+
+/* Mientras se redimensiona la ventana, desactivar transiciones para
+ * que no se "animen" solas al cruzar un breakpoint (aside, grid, etc.)
+ */
+body.resize-en-curso * {
+  transition: none !important;
 }

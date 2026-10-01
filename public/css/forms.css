@@ -154,14 +154,13 @@
   font-family: 'DM Sans', sans-serif;
   font-size: 0.85rem;
   outline: none;
-  width: 540px;
+  width: clamp(160px, 22vw, 360px);
   transition: width 0.2s;
-  flex: 1;
 }
 
 .search-wrap input[type="search"]:focus {
   border-color: rgba(63, 240, 224, 0.35);
-  width: 720px;
+  width: clamp(200px, 30vw, 480px);
 }
 
 .search-wrap input[type="search"]::placeholder { color: var(--muted); }

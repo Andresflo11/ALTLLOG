@@ -51,11 +51,11 @@
           <div id="auth-form-login">
             <div style="margin-bottom:1rem">
               <label style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:0.4rem">USUARIO</label>
-              <input id="auth-username" type="text" placeholder="Tu usuario" style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.8rem;color:var(--text);font-size:0.9rem;box-sizing:border-box">
+               <input id="auth-username" type="text" placeholder="Tu usuario" style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.8rem;color:var(--text);font-size:16px;box-sizing:border-box">
             </div>
             <div style="margin-bottom:1.5rem">
               <label style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:0.4rem">CONTRASEÑA</label>
-              <input id="auth-password" type="password" placeholder="Tu contraseña" style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.8rem;color:var(--text);font-size:0.9rem;box-sizing:border-box">
+              <input id="auth-password" type="password" placeholder="Tu contraseña" style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.8rem;color:var(--text);font-size:16px;box-sizing:border-box">
             </div>
             <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1.25rem">
               <input type="checkbox" id="auth-recordar" style="width:15px;height:15px;accent-color:var(--accent);cursor:pointer">
@@ -67,11 +67,11 @@
           <div id="auth-form-registro" style="display:none">
             <div style="margin-bottom:1rem">
               <label style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:0.4rem">USUARIO</label>
-              <input id="reg-username" type="text" placeholder="Elige un usuario" style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.8rem;color:var(--text);font-size:0.9rem;box-sizing:border-box">
+              <input id="reg-username" type="text" placeholder="Elige un usuario" style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.8rem;color:var(--text);font-size:16px;box-sizing:border-box">
             </div>
             <div style="margin-bottom:1.5rem">
               <label style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:0.4rem">CONTRASEÑA</label>
-              <input id="reg-password" type="password" placeholder="Elige una contraseña" style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.8rem;color:var(--text);font-size:0.9rem;box-sizing:border-box">
+              <input id="reg-password" type="password" placeholder="Elige una contraseña" style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.8rem;color:var(--text);font-size:16px;box-sizing:border-box">
             </div>
             <button onclick="hacerRegistro()" style="width:100%;padding:0.75rem;background:var(--accent);color:#000;font-weight:700;border:none;border-radius:8px;cursor:pointer;font-size:0.95rem;margin-bottom:1rem">Crear cuenta</button>
             <div style="text-align:center;font-size:0.82rem;color:var(--muted)">¿Ya tienes cuenta? <button onclick="mostrarLogin()" style="background:none;border:none;color:var(--accent);cursor:pointer;font-size:0.82rem;padding:0;text-decoration:underline">Iniciar sesión</button></div>
