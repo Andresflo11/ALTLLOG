@@ -285,11 +285,30 @@ function mostrar(lista) {
 
     if (vistaActual === "grid") {
         contenedor.className = "media-grid";
-        contenedor.innerHTML = paginada.map((item, i) => renderCard(item, i)).join("");
+        renderEnLotes(contenedor, paginada, renderCard);
     } else {
         contenedor.className = "media-list";
-        contenedor.innerHTML = paginada.map((item, i) => renderListItem(item, i)).join("");
+        renderEnLotes(contenedor, paginada, renderListItem);
     }
+}
+
+// Construye las cards por tandas en vez de todas de golpe — evita que
+// el navegador tenga que montar ~54 elementos y arrancar ~54 descargas
+// de imagen simultáneas cuando solo una fracción es visible al cargar.
+function renderEnLotes(contenedor, items, renderFn) {
+    contenedor.innerHTML = "";
+    const LOTE_INICIAL   = 18;
+    const LOTE_SIGUIENTE = 18;
+    let idx = 0;
+
+    function lote() {
+        const fin = Math.min(idx + (idx === 0 ? LOTE_INICIAL : LOTE_SIGUIENTE), items.length);
+        let html = "";
+        for (; idx < fin; idx++) html += renderFn(items[idx], idx);
+        contenedor.insertAdjacentHTML("beforeend", html);
+        if (idx < items.length) requestAnimationFrame(lote);
+    }
+    lote();
 }
 
 // ── Renderizar por año con tabs ───────────────────────────

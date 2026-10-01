@@ -238,7 +238,7 @@ main {
     gap: 0.5rem;
   }
 
-  .logo { order: 1; font-size: 1.3rem; letter-spacing: 3px; flex-shrink: 0; }
+  header .logo { order: 1; font-size: 1.3rem; letter-spacing: 3px; flex-shrink: 0; }
 
   .sidebar-movil-btn {
     order: 2;

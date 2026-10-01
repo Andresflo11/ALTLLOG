@@ -43,8 +43,11 @@ async function cargarItems() {
             fetch(`/items/${tipo}`),
             fetch(`/items`)
         ]);
-        let data   = await res.json();
-        todosLosItemsGlobal = await resGlobal.json();
+        let data = await res.json();
+        // No bloquear el render esperando el catálogo completo — solo
+        // hace falta para la búsqueda de "relacionados" al editar, que
+        // nunca ocurre antes de que el usuario abra el modal de edición.
+        resGlobal.json().then(d => { todosLosItemsGlobal = d; }).catch(() => {});
 
         if (esAdmin) {
             window._dashDatosUsuario = null; // Admin no usa datos de usuario

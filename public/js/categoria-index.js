@@ -237,7 +237,7 @@ function renderizarGrid() {
         return;
     }
 
-    lista.forEach((it, i) => {
+    function crearCard(it, i) {
         const card = document.createElement("div");
         card.className = "ci-card";
         card.style.animationDelay = `${Math.min(i, 12) * 30}ms`;
@@ -295,8 +295,25 @@ function renderizarGrid() {
             }
             card.appendChild(btn);
         }
-        grid.appendChild(card);
-    });
+        return card;
+    }
+
+    // Renderizar por lotes: las primeras (lo que suele caber en pantalla)
+    // de inmediato, el resto en lotes vía requestAnimationFrame — así el
+    // navegador no construye/decodifica 60 imágenes de golpe cuando solo
+    // 15-20 son visibles al cargar.
+    const LOTE_INICIAL = 18;
+    const LOTE_SIGUIENTE = 18;
+    let idx = 0;
+
+    function renderLote() {
+        const fin = Math.min(idx + (idx === 0 ? LOTE_INICIAL : LOTE_SIGUIENTE), lista.length);
+        const frag = document.createDocumentFragment();
+        for (; idx < fin; idx++) frag.appendChild(crearCard(lista[idx], idx));
+        grid.appendChild(frag);
+        if (idx < lista.length) requestAnimationFrame(renderLote);
+    }
+    renderLote();
 }
 
 // ── Toggle sidebar: escritorio oculta/muestra, móvil abre panel deslizable ──
@@ -426,7 +443,7 @@ window.addEventListener("resize", () => {
 async function cargar() {
     try {
         const _u = (() => { try { return JSON.parse(localStorage.getItem("nexus_user")) || JSON.parse(sessionStorage.getItem("nexus_user")); } catch { return null; } })();
-        todosItems = (await (await fetch("/items")).json()).filter(i => i.tipo === TIPO);
+        todosItems = await (await fetch(`/items/${TIPO}`)).json();
         _fuseCategoria = null; // forzar reconstrucción del índice con los datos frescos
         if (_u && _u.rol !== "admin") {
             dashIds = new Set((await (await fetch(`/mi-dashboard/${_u.id}`)).json()).map(i => i.id));

@@ -47,7 +47,7 @@ window.addEventListener("resize", () => {
 
 // ── Gestos táctiles: deslizar para abrir/cerrar el panel en móvil ──
 (function () {
-    const BORDE_ACTIVACION = 70;  // px desde el borde izquierdo para empezar a abrir — lejos del gesto nativo "volver atrás"
+    const BORDE_ACTIVACION = 90;  // px desde el borde izquierdo para empezar a abrir — lejos del gesto nativo "volver atrás"
     const UMBRAL_SWIPE     = 60;  // px mínimos de deslizamiento para completar la acción
 
     let inicioX = null, inicioY = null, arrastrando = false, modo = null;
