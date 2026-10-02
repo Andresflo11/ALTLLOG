@@ -300,12 +300,86 @@
 .me-cap-dot.actual { color: #000 !important; font-weight: 700; }
 
 /* ── Responsive del modal expandido ────────────────────
- * En móvil el modal pasa a una sola columna.
+ * En móvil el modal pasa a una sola columna, con el póster
+ * centrado y grande arriba, igual que en item.html.
  */
 @media (max-width: 640px) {
-  .me-layout          { grid-template-columns: 1fr; }
-  .me-sidebar         { flex-direction: row; align-items: flex-start; padding: 1.25rem; }
-  .me-poster          { width: 90px; flex-shrink: 0; }
-  .me-acciones        { flex: 1; }
-  .me-titulo          { font-size: 1.6rem; }
+  .modal-expandido-inner { max-height: 94vh; overflow-x: hidden; }
+  .me-layout          { grid-template-columns: 1fr; max-height: 94vh; overflow-x: hidden; }
+  .me-sidebar         {
+    flex-direction: column;
+    align-items: center;
+    padding: 1.25rem 1rem;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .me-poster          {
+    width: 55%;
+    max-width: 180px;
+    min-height: 0;
+    aspect-ratio: 2/3;
+    flex-shrink: 0;
+  }
+  .me-acciones        { width: 100%; }
+  .me-contenido       { padding: 1.25rem 1rem; max-width: 100%; }
+  .me-titulo          { font-size: 1.6rem; text-align: left; }
+  .me-meta            { justify-content: center; }
+  .me-tabs            { gap: 0.3rem; }
+  .me-tab             { padding: 0.22rem 0.55rem; font-size: 0.68rem; }
+  .me-cap-dot         { width: 24px; height: 24px; font-size: 0.55rem; }
+  .me-progreso-header { gap: 0.5rem; }
+
+  /* Formulario de edición: todo lo que viene de cat-forms.js con
+   * display:flex horizontal pasa a envolver (wrap) en vez de
+   * desbordar — evita el scroll lateral del modal al editar. */
+  #me-form-contenido *[style*="display:flex"] {
+    flex-wrap: wrap;
+  }
+  #me-form-contenido input,
+  #me-form-contenido select,
+  #me-form-contenido textarea {
+    min-width: 0;
+    max-width: 100%;
+  }
+  #me-form-contenido img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Todo más pequeño y compacto en móvil: fuente, padding, gaps */
+  #me-form-contenido {
+    font-size: 0.78rem;
+  }
+  #me-form-contenido input,
+  #me-form-contenido select,
+  #me-form-contenido textarea {
+    font-size: 0.78rem !important;
+    padding: 0.45rem 0.6rem !important;
+  }
+  #me-form-contenido button {
+    font-size: 0.72rem !important;
+    padding: 0.35rem 0.6rem !important;
+  }
+  #me-form-contenido > div {
+    gap: 0.5rem !important;
+  }
+  #me-form-contenido [style*="padding:0.65rem 0.75rem"] {
+    padding: 0.5rem 0.6rem !important;
+  }
+  #me-form-contenido [style*="font-family:'Bebas Neue'"] {
+    font-size: 0.85rem !important;
+  }
+  #me-form-contenido [style*="margin-top:1.25rem"] {
+    margin-top: 0.85rem !important;
+  }
+  #me-form-contenido .num-btn {
+    width: 24px !important;
+    min-width: 24px !important;
+    min-height: 32px !important;
+    font-size: 0.9rem !important;
+  }
+  #me-form-contenido .num-wrap input[type="number"] {
+    font-size: 0.78rem !important;
+    padding: 0.45rem 0.15rem !important;
+  }
 }

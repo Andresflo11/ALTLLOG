@@ -37,6 +37,12 @@
   margin-bottom: 2.5rem;
 }
 
+@media (max-width: 600px) {
+  .home-hero { padding: 2.25rem 1rem 1.75rem; }
+  .home-logo { font-size: 2.6rem; letter-spacing: 5px; }
+  .home-sub  { font-size: 0.7rem; margin-bottom: 1.5rem; }
+}
+
 .home-search-wrap {
   width: 100%;
   position: relative;
@@ -58,6 +64,10 @@
   border-radius: 14px;
 }
 
+@media (max-width: 600px) {
+  .home-search-wrap #buscadorGlobal { padding: 0.7rem 0.85rem; font-size: 0.9rem; }
+}
+
 /* ── Grid de categorías ── */
 .home-categorias {
   width: 100%;
@@ -65,6 +75,10 @@
   flex-direction: column;
   gap: 2.5rem;
   padding: 0 1.5rem;
+}
+
+@media (max-width: 600px) {
+  .home-categorias { gap: 1.75rem; padding: 0 1rem; }
 }
 
 .home-cat-bloque {
@@ -851,6 +865,11 @@ button.item-back {
     gap: 0.5rem;
     padding: 0.25rem 0 0.5rem 0;
   }
+
+  .home-scroll-btn {
+    height: 158px;
+    width: 22px;
+  }
 }
 
 /* ═══════════════════════════════════════════
@@ -1013,8 +1032,16 @@ button.item-back {
   .footer-desc { max-width: 100%; }
 
   .footer-bottom {
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 0.35rem !important;
     text-align: center;
     padding: 1rem;
+  }
+
+  .footer-bottom > div {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.3rem;
+    line-height: 1.6;
   }
 }

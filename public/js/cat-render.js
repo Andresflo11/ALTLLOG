@@ -156,7 +156,7 @@ function renderCard(item, idx) {
           ${progreso}
           <div class="card-actions">
             ${window._esAdmin ? `
-              <button class="card-btn" onclick="abrirModalExpandido(${item.id});setTimeout(()=>meAbrirEdicion(),300)">✏ Editar</button>
+              <button class="card-btn" onclick="abrirModalExpandido(${item.id});setTimeout(()=>meAbrirEdicion(),300)"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Editar</button>
               <button class="card-btn danger" onclick="eliminarItem(${item.id})">✕</button>
             ` : `
               <button class="card-btn danger" title="Quitar de mi dashboard" onclick="quitarDeDashboard(${item.id}, this)">✕ Quitar</button>
@@ -203,7 +203,7 @@ function renderListItem(item, idx) {
       ${config.usalogros ? `<span title="Logros" style="font-size:0.85rem;color:${item.logros ? "#64dd17" : "var(--muted)"}"></span>` : ""}
       <div class="list-actions">
         ${window._esAdmin ? `
-        <button class="card-btn" style="padding:0.3rem 0.6rem" onclick="abrirModalExpandido(${item.id});setTimeout(()=>meAbrirEdicion(),300)">✏</button>
+          <button class="card-btn" style="padding:0.3rem 0.6rem" onclick="abrirModalExpandido(${item.id});setTimeout(()=>meAbrirEdicion(),300)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
         <button class="card-btn danger" style="padding:0.3rem 0.6rem" onclick="eliminarItem(${item.id})">✕</button>` : ""}
       </div>
     </div>`;

@@ -380,10 +380,10 @@ const pctGlobal = capMax > 0 ? Math.min(100, Math.round((capActual / capMax) * 1
         const _u = (() => { try { return JSON.parse(localStorage.getItem("nexus_user")) || JSON.parse(sessionStorage.getItem("nexus_user")); } catch { return null; } })();
         if (_u?.rol === "admin") {
             btnEditar.style.display = "";
-            btnEditar.textContent = "✏ Editar todos los campos";
+            btnEditar.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Editar todos los campos`;
         } else if (_u) {
             btnEditar.style.display = "";
-            btnEditar.textContent = "✏ Editar mi progreso";
+            btnEditar.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Editar mi progreso`;
         } else {
             btnEditar.style.display = "none";
         }
@@ -662,7 +662,7 @@ function meAbrirEdicion() {
                     <span class="modal-title">${esAdmin ? "EDITAR — " : "MI PROGRESO — "}${esc(item.titulo)}</span>
                     <button class="close-btn" onclick="meVolverDesdeEdicion(${id})">✕</button>
                 </div>
-                <div id="me-form-contenido" style="display:grid;grid-template-columns:${esAdmin ? "repeat(auto-fill,minmax(220px,1fr))" : "1fr"};gap:0.75rem"></div>
+                <div id="me-form-contenido" class="me-form-grid" style="display:grid;gap:0.75rem"></div>
             </div>
         </div>`;
 

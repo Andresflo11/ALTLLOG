@@ -101,6 +101,18 @@
   gap: 0.75rem;
 }
 
+@media (max-width: 640px) {
+  #modal-contenido,
+  #me-form-contenido {
+    grid-template-columns: 1fr;
+  }
+}
+
+.me-form-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+@media (max-width: 640px) {
+  .me-form-grid { grid-template-columns: 1fr !important; }
+}
+
 #modal-contenido input,
 #modal-contenido select,
 #me-form-contenido input,
@@ -347,17 +359,20 @@ input[type="number"] {
   border-radius: 10px;
   overflow: hidden;
   transition: border-color 0.15s;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .num-wrap:focus-within { border-color: var(--accent); }
 
 .num-wrap input[type="number"] {
-  flex: 1;
+  flex: 1 1 auto;
   border: none;
   background: transparent;
   text-align: center;
   padding: 0.6rem 0.25rem;
   min-width: 0;
+  width: 0;
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.82rem;
   color: var(--text);
@@ -368,13 +383,15 @@ input[type="number"] {
 
 /* Botones − y + del input número */
 .num-btn {
-  width: 32px;
+  width: 28px;
+  min-width: 28px;
   height: 100%;
-  min-height: 38px;
+  min-height: 34px;
   border: none;
   background: transparent;
   color: var(--muted);
   font-size: 1rem;
+  line-height: 1;
   cursor: pointer;
   transition: all 0.15s;
   flex-shrink: 0;
@@ -644,4 +661,16 @@ input[type="number"] {
 @media (max-width: 480px) {
   .search-wrap input[type="search"] { width: 160px; }
   .search-wrap input[type="search"]:focus { width: 200px; }
+}
+
+@media (max-width: 480px) {
+  .titulo-edicion-wrap { position: static !important; }
+  .input-titulo-edicion { padding-right: 0.85rem !important; }
+  .titulo-edicion-botones {
+    position: static !important;
+    transform: none !important;
+    margin-top: 0.4rem;
+    justify-content: flex-end;
+    width: 100%;
+  }
 }

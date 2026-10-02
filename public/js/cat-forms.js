@@ -465,7 +465,7 @@ function activarEdicionEnModal(id) {
                         color:var(--muted);white-space:nowrap">Nº ${i + 1}</span>
                     <input type="number" id="temp-parte-${i}" value="${t.parte ?? ""}" placeholder="Parte" min="2"
                         title="Rellena solo si es la 2ª parte (o posterior) de esta misma temporada"
-                        style="width:64px;font-size:0.75rem">
+                        style="width:64px;min-width:64px;max-width:64px;flex:0 0 64px;font-size:0.75rem">
                     <div style="flex:1"></div>
                                         <button type="button" onclick="eliminarFilaTemporada(${i})"
                         style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
@@ -799,10 +799,10 @@ function activarEdicionEnModal(id) {
     document.getElementById("me-form-contenido").innerHTML = `
 
         ${sec("Información básica", "Título, estado y fecha")}
-            <div id="input-titulo-outer-${id}" style="grid-column:1/-1;position:relative">
+            <div id="input-titulo-outer-${id}" class="titulo-edicion-wrap" style="grid-column:1/-1;position:relative">
             <input type="text" id="input-titulo-${id}" value="${esc(item.titulo)}"
-                placeholder="Título" style="width:100%;box-sizing:border-box;padding-right:${tipo === "juegos" ? "195" : "140"}px">
-            <div style="position:absolute;right:6px;top:50%;transform:translateY(-50%);
+                placeholder="Título" style="width:100%;box-sizing:border-box;padding-right:${tipo === "juegos" ? "195" : "140"}px" class="input-titulo-edicion">
+            <div class="titulo-edicion-botones" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);
                 display:flex;align-items:center;gap:0.4rem">
                 ${tipo === "juegos" ? `
                 <button type="button" id="btn-igdb-manual-${id}"
@@ -1599,7 +1599,7 @@ function agregarFilaTemporada(modo) {
                 color:var(--muted);white-space:nowrap">Nº ${i + 1}</span>
             <input type="number" id="temp-parte-${i}" placeholder="Parte" min="2"
                 title="Rellena solo si es la 2ª parte (o posterior) de esta misma temporada"
-                style="width:64px;font-size:0.75rem">
+                style="width:64px;min-width:64px;max-width:64px;flex:0 0 64px;font-size:0.75rem">
             <div style="flex:1"></div>
             <button type="button"
                 onclick="eliminarFilaTemporada(${i});_eliminarFilaImagenTemporada(${i})"
