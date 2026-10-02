@@ -363,6 +363,11 @@ input[type="number"] {
   box-sizing: border-box;
 }
 
+.num-wrap:has(.temp-parte-input) {
+  width: auto;
+  flex-shrink: 0;
+}
+
 .num-wrap:focus-within { border-color: var(--accent); }
 
 .num-wrap input[type="number"] {

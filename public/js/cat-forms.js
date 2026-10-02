@@ -465,7 +465,8 @@ function activarEdicionEnModal(id) {
                         color:var(--muted);white-space:nowrap">Nº ${i + 1}</span>
                     <input type="number" id="temp-parte-${i}" value="${t.parte ?? ""}" placeholder="Parte" min="2"
                         title="Rellena solo si es la 2ª parte (o posterior) de esta misma temporada"
-                        style="width:64px;min-width:64px;max-width:64px;flex:0 0 64px;font-size:0.75rem">
+                        style="width:64px;min-width:64px;max-width:64px;flex:0 0 64px;font-size:0.75rem"
+                        class="temp-parte-input">
                     <div style="flex:1"></div>
                                         <button type="button" onclick="eliminarFilaTemporada(${i})"
                         style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
@@ -1599,7 +1600,8 @@ function agregarFilaTemporada(modo) {
                 color:var(--muted);white-space:nowrap">Nº ${i + 1}</span>
             <input type="number" id="temp-parte-${i}" placeholder="Parte" min="2"
                 title="Rellena solo si es la 2ª parte (o posterior) de esta misma temporada"
-                style="width:64px;min-width:64px;max-width:64px;flex:0 0 64px;font-size:0.75rem">
+                style="width:64px;min-width:64px;max-width:64px;flex:0 0 64px;font-size:0.75rem"
+                class="temp-parte-input">
             <div style="flex:1"></div>
             <button type="button"
                 onclick="eliminarFilaTemporada(${i});_eliminarFilaImagenTemporada(${i})"
