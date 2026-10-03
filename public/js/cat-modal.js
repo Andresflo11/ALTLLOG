@@ -762,7 +762,7 @@ function meRenderContadorReinicio(item, color) {
 
     wrap.innerHTML = `
         <span style="font-family:'DM Sans',sans-serif;font-size:0.78rem;color:var(--text)">
-            Veces ${label}: <strong style="color:${color}">${veces}</strong>
+            Veces ${label}: <strong style="color:${color};display:inline-block;transform:translateY(0px)">${veces}</strong>
         </span>
         <button type="button" onclick="meReiniciarProgreso()"
             style="padding:0.3rem 0.6rem;border-radius:6px;border:1px solid var(--border2);background:transparent;

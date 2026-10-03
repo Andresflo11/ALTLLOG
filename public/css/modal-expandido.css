@@ -324,6 +324,49 @@
   .me-contenido       { padding: 1.25rem 1rem; max-width: 100%; }
   .me-titulo          { font-size: 1.6rem; text-align: left; }
   .me-meta            { justify-content: center; }
+
+  /* Botones cerrar y "Ver página" flotando sobre el póster, arriba a la derecha */
+  .modal-expandido-inner .close-btn {
+    position: absolute;
+    top: 1.5rem;
+    right: 0.75rem;
+    z-index: 5;
+    margin-left: 0 !important;
+    background: rgba(8,10,15,0.6);
+    backdrop-filter: blur(6px);
+  }
+  .modal-expandido-inner #btn-ir-item {
+    position: absolute;
+    top: 4rem;
+    right: 0.75rem;
+    z-index: 5;
+    width: 32px !important;
+    height: 32px !important;
+    padding: 0 !important;
+    border-radius: 8px !important;
+    background: rgba(8,10,15,0.6) !important;
+    backdrop-filter: blur(6px);
+    font-size: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center;
+    line-height: 32px;
+  }
+  .modal-expandido-inner #btn-ir-item::after {
+    content: "↗";
+    display: block;
+    font-size: 1.05rem;
+    line-height: 1;
+    position: relative;
+    left: -2px;
+  }
+  .me-contenido > div:first-child {
+    display: block !important;
+  }
+  .me-contenido > div:first-child .me-titulo {
+    padding-right: 0;
+  }
   .me-tabs            { gap: 0.3rem; }
   .me-tab             { padding: 0.22rem 0.55rem; font-size: 0.68rem; }
   .me-cap-dot         { width: 24px; height: 24px; font-size: 0.55rem; }
