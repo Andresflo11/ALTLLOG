@@ -247,7 +247,29 @@ main {
  */
 @media (max-width: 860px) {
   .layout { grid-template-columns: 1fr; }
-  .header-stats { display: none; }
+
+  /* Estadísticas del header en móvil: junto al logo, compactas */
+  .header-stats {
+    display: flex;
+    order: 1;              /* mismo order que el logo; va después en el DOM */
+    flex: 0 1 auto;
+    min-width: 0;
+    gap: 0.55rem;
+    font-size: 0.42rem;
+    letter-spacing: 0.02em;
+    line-height: 1.15;
+    text-align: center;
+  }
+  .header-stat {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .header-stat strong {
+    font-size: 0.75rem;
+    margin-bottom: 0.05rem;
+  }
 
   header {
     flex-wrap: wrap;
@@ -290,7 +312,20 @@ main {
     width: 100%;
   }
 
-  #dash-btn-anadir, #btn-anadir-categoria { order: 5; flex-shrink: 0; margin-top: 0.3rem; }
+  /* Botón Añadir en la primera fila, al lado del avatar */
+  #dash-btn-anadir, #btn-anadir-categoria {
+    order: 2;
+    flex-shrink: 0;
+    margin-left: auto;
+    margin-top: 0;
+    padding: 0.4rem 0.8rem;
+    font-size: 0.8rem;
+  }
+  /* Si el botón está visible (admin), el avatar ya no necesita empujarse solo */
+  #dash-btn-anadir:not([style*="none"]) ~ #user-menu-wrap,
+  #btn-anadir-categoria:not([style*="none"]) ~ #user-menu-wrap {
+    margin-left: 0;
+  }
 
   #user-menu-wrap #btn-login-topbar {
     width: 34px;
