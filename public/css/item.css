@@ -98,6 +98,19 @@
 
   .saga-card { width: 95px; }
   .saga-tl-track { padding: 0 35px; }
+
+  /* DLCs: portada a la izquierda, tipo y nombre apilados */
+  .item-dlc-row {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    column-gap: 0.7rem;
+    row-gap: 0.1rem;
+    align-items: start;
+    padding: 0.55rem 0;
+  }
+  .item-dlc-row .item-dlc-poster { grid-row: 1 / span 2; }
+  .item-dlc-row .item-dlc-tipo   { grid-column: 2; min-width: 0; }
+  .item-dlc-row .item-dlc-nombre { grid-column: 2; min-width: 0; word-break: break-word; }
 }
 /* ── Columna izquierda ───────────────────────────────── */
 .item-left-col {

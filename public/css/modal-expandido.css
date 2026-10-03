@@ -372,6 +372,42 @@
   .me-cap-dot         { width: 24px; height: 24px; font-size: 0.55rem; }
   .me-progreso-header { gap: 0.5rem; }
 
+  /* ── DLCs / Actualizaciones / Expansiones en móvil ──
+   * Portada a la izquierda; a la derecha tipo, nombre, logros y estado apilados */
+  #me-dlcs > div:first-child,
+  #me-dlcs-usuario > div:first-child {
+    display: none !important; /* cabecera Tipo/Nombre/Logros/Estado: sobra al apilar */
+  }
+  #me-dlcs [data-dlc-modal-idx],
+  #me-dlcs-usuario [data-dlc-modal-idx] {
+    display: grid !important;
+    grid-template-columns: 30px 1fr;
+    column-gap: 0.7rem;
+    row-gap: 0.15rem;
+    align-items: start !important;
+    padding: 0.6rem 0 !important;
+  }
+  #me-dlcs [data-dlc-modal-idx] > :nth-child(1),
+  #me-dlcs-usuario [data-dlc-modal-idx] > :nth-child(1) {
+    grid-row: 1 / span 4; /* la portada ocupa todo el alto */
+  }
+  #me-dlcs [data-dlc-modal-idx] > :nth-child(n+2),
+  #me-dlcs-usuario [data-dlc-modal-idx] > :nth-child(n+2) {
+    grid-column: 2;
+    min-width: 0 !important;
+    text-align: left !important;
+    word-break: break-word;
+  }
+  #me-dlcs [data-dlc-modal-idx] > span:empty,
+  #me-dlcs-usuario [data-dlc-modal-idx] > span:empty {
+    display: none !important;
+  }
+
+  /* Formulario de edición de DLC (admin): 3 selects caben mejor en 2 columnas */
+  #me-form-contenido [style*="grid-template-columns:1fr 1fr 1fr auto"] {
+    grid-template-columns: 1fr 1fr !important;
+  }
+
   /* Formulario de edición: todo lo que viene de cat-forms.js con
    * display:flex horizontal pasa a envolver (wrap) en vez de
    * desbordar — evita el scroll lateral del modal al editar. */

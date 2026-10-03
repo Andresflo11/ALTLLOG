@@ -428,3 +428,100 @@
     gap: 0.65rem;
   }
 }
+
+/* ── Vista lista en móvil ───────────────────────────────
+ * Miniatura a la izquierda, info apilada al centro,
+ * botones (solo admin) apilados a la derecha.
+ */
+@media (max-width: 640px) {
+  .list-item {
+    display: grid;
+    grid-template-columns: 40px 1fr auto;
+    column-gap: 0.75rem;
+    row-gap: 0;
+    align-items: start;
+    padding: 0.65rem 0.75rem;
+  }
+
+  /* Sin botones (usuario normal): no reservar la tercera columna */
+  .list-item:not(:has(.list-actions button)) {
+    grid-template-columns: 40px 1fr;
+  }
+
+  /* Elementos que sobran en móvil */
+  .list-item .platform-dot,
+  .list-item > span[title="Logros"] { display: none; }
+
+  .list-thumb {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    width: 40px;
+    height: 58px;
+  }
+
+  /* Bloque título + estado (el div sin clase) */
+  .list-item > div:not([class]) {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  .list-title {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    line-height: 1.25;
+  }
+
+  .list-estado {
+    margin-top: 0.15rem;
+    line-height: 1.4;
+    word-break: break-word;
+  }
+
+  .list-fecha {
+    grid-column: 2;
+    grid-row: 2;
+    margin-top: 0.25rem;
+    font-size: 0.64rem;
+  }
+
+  .list-rating {
+    grid-column: 2;
+    grid-row: 3;
+    justify-self: start;
+    margin-top: 0.3rem;
+    font-size: 0.68rem;
+    padding: 1px 7px;
+  }
+
+  /* Botones apilados a la derecha, centrados en vertical */
+  .list-actions {
+    grid-column: 3;
+    grid-row: 1 / span 3;
+    align-self: center;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .list-actions .card-btn {
+    flex: 0 0 auto;
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    min-height: 42px;
+    box-sizing: border-box;
+    padding: 0 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+  }
+  .list-actions .card-btn svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+}
