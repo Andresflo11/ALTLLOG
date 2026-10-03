@@ -525,28 +525,28 @@ function activarEdicionEnModal(id) {
                     </div>
                 </div>
                 <div style="display:flex;gap:0.5rem;align-items:center">
-                    <div style="flex:1">
+                    <div style="flex:1;min-width:98px">
                         <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;
                             color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;
                             margin-bottom:0.25rem">Año</div>
                         <input type="number" id="temp-anio-${i}" value="${t.anio ?? ""}" placeholder="Año" style="width:100%">
                     </div>
-                    <div style="flex:2">
+                    <div style="flex:2;min-width:100px">
                         <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;
                             color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;
                             margin-bottom:0.25rem">Línea publicación</div>
                         <div style="display:flex;gap:0.3rem">
-                            <input type="number" id="temp-pub-inicio-${i}" value="${t.pubInicio ?? ""}" placeholder="Inicio" step="0.1" style="width:100%">
-                            <input type="number" id="temp-pub-fin-${i}" value="${t.pubFin ?? ""}" placeholder="Fin" step="0.1" style="width:100%">
+                            <input type="number" id="temp-pub-inicio-${i}" value="${t.pubInicio ?? ""}" placeholder="Inicio" step="0.1" style="width:100%;min-width:0">
+                            <input type="number" id="temp-pub-fin-${i}" value="${t.pubFin ?? ""}" placeholder="Fin" step="0.1" style="width:100%;min-width:0">
                         </div>
                     </div>
-                    <div style="flex:2">
+                    <div style="flex:2;min-width:100px">
                         <div style="font-family:'JetBrains Mono',monospace;font-size:0.56rem;
                             color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;
                             margin-bottom:0.25rem">Línea cronológica</div>
                         <div style="display:flex;gap:0.3rem">
-                            <input type="number" id="temp-crono-inicio-${i}" value="${t.cronoInicio ?? ""}" placeholder="Inicio" step="0.1" style="width:100%">
-                            <input type="number" id="temp-crono-fin-${i}" value="${t.cronoFin ?? ""}" placeholder="Fin" step="0.1" style="width:100%">
+                            <input type="number" id="temp-crono-inicio-${i}" value="${t.cronoInicio ?? ""}" placeholder="Inicio" step="0.1" style="width:100%;min-width:0">
+                            <input type="number" id="temp-crono-fin-${i}" value="${t.cronoFin ?? ""}" placeholder="Fin" step="0.1" style="width:100%;min-width:0">
                         </div>
                     </div>
                 </div>

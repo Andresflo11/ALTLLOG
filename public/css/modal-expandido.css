@@ -382,4 +382,20 @@
     font-size: 0.78rem !important;
     padding: 0.45rem 0.15rem !important;
   }
+
+  /* Año: 4 dígitos necesitan más espacio mínimo que un simple número,
+   * pero sin pasarse del hueco real que le deja el wrapper +/− */
+  #me-form-contenido input[id^="temp-anio-"],
+  #me-form-contenido input[id^="tomo-anio-"] {
+    min-width: 40px !important;
+  }
+  /* Líneas de publicación/cronológica: normalmente 1-2 dígitos, más compactas */
+  #me-form-contenido input[id^="temp-pub-"],
+  #me-form-contenido input[id^="temp-crono-"],
+  #me-form-contenido input[id^="tomo-pub-"],
+  #me-form-contenido input[id^="tomo-crono-"] {
+    min-width: 38px !important;
+    font-size: 0.72rem !important;
+    padding: 0.4rem 0.1rem !important;
+  }
 }

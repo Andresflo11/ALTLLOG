@@ -522,6 +522,7 @@ const pctGlobal = capMax > 0 ? Math.min(100, Math.round((capActual / capMax) * 1
     } else {
         modal.classList.add("me-visible");
     }
+    document.body.style.overflow = "hidden";
 
     // Aplicar color de categoría a los botones prog-btn del modal
 document.querySelectorAll("#modal-expandido .prog-btn").forEach(btn => {
@@ -628,6 +629,7 @@ function cerrarModalExpandido() {
     }
 
     modal.classList.remove("me-visible");
+    document.body.style.overflow = "";
     setTimeout(() => {
         modal.classList.add("oculto");
         const contEl = document.getElementById("me-tab-contenido");
