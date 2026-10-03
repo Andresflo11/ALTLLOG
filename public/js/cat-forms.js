@@ -432,7 +432,7 @@ function activarEdicionEnModal(id) {
                     <input type="url" id="dlc-imagen-${i}" value="${esc(d.imagen ?? "")}"
                         placeholder="URL portada vertical (opcional)" style="flex:2;font-size:0.8rem">
                     <input type="number" id="dlc-anio-${i}" value="${d.anio ?? ""}"
-                        placeholder="Año" style="flex:1;font-size:0.8rem">
+                        placeholder="Año" style="flex:1;font-size:0.8rem" class="dlc-anio-input num-init">
                 </div>
             </div>`).join("");
             dlcsHTML = `<div style="grid-column:1/-1">
@@ -1318,7 +1318,7 @@ function agregarFilaDlc() {
         </div>
         <div style="display:flex;gap:0.5rem;align-items:center">
             <input type="url" id="dlc-imagen-${i}" placeholder="URL portada vertical (opcional)" style="flex:2;font-size:0.8rem">
-            <input type="number" id="dlc-anio-${i}" placeholder="Año" style="flex:1;font-size:0.8rem">
+            <input type="number" id="dlc-anio-${i}" placeholder="Año" style="flex:1;font-size:0.8rem" class="dlc-anio-input num-init">
         </div>`;
     container.appendChild(div);
 }

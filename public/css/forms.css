@@ -368,6 +368,12 @@ input[type="number"] {
   flex-shrink: 0;
 }
 
+.num-wrap:has(.dlc-anio-input),
+.num-wrap-dlc-anio {
+  width: auto;
+  flex: 0 0 120px;
+}
+
 .num-wrap:focus-within { border-color: var(--accent); }
 
 .num-wrap input[type="number"] {
