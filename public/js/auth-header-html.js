@@ -107,16 +107,16 @@
           <div style="display:flex;gap:0.3rem;margin-bottom:1.25rem" id="admin-tabs">
             <button onclick="adminTab('usuarios')" id="tab-btn-usuarios"
               style="flex:1;padding:0.5rem;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#000;font-family:'DM Sans',sans-serif;font-size:0.82rem;font-weight:600;cursor:pointer">
-              👥 Usuarios
+              <span style="display:inline-flex;align-items:center;justify-content:center;gap:0.4rem"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Usuarios</span>
             </button>
             <button onclick="adminTab('sugerencias')" id="tab-btn-sugerencias"
               style="flex:1;padding:0.5rem;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:0.82rem;cursor:pointer;position:relative">
-              💡 Sugerencias
+              <span style="display:inline-flex;align-items:center;justify-content:center;gap:0.4rem"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V18h6v-1.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></svg>Sugerencias</span>
               <span id="badge-sugerencias" style="display:none;position:absolute;top:-5px;right:-5px;background:#e91e63;color:#fff;font-size:0.55rem;font-family:'JetBrains Mono',monospace;border-radius:99px;padding:1px 5px;min-width:16px;text-align:center"></span>
             </button>
             <button onclick="adminTab('contacto')" id="tab-btn-contacto"
               style="flex:1;padding:0.5rem;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:0.82rem;cursor:pointer;position:relative">
-              ✉ Contacto
+              <span style="display:inline-flex;align-items:center;justify-content:center;gap:0.4rem"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>Contacto</span>
               <span id="badge-contacto" style="display:none;position:absolute;top:-5px;right:-5px;background:#7c5cfc;color:#fff;font-size:0.55rem;font-family:'JetBrains Mono',monospace;border-radius:99px;padding:1px 5px;min-width:16px;text-align:center"></span>
             </button>
           </div>

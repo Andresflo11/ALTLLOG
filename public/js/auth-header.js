@@ -19,6 +19,11 @@ function setSesion(user, recordar = false) {
     }
 }
 
+const _svgIco = (paths, size = 12) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0">${paths}</svg>`;
+const ICO_CORONA  = _svgIco('<path d="M2 18h20"/><path d="M3 18 2 7l5 4 5-7 5 7 5-4-1 11"/>');
+const ICO_USUARIO = _svgIco('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>');
+const _etiqueta   = (ico, txt) => `<span style="display:inline-flex;align-items:center;gap:0.35rem">${ico}${txt}</span>`;
+
 function actualizarBtnSesion() {
     const user     = getSesion();
     const btn      = document.getElementById("btn-login-topbar");
@@ -195,7 +200,7 @@ async function cargarListaUsuarios() {
                 <div style="width:30px;height:30px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;color:var(--accent)">${u.username[0].toUpperCase()}</div>
                 <div>
                   <div style="font-size:0.88rem;font-weight:600">${u.username}</div>
-                  <div style="font-size:0.72rem;color:var(--muted)">${u.rol === "admin" ? "👑 Admin" : "👤 Usuario"}</div>
+                  <div style="font-size:0.72rem;color:var(--muted)">${u.rol === "admin" ? _etiqueta(ICO_CORONA, "Admin") : _etiqueta(ICO_USUARIO, "Usuario")}</div>
                 </div>
               </div>
               ${(() => {
@@ -210,11 +215,11 @@ async function cargarListaUsuarios() {
                         <button onclick="eliminarUsuario(${u.id}, this)" style="padding:0.3rem 0.65rem;background:#ef444415;border:1px solid #ef444430;color:#ef4444;border-radius:6px;cursor:pointer;font-size:0.78rem"
                           onmouseover="this.style.background='#ef444425'" onmouseout="this.style.background='#ef444415'">Eliminar</button>
                       </div>`
-                    : `<span style="font-size:0.72rem;color:var(--muted);padding:0.3rem 0.65rem">👑 Admin</span>`;
+                    : `<span style="font-size:0.72rem;color:var(--muted);padding:0.3rem 0.65rem">${_etiqueta(ICO_CORONA, "Admin")}</span>`;
                 return `
                   <div style="display:flex;gap:0.4rem">
                     <button onclick="toggleAdminUsuario(${u.id}, 'admin', this)" style="padding:0.3rem 0.65rem;background:#7c5cfc15;border:1px solid #7c5cfc30;color:#7c5cfc;border-radius:6px;cursor:pointer;font-size:0.78rem"
-                      onmouseover="this.style.background='#7c5cfc25'" onmouseout="this.style.background='#7c5cfc15'">👑 Hacer admin</button>
+                      onmouseover="this.style.background='#7c5cfc25'" onmouseout="this.style.background='#7c5cfc15'">${_etiqueta(ICO_CORONA, "Hacer admin")}</button>
                     <button onclick="eliminarUsuario(${u.id}, this)" style="padding:0.3rem 0.65rem;background:#ef444415;border:1px solid #ef444430;color:#ef4444;border-radius:6px;cursor:pointer;font-size:0.78rem"
                       onmouseover="this.style.background='#ef444425'" onmouseout="this.style.background='#ef444415'">Eliminar</button>
                   </div>`;
@@ -265,8 +270,8 @@ async function toggleAdminUsuario(id, nuevoRol, btn) {
             body: JSON.stringify({ rol: nuevoRol })
         });
         if (res.ok) cargarListaUsuarios();
-        else { btn.disabled = false; btn.textContent = nuevoRol === "admin" ? "👑 Hacer admin" : "Quitar admin"; }
-    } catch { btn.disabled = false; btn.textContent = nuevoRol === "admin" ? "👑 Hacer admin" : "Quitar admin"; }
+        else { btn.disabled = false; btn.innerHTML = nuevoRol === "admin" ? _etiqueta(ICO_CORONA, "Hacer admin") : "Quitar admin"; }
+    } catch { btn.disabled = false; btn.innerHTML = nuevoRol === "admin" ? _etiqueta(ICO_CORONA, "Hacer admin") : "Quitar admin"; }
 }
 
 // actualizarBtnSesion la llama auth-header-html.js tras inyectar el HTML
