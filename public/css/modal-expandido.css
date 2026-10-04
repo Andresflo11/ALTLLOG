@@ -420,6 +420,10 @@
     min-width: 0;
     max-width: 100%;
   }
+  /* Filas con botón de búsqueda: el botón se queda al lado del campo */
+  #me-form-contenido [style*="position:relative"][style*="display:flex"] {
+    flex-wrap: nowrap !important;
+  }
   #me-form-contenido img {
     max-width: 100%;
     height: auto;

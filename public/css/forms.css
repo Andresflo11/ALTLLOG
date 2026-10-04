@@ -704,14 +704,9 @@ input[type="number"] {
   opacity: 0.5;
 }
 
-@media (max-width: 480px) {
-  .titulo-edicion-wrap { position: static !important; }
-  .input-titulo-edicion { padding-right: 0.85rem !important; }
-  .titulo-edicion-botones {
-    position: static !important;
-    transform: none !important;
-    margin-top: 0.4rem;
-    justify-content: flex-end;
-    width: 100%;
-  }
+/* Lupa(s) dentro del campo de título, a la derecha, en todos los tamaños */
+#me-form-contenido .input-titulo-edicion { padding-right: 52px !important; }
+#me-form-contenido .titulo-edicion-wrap:has([id^="btn-igdb-manual-"]) .input-titulo-edicion {
+  padding-right: 92px !important; /* juegos: lupa + botón IGDB */
 }
+.titulo-edicion-botones { flex-wrap: nowrap !important; }
