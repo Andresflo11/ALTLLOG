@@ -323,8 +323,23 @@ main {
     flex-shrink: 0;
     margin-left: auto;
     margin-top: 0;
-    padding: 0.4rem 0.8rem;
-    font-size: 0.8rem;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 0;            /* oculta el texto "Añadir" */
+    justify-content: center;
+    position: relative;
+  }
+  #dash-btn-anadir::after, #btn-anadir-categoria::after {
+    content: "";
+    display: block;
+    width: 10px;
+    height: 10px;
+    transform: translateX(-3px) translateY(-1px);
+    background:
+      linear-gradient(#000, #000) center / 100% 2px no-repeat,
+      linear-gradient(#000, #000) center / 2px 100% no-repeat;
   }
   /* Si el botón está visible (admin), el avatar ya no necesita empujarse solo */
   #dash-btn-anadir:not([style*="none"]) ~ #user-menu-wrap,

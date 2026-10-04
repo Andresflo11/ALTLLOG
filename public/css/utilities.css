@@ -139,6 +139,22 @@
 .d5 { animation-delay: 0.20s; }
 .d6 { animation-delay: 0.24s; }
 
+/* ── Evitar el zoom automático de iOS al enfocar campos ─
+ * iOS hace zoom si el texto del campo es menor a 16px.
+ */
+@media (max-width: 860px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  select,
+  textarea,
+  #me-form-contenido input,
+  #me-form-contenido select,
+  #me-form-contenido textarea,
+  .num-wrap input[type="number"],
+  .search-wrap input[type="search"] {
+    font-size: 16px !important;
+  }
+}
+
 /* ── Empty state ────────────────────────────────────────
  * El mensaje que aparece cuando no hay resultados.
  */
