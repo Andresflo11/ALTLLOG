@@ -117,7 +117,7 @@ form.setAttribute("autocomplete", "off");
     }
     if (config.usaEpisodios) {
         add(`<div style="grid-column:1/-1">
-    <label style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;display:block;margin-bottom:0.4rem">Temporadas / OVAs / Especiales / Películas / ONAs</label>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;display:block;margin-bottom:0.4rem">Temporadas / OVAs / Especiales / Películas / ONAs</div>
     <div id="temporadas-container-inline"></div>
 <button type="button" onclick="agregarFilaTemporada('inline')"
         style="margin-top:0.5rem;padding:0.4rem 0.9rem;border-radius:7px;border:1px dashed var(--border2);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:0.8rem;cursor:pointer;width:100%">
@@ -129,7 +129,7 @@ form.setAttribute("autocomplete", "off");
     }
     if (config.usaTomos) {
     add(`<div style="grid-column:1/-1">
-        <label style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;display:block;margin-bottom:0.4rem">${config.tomoLabel ? "Volúmenes" : "Tomos"}</label>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;display:block;margin-bottom:0.4rem">${config.tomoLabel ? "Volúmenes" : "Tomos"}</div>
         <div id="tomos-container-inline"></div>
         <button type="button" onclick="agregarFilaTomo('inline')"
             style="margin-top:0.5rem;padding:0.4rem 0.9rem;border-radius:7px;border:1px dashed var(--border2);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:0.8rem;cursor:pointer;width:100%">

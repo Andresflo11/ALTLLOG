@@ -225,6 +225,13 @@
     // Insertar modales al final del body
     document.body.insertAdjacentHTML("beforeend", modalesHTML);
 
+    // Asociar cada <label> con su input (accesibilidad)
+    document.querySelectorAll("#modal-auth label, #modal-cuenta label").forEach(l => {
+        if (l.htmlFor) return;
+        const inp = l.parentElement.querySelector("input");
+        if (inp?.id) l.htmlFor = inp.id;
+    });
+
     // Llamar actualizarBtnSesion ahora que el HTML ya está en el DOM
     if (typeof actualizarBtnSesion === "function") actualizarBtnSesion();
 })();

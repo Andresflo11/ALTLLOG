@@ -27,6 +27,7 @@ let idAEliminar  = null;
 
 document.getElementById("titulo-categoria").textContent =
     config.label ? config.label.slice(2).toUpperCase() : tipo.toUpperCase();
+document.getElementById("titulo-categoria").style.color = config.color;
 
 document.querySelectorAll(".platform-btn").forEach(btn => {
     const href = btn.getAttribute("href") ?? "";
