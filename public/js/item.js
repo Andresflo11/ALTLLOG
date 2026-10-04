@@ -499,7 +499,10 @@ function renderLineaTiempoSaga(items, color) {
       </div>`;
   }).join("");
 
-  const anchoTrack = Math.max(todosValores.length * 88, 460);
+  // Ancho mínimo según la cantidad de puntos: con pocos elementos el track
+  // se ajusta a la pantalla (width:100%), y solo hace scroll cuando ya no
+  // caben sin que se apilen los pósters (88px por punto + padding lateral).
+  const anchoTrack = (todosValores.length - 1) * 88 + 110;
   wrap.innerHTML = `<div class="saga-tl-track" id="saga-tl-track" style="min-width:${anchoTrack}px">
     ${filasHTML}
   </div>`;
