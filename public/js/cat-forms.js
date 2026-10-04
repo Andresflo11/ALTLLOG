@@ -389,6 +389,11 @@ function activarEdicionEnModal(id) {
                         const dlcRows = dlcs.map((d, i) => `
             <div id="dlc-row-${i}" style="display:flex;flex-direction:column;gap:0.4rem;padding:0.5rem 0;
                 border-bottom:1px solid var(--border)">
+                <div style="display:flex;justify-content:flex-end">
+                    <button type="button" onclick="eliminarFilaDlc(${i})" title="Quitar"
+                        style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
+                        border-radius:6px;padding:0.15rem 0.6rem;cursor:pointer;font-size:0.75rem">✕</button>
+                </div>
                                 <div style="display:flex;gap:0.5rem;align-items:center;position:relative">
                     <input type="text" id="dlc-nombre-${i}" value="${esc(d.nombre ?? "")}"
                         placeholder="Nombre del DLC" style="flex:1;min-width:0">
@@ -414,7 +419,7 @@ function activarEdicionEnModal(id) {
                         background:#141720;border:1px solid rgba(255,255,255,0.12);border-radius:10px;
                         z-index:9999;max-height:220px;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,0.6)"></div>
                 </div>
-                <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:0.4rem;align-items:center">
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.4rem;align-items:center">
                     <select id="dlc-tipo-${i}" style="font-size:0.78rem">
                         ${config.tiposDlc.map(t => `<option ${t === d.tipo ? "selected" : ""}>${t}</option>`).join("")}
                     </select>
@@ -424,9 +429,6 @@ function activarEdicionEnModal(id) {
                     <select id="dlc-logros-${i}" style="font-size:0.78rem">
                         ${config.opcionesLogros.map(o => `<option ${o === d.logros ? "selected" : ""}>${o}</option>`).join("")}
                     </select>
-                    <button type="button" onclick="eliminarFilaDlc(${i})"
-                        style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
-                        border-radius:6px;padding:0.3rem 0.5rem;cursor:pointer;white-space:nowrap">✕</button>
                 </div>
                 <div style="display:flex;gap:0.5rem;align-items:center">
                     <input type="url" id="dlc-imagen-${i}" value="${esc(d.imagen ?? "")}"
@@ -1314,12 +1316,17 @@ function agregarFilaDlc() {
             <select id="dlc-logros-${i}">
                 ${cfg.opcionesLogros.map(o => `<option>${o}</option>`).join("")}
             </select>
-            <button type="button" onclick="eliminarFilaDlc(${i})" style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);border-radius:6px;padding:0.3rem 0.6rem;cursor:pointer;flex-shrink:0">✕</button>
         </div>
         <div style="display:flex;gap:0.5rem;align-items:center">
             <input type="url" id="dlc-imagen-${i}" placeholder="URL portada vertical (opcional)" style="flex:2;font-size:0.8rem">
             <input type="number" id="dlc-anio-${i}" placeholder="Año" style="flex:1;font-size:0.8rem" class="dlc-anio-input num-init">
         </div>`;
+    const cab = document.createElement("div");
+    cab.style.cssText = "display:flex;justify-content:flex-end";
+    cab.innerHTML = `<button type="button" onclick="eliminarFilaDlc(${i})" title="Quitar"
+        style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
+        border-radius:6px;padding:0.15rem 0.6rem;cursor:pointer;font-size:0.75rem">✕</button>`;
+    div.prepend(cab);
     container.appendChild(div);
 }
 

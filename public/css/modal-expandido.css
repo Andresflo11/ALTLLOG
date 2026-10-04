@@ -404,7 +404,7 @@
   }
 
   /* Formulario de edición de DLC (admin): 3 selects caben mejor en 2 columnas */
-  #me-form-contenido [style*="grid-template-columns:1fr 1fr 1fr auto"] {
+  #me-form-contenido [style*="grid-template-columns:1fr 1fr 1fr;"] {
     grid-template-columns: 1fr 1fr !important;
   }
 

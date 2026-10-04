@@ -674,6 +674,36 @@ input[type="number"] {
   .search-wrap input[type="search"]:focus { width: 200px; }
 }
 
+/* ── Botones "Buscar": solo la lupa, sin texto ──────────
+ * font-size:0 oculta la palabra aunque el JS la reescriba;
+ * la lupa se dibuja con ::before para que nunca desaparezca.
+ */
+:is([id^="btn-api-dlc-"], [id^="btn-api-temp-"], [id^="btn-api-tomo-"], [id^="btn-api-edit-"]),
+#me-form-contenido :is([id^="btn-api-dlc-"], [id^="btn-api-temp-"], [id^="btn-api-tomo-"], [id^="btn-api-edit-"]) {
+  font-size: 0 !important;
+  gap: 0 !important;
+  padding: 0.3rem 0.55rem !important;
+  justify-content: center;
+}
+
+:is([id^="btn-api-dlc-"], [id^="btn-api-temp-"], [id^="btn-api-tomo-"], [id^="btn-api-edit-"]) > svg {
+  display: none;
+}
+
+:is([id^="btn-api-dlc-"], [id^="btn-api-temp-"], [id^="btn-api-tomo-"], [id^="btn-api-edit-"])::before {
+  content: "";
+  display: block;
+  width: 13px;
+  height: 13px;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+:is([id^="btn-api-dlc-"], [id^="btn-api-temp-"], [id^="btn-api-tomo-"], [id^="btn-api-edit-"]):disabled {
+  opacity: 0.5;
+}
+
 @media (max-width: 480px) {
   .titulo-edicion-wrap { position: static !important; }
   .input-titulo-edicion { padding-right: 0.85rem !important; }
