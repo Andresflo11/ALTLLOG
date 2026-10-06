@@ -17,15 +17,73 @@ const SALT_ROUNDS      = 10;
 const app  = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(cors({ origin: process.env.ALLOWED_ORIGIN || '*' }));
+// Detrás del proxy del hosting (Render, Railway, etc.) para que req.ip sea la IP real.
+// Si corres directo sin proxy, pon 0.
+app.set('trust proxy', 1);
+
+// CORS: la app se sirve desde el mismo origen, así que por defecto no se abre a otros.
+// Si necesitas otro origen, ponlo en ALLOWED_ORIGIN (varios separados por coma).
+const ORIGENES_PERMITIDOS = (process.env.ALLOWED_ORIGIN || '').split(',').map(s => s.trim()).filter(Boolean);
+app.use(cors({
+    origin: (origin, cb) => {
+        if (!origin) return cb(null, true);                     // mismo origen / herramientas
+        cb(null, ORIGENES_PERMITIDOS.includes(origin));
+    }
+}));
+
 app.use((req, res, next) => {
     res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    if (req.secure) res.setHeader('Strict-Transport-Security', 'max-age=15552000');
     next();
 });
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
+
+// ── Rate limit en memoria (sin dependencias) ──────────────
+function limitar({ ventanaMs, max, mensaje, clave }) {
+    const registros = new Map();
+    setInterval(() => {
+        const ahora = Date.now();
+        for (const [k, v] of registros) if (v.reinicio < ahora) registros.delete(k);
+    }, 60 * 1000).unref();
+
+    return (req, res, next) => {
+        const k     = clave ? clave(req) : req.ip;
+        const ahora = Date.now();
+        let r = registros.get(k);
+        if (!r || r.reinicio < ahora) { r = { n: 0, reinicio: ahora + ventanaMs }; registros.set(k, r); }
+        r.n++;
+        if (r.n > max) {
+            res.setHeader('Retry-After', Math.ceil((r.reinicio - ahora) / 1000));
+            return res.status(429).json({ error: mensaje || 'Demasiadas peticiones, intenta más tarde' });
+        }
+        next();
+    };
+}
+
+const limiteLogin = limitar({
+    ventanaMs: 15 * 60 * 1000, max: 10,
+    mensaje: 'Demasiados intentos. Espera 15 minutos.',
+    clave: req => `${req.ip}|${String(req.body?.username || '').toLowerCase()}`
+});
+const limiteRegistro = limitar({
+    ventanaMs: 60 * 60 * 1000, max: 5,
+    mensaje: 'Demasiados registros desde esta conexión. Intenta más tarde.'
+});
+const limiteFormularios = limitar({
+    ventanaMs: 60 * 60 * 1000, max: 5,
+    mensaje: 'Has enviado demasiados mensajes. Intenta más tarde.'
+});
+const limiteApi = limitar({
+    ventanaMs: 60 * 1000, max: 120,
+    mensaje: 'Demasiadas búsquedas, espera un momento.',
+    clave: req => String(req.user?.id ?? req.ip)
+});
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(adjuntarUsuario);
-app.use('/api', requireAdmin); // todo /api/* (RAWG, TMDB, MAL...) solo para admin
+app.use('/api', requireAdmin, limiteApi); // todo /api/* (RAWG, TMDB, MAL...) solo para admin
 
 // ── Base de datos ───────────────────────────────────
 const db = createClient({
@@ -477,7 +535,7 @@ app.put('/admin/usuarios/:id/rol', requireAdmin, async (req, res) => {
 });
 
 // ── Sugerencias: crear ────────────────────────────────
-app.post('/sugerencias', async (req, res) => {
+app.post('/sugerencias', limiteFormularios, async (req, res) => {
     try {
         await dbRun(`CREATE TABLE IF NOT EXISTS sugerencias (
             id        INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -488,6 +546,8 @@ app.post('/sugerencias', async (req, res) => {
             leida     INTEGER DEFAULT 0
         )`);
         const { titulo, categoria, detalle } = req.body;
+        if (!titulo || String(titulo).length > 200 || String(categoria || '').length > 100 || String(detalle || '').length > 2000)
+            return res.status(400).json({ error: 'Datos inválidos' });
         const fecha = new Date().toISOString().split('T')[0];
         const result = await dbRun(
             `INSERT INTO sugerencias (titulo, categoria, detalle, fecha) VALUES (?, ?, ?, ?)`,
@@ -530,7 +590,7 @@ app.delete('/sugerencias/:id', requireAdmin, async (req, res) => {
 });
 
 // ── Contacto: crear ───────────────────────────────────
-app.post('/contacto', async (req, res) => {
+app.post('/contacto', limiteFormularios, async (req, res) => {
     try {
         await dbRun(`CREATE TABLE IF NOT EXISTS contacto (
             id       INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -541,6 +601,8 @@ app.post('/contacto', async (req, res) => {
             leido    INTEGER DEFAULT 0
         )`);
         const { nombre, email, mensaje } = req.body;
+        if (!nombre || !email || !mensaje || String(nombre).length > 100 || String(email).length > 200 || String(mensaje).length > 2000)
+            return res.status(400).json({ error: 'Datos inválidos' });
         const fecha = new Date().toISOString().split('T')[0];
         const result = await dbRun(
             `INSERT INTO contacto (nombre, email, mensaje, fecha) VALUES (?, ?, ?, ?)`,
@@ -583,11 +645,12 @@ app.delete('/contacto/:id', requireAdmin, async (req, res) => {
 });
 
 // ── AUTH: Registro ────────────────────────────────────────
-app.post('/auth/register', async (req, res) => {
+app.post('/auth/register', limiteRegistro, async (req, res) => {
     try {
         const { username, password } = req.body;
         if (!username || !password) return res.status(400).json({ error: 'Faltan datos' });
         if (!/^[\p{L}\p{N}_.\- ]{3,24}$/u.test(username)) return res.status(400).json({ error: 'Usuario inválido (3-24 caracteres: letras, números, _ . - y espacios)' });
+        if (String(password).length < 6 || String(password).length > 100) return res.status(400).json({ error: 'La contraseña debe tener entre 6 y 100 caracteres' });
         const hash   = await bcrypt.hash(password, SALT_ROUNDS);
         const result = await dbRun(
             `INSERT INTO usuarios (username, password, rol) VALUES (?, ?, 'user')`,
@@ -599,7 +662,7 @@ app.post('/auth/register', async (req, res) => {
 });
 
 // ── AUTH: Login ───────────────────────────────────────────
-app.post('/auth/login', async (req, res) => {
+app.post('/auth/login', limiteLogin, async (req, res) => {
     try {
         const { username, password } = req.body;
         const row = await dbGet(`SELECT * FROM usuarios WHERE username = ?`, [username]);
@@ -623,6 +686,7 @@ app.put('/auth/cuenta/:id', requireSelf('id'), async (req, res) => {
         if (otro) return res.status(409).json({ error: 'Ese nombre de usuario ya está en uso' });
         let nuevaPass = row.password;
         if (passwordNueva) {
+            if (String(passwordNueva).length < 6 || String(passwordNueva).length > 100) return res.status(400).json({ error: 'La contraseña debe tener entre 6 y 100 caracteres' });
             const match = await bcrypt.compare(passwordActual, row.password);
             if (!match) return res.status(401).json({ error: 'La contraseña actual no es correcta' });
             nuevaPass = await bcrypt.hash(passwordNueva, SALT_ROUNDS);

@@ -389,7 +389,7 @@ async function guardarCuenta() {
     if (passNueva || passConfirm) {
         if (!passActual) { errorEl.textContent = "Debes introducir tu contraseña actual."; errorEl.style.display = "block"; return; }
         if (passNueva !== passConfirm) { errorEl.textContent = "Las contraseñas nuevas no coinciden."; errorEl.style.display = "block"; return; }
-        if (passNueva.length < 4) { errorEl.textContent = "La nueva contraseña debe tener al menos 4 caracteres."; errorEl.style.display = "block"; return; }
+        if (passNueva.length < 6) { errorEl.textContent = "La nueva contraseña debe tener al menos 6 caracteres."; errorEl.style.display = "block"; return; }
     }
 
     try {
