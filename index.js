@@ -387,6 +387,17 @@ app.post('/items', requireAdmin, async (req, res) => {
 });
 
 // ── API: PUT — actualizar item existente ──────────────────
+// Solo estas columnas se pueden actualizar desde el cliente
+const COLUMNAS_ITEMS_EDITABLES = new Set([
+    'tipo', 'titulo', 'estado', 'fecha', 'imagen', 'imagenes', 'plataforma',
+    'logros', 'dlcs', 'temporadas', 'progreso', 'estadoSerie',
+    'capitulosTotales', 'capituloActual', 'paginasTotales', 'paginaActual',
+    'tomos', 'progresoManga', 'valoracion', 'relacionados', 'saga',
+    'ordenPublicacion', 'ordenCronologico', 'generos', 'creador', 'estudio',
+    'anio', 'duracion', 'links', 'titulos_alt',
+    'pubInicio', 'pubFin', 'cronoInicio', 'cronoFin', 'vecesCompletado'
+]);
+
 app.put('/items/:id', requireAdmin, async (req, res) => {
     try {
         const { id } = req.params;
@@ -404,6 +415,11 @@ app.put('/items/:id', requireAdmin, async (req, res) => {
         if (item.titulos_alt   !== undefined) item.titulos_alt   = JSON.stringify(item.titulos_alt);
         if (item.imagenes      !== undefined) item.imagenes      = JSON.stringify(item.imagenes);
         delete item.id;
+
+        // Descartar cualquier clave que no esté en la lista blanca
+        for (const k of Object.keys(item)) {
+            if (!COLUMNAS_ITEMS_EDITABLES.has(k)) delete item[k];
+        }
 
         const columnas = Object.keys(item);
         const valores  = Object.values(item);
