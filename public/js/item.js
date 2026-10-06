@@ -835,7 +835,7 @@ function _swapPosterPrincipal(imagen) {
         if (img) {
             img.src = imagen;
         } else if (posterEl) {
-            posterEl.innerHTML = `<img src="${imagen}" alt="${item.titulo}">`;
+            posterEl.innerHTML = `<img src="${esc(imagen)}" alt="${esc(item.titulo)}">`;
         }
         if (bgEl) bgEl.style.backgroundImage = `url('${imagen}')`;
     };

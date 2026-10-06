@@ -1851,7 +1851,7 @@ function buscarParaRelacionar(q, itemId) {
         return `<div onclick="agregarRelacionado(${r.id}, ${itemId})"
             style="display:flex;align-items:center;gap:0.6rem;padding:0.55rem 0.8rem;cursor:pointer;border-bottom:1px solid var(--border);transition:background 0.15s"
             onmouseover="this.style.background='var(--surface)'" onmouseout="this.style.background='transparent'">
-            ${r.imagen ? `<img src="${r.imagen}" style="width:28px;height:40px;object-fit:cover;border-radius:4px;flex-shrink:0">` : `<span style="font-size:1.1rem;flex-shrink:0">${cfg2?.label.split(" ")[0] ?? "?"}</span>`}
+            ${r.imagen ? `<img src="${esc(r.imagen)}" style="width:28px;height:40px;object-fit:cover;border-radius:4px;flex-shrink:0">` : `<span style="font-size:1.1rem;flex-shrink:0">${cfg2?.label.split(" ")[0] ?? "?"}</span>`}
             <div>
                 <div style="font-size:0.82rem;line-height:1.2">${esc(r.titulo)}</div>
                 <div style="font-size:0.65rem;color:${cfg2?.color ?? "var(--muted)"};font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.06em">${cfg2?.label.slice(2) ?? r.tipo}</div>

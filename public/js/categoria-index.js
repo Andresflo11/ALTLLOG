@@ -251,14 +251,14 @@ function renderizarGrid() {
         };
 
         const posterHTML = it.imagen
-            ? `<img src="${it.imagen}" alt="${it.titulo}" loading="lazy">`
+            ? `<img src="${esc(it.imagen)}" alt="${esc(it.titulo)}" loading="lazy">`
             : `<span>${CFG.label?.split(" ")[0] || "?"}</span>`;
 
         const generos = it.generos ? (Array.isArray(it.generos) ? it.generos : (() => { try { return JSON.parse(it.generos); } catch { return []; } })()) : [];
         const metaPartes = [];
         if (it.creador) metaPartes.push(it.creador);
         if (generos.length) metaPartes.push(generos[0]);
-        const metaText = metaPartes.length ? `<div class="ci-card-meta"><span>${metaPartes.join(" · ")}</span></div>` : "";
+        const metaText = metaPartes.length ? `<div class="ci-card-meta"><span>${esc(metaPartes.join(" · "))}</span></div>` : "";
 
         card.innerHTML = `
             <div class="ci-poster">
@@ -266,7 +266,7 @@ function renderizarGrid() {
                 <div class="ci-poster-overlay"></div>
             </div>
             <div class="ci-card-info">
-                <div class="ci-card-nombre">${it.titulo || "Sin título"}</div>
+                <div class="ci-card-nombre">${esc(it.titulo || "Sin título")}</div>
                 ${metaText}
             </div>`;
 

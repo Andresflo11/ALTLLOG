@@ -83,11 +83,11 @@ function renderHomeCategories(items, homeDashIds = new Set(), _u = null, mostrar
         card.style.position = "relative";
         card.onclick = () => window.location.href = urlItem(it);
         const posterHTML = it.imagen
-          ? `<img src="${it.imagen}" alt="${it.titulo}" loading="lazy"/>`
+          ? `<img src="${esc(it.imagen)}" alt="${esc(it.titulo)}" loading="lazy"/>`
           : cfg.label.split(' ')[0];
         card.innerHTML = `
           <div class="home-item-poster">${posterHTML}</div>
-          <div class="home-item-info"><div class="home-item-titulo">${it.titulo}</div></div>
+          <div class="home-item-info"><div class="home-item-titulo">${esc(it.titulo)}</div></div>
         `;
 
          if (mostrarBtn) {

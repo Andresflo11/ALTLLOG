@@ -52,7 +52,7 @@ function _actualizarPosterModal(imagen) {
         if (img) {
             img.src = imagen;
         } else {
-            poster.innerHTML = `<img src="${imagen}" alt="">`;
+            poster.innerHTML = `<img src="${esc(imagen)}" alt="">`;
         }
         if (bg) bg.style.backgroundImage = `url('${imagen}')`;
     };
@@ -496,7 +496,7 @@ const pctGlobal = capMax > 0 ? Math.min(100, Math.round((capActual / capMax) * 1
                         onclick="window.location.href='${urlItem(r)}'"
                         onmouseover="this.style.borderColor='${cfg2?.color ?? color}';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform=''">
                         ${r.imagen
-                            ? `<img src="${r.imagen}" style="width:100%;aspect-ratio:2/3;object-fit:cover;display:block">`
+                        ? `<img src="${esc(r.imagen)}" style="width:100%;aspect-ratio:2/3;object-fit:cover;display:block">`
                             : `<div style="width:100%;aspect-ratio:2/3;display:flex;align-items:center;justify-content:center;font-size:2rem;background:var(--bg)">${cfg2?.label.split(" ")[0] ?? "?"}</div>`}
                         <div style="padding:0.4rem 0.45rem">
                             <div style="font-size:0.68rem;font-weight:600;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${esc(r.titulo)}</div>

@@ -770,7 +770,7 @@ function apiSearchAttach(inputEl, tipo, formId, fillFn) {
             btn.classList.remove("loading");
 
             if (!resultados || resultados.length === 0) {
-                dropdown.innerHTML = `<div class="api-search-empty">Sin resultados para "<strong>${query}</strong>"</div>`;
+                dropdown.innerHTML = `<div class="api-search-empty">Sin resultados para "<strong>${esc(query)}</strong>"</div>`;
                 return;
             }
 
@@ -784,18 +784,18 @@ function apiSearchAttach(inputEl, tipo, formId, fillFn) {
                 item.setAttribute("data-idx", i);
 
                 const posterHTML = r.imagen
-                    ? `<div class="api-result-poster"><img src="${r.imagen}" loading="lazy" onerror="this.style.display='none'"></div>`
+                    ? `<div class="api-result-poster"><img src="${esc(r.imagen)}" loading="lazy" onerror="this.style.display='none'"></div>`
                     : `<div class="api-result-poster"><span class="api-result-poster-placeholder">${adapter.emoji}</span></div>`;
 
                 const badgeHTML = r.badge
-                    ? `<span class="api-result-badge" style="color:${adapter.color};border-color:${adapter.color}40">${r.badge}</span>`
+                    ? `<span class="api-result-badge" style="color:${adapter.color};border-color:${adapter.color}40">${esc(r.badge)}</span>`
                     : "";
 
                 item.innerHTML = `
                     ${posterHTML}
                     <div class="api-result-info">
-                        <div class="api-result-titulo">${r.titulo}</div>
-                        <div class="api-result-meta">${r.meta || ""}</div>
+                        <div class="api-result-titulo">${esc(r.titulo)}</div>
+                        <div class="api-result-meta">${esc(r.meta || "")}</div>
                     </div>
                     ${badgeHTML}
                 `;
@@ -1077,7 +1077,7 @@ function _fillCamposComunes(data, formId, tipo, soloVacios = false) {
                 div.id = `titulo-alt-row-${i}`;
                 div.style.cssText = "display:flex;gap:0.5rem;align-items:center";
                 div.innerHTML = `
-                    <input type="text" id="titulo-alt-val-${i}" value="${t}"
+                    <input type="text" id="titulo-alt-val-${i}" value="${esc(t)}"
                         placeholder="Título alternativo" style="flex:1">
                     <button type="button" onclick="document.getElementById('titulo-alt-row-${i}').remove()"
                         style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
@@ -1446,7 +1446,7 @@ function _apiEditMostrarDropdown(id, tipoActual, resultados, anchorBtn) {
 
         const posterHTML = r.imagen
             ? `<div style="width:32px;height:46px;border-radius:4px;overflow:hidden;flex-shrink:0">
-                <img src="${r.imagen}" style="width:100%;height:100%;object-fit:cover"
+                <img src="${esc(r.imagen)}" style="width:100%;height:100%;object-fit:cover"
                     onerror="this.style.display='none'">
                </div>`
             : `<div style="width:32px;height:46px;border-radius:4px;background:#1b2030;
@@ -1458,14 +1458,14 @@ function _apiEditMostrarDropdown(id, tipoActual, resultados, anchorBtn) {
             <div style="flex:1;min-width:0">
                 <div style="font-family:'DM Sans',sans-serif;font-size:0.82rem;font-weight:500;
                     color:#f0f2f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
-                    ${r.titulo}
-                </div>
+                    ${esc(r.titulo)}
+                </div>"
                 <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;
-                    color:#6b7280;margin-top:2px">${r.meta || ""}</div>
+                    color:#6b7280;margin-top:2px">${esc(r.meta || "")}</div>
             </div>
             ${r.badge ? `<span style="font-family:'JetBrains Mono',monospace;font-size:0.58rem;
                 padding:2px 7px;border-radius:99px;border:1px solid ${color}40;
-                color:${color};flex-shrink:0">${r.badge}</span>` : ""}
+                color:${color};flex-shrink:0">${esc(r.badge)}</span>` : ""}
         `;
 
                 item.addEventListener("click", async () => {
@@ -1646,7 +1646,7 @@ function _apiEditRellenarCampos(id, tipoActual, data) {
                 div.id = `titulo-alt-row-${i}`;
                 div.style.cssText = "display:flex;gap:0.5rem;align-items:center";
                 div.innerHTML = `
-                    <input type="text" id="titulo-alt-val-${i}" value="${t}"
+                    <input type="text" id="titulo-alt-val-${i}" value="${esc(t)}"
                         placeholder="Título alternativo" style="flex:1">
                     <button type="button" onclick="document.getElementById('titulo-alt-row-${i}').remove()"
                         style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
@@ -1684,7 +1684,7 @@ function _apiEditRellenarCampos(id, tipoActual, data) {
                 div.id = `titulo-alt-row-${i}`;
                 div.style.cssText = "display:flex;gap:0.5rem;align-items:center";
                 div.innerHTML = `
-                    <input type="text" id="titulo-alt-val-${i}" value="${t}"
+                    <input type="text" id="titulo-alt-val-${i}" value="${esc(t)}"
                         placeholder="Título alternativo" style="flex:1">
                     <button type="button" onclick="document.getElementById('titulo-alt-row-${i}').remove()"
                         style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
@@ -1750,7 +1750,7 @@ async function apiBuscarTemporada(idx, tipoActual, modo) {
             item.onmouseout  = () => item.style.background = "transparent";
 
             const poster = r.imagen
-                ? `<img src="${r.imagen}" style="width:28px;height:40px;object-fit:cover;
+                ? `<img src="${esc(r.imagen)}" style="width:28px;height:40px;object-fit:cover;
                     border-radius:4px;flex-shrink:0" onerror="this.style.display='none'">`
                 : `<span style="font-size:1rem;flex-shrink:0;opacity:0.4">${adapter.emoji}</span>`;
 
@@ -1758,13 +1758,13 @@ async function apiBuscarTemporada(idx, tipoActual, modo) {
                 ${poster}
                 <div style="flex:1;min-width:0">
                     <div style="font-size:0.8rem;font-weight:500;color:#f0f2f7;
-                        white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.titulo}</div>
+                        white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.titulo)}</div>
                     <div style="font-family:'JetBrains Mono',monospace;font-size:0.62rem;
-                        color:#6b7280;margin-top:2px">${r.meta || ""}</div>
+                        color:#6b7280;margin-top:2px">${esc(r.meta || "")}</div>
                 </div>
                 ${r.badge ? `<span style="font-family:'JetBrains Mono',monospace;font-size:0.58rem;
                     padding:2px 7px;border-radius:99px;border:1px solid ${color}40;
-                    color:${color};flex-shrink:0">${r.badge}</span>` : ""}`;
+                    color:${color};flex-shrink:0">${esc(r.badge)}</span>` : ""}`;
 
                 item.addEventListener("click", async () => {
                 dropdown.style.display = "none";
@@ -1854,7 +1854,7 @@ async function apiBuscarTomo(idx, tipoActual, modo) {
             item.onmouseout  = () => item.style.background = "transparent";
 
             const poster = r.imagen
-                ? `<img src="${r.imagen}" style="width:28px;height:40px;object-fit:cover;
+                ? `<img src="${esc(r.imagen)}" style="width:28px;height:40px;object-fit:cover;
                     border-radius:4px;flex-shrink:0" onerror="this.style.display='none'">`
                 : `<span style="font-size:1rem;flex-shrink:0;opacity:0.4">${adapter.emoji}</span>`;
 
@@ -1862,13 +1862,13 @@ async function apiBuscarTomo(idx, tipoActual, modo) {
                 ${poster}
                 <div style="flex:1;min-width:0">
                     <div style="font-size:0.8rem;font-weight:500;color:#f0f2f7;
-                        white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.titulo}</div>
+                        white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.titulo)}</div>
                     <div style="font-family:'JetBrains Mono',monospace;font-size:0.62rem;
-                        color:#6b7280;margin-top:2px">${r.meta || ""}</div>
+                        color:#6b7280;margin-top:2px">${esc(r.meta || "")}</div>
                 </div>
                 ${r.badge ? `<span style="font-family:'JetBrains Mono',monospace;font-size:0.58rem;
                     padding:2px 7px;border-radius:99px;border:1px solid ${color}40;
-                    color:${color};flex-shrink:0">${r.badge}</span>` : ""}`;
+                    color:${color};flex-shrink:0">${esc(r.badge)}</span>` : ""}`;
 
             item.addEventListener("click", () => {
                 dropdown.style.display = "none";
@@ -1972,8 +1972,8 @@ function _mdxElegirManga(resultados, dropdown, idx) {
             <div style="display:flex;align-items:center;gap:0.6rem;padding:0.5rem 0.75rem;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.05)"
                 onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'"
                 data-mdx-idx="${i}">
-                ${m.imagen ? `<img src="${m.imagen}" style="width:28px;height:40px;object-fit:cover;border-radius:4px;flex-shrink:0">` : ""}
-                <span style="font-size:0.8rem">${m.titulo}</span>
+                ${m.imagen ? `<img src="${esc(m.imagen)}" style="width:28px;height:40px;object-fit:cover;border-radius:4px;flex-shrink:0">` : ""}
+                <span style="font-size:0.8rem">${esc(m.titulo)}</span>
             </div>`).join("");
         dropdown.style.display = "block";
         dropdown.querySelectorAll("[data-mdx-idx]").forEach(el => {
@@ -2006,7 +2006,7 @@ function _mdxMostrarPortadas(idx, dropdown) {
         <div style="display:flex;align-items:center;gap:0.6rem;padding:0.5rem 0.75rem;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.05)"
             onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'"
             data-mdx-cover-idx="${ci}">
-            <img src="${p.imagen}" style="width:32px;height:46px;object-fit:cover;border-radius:4px;flex-shrink:0">
+            <img src="${esc(p.imagen)}" style="width:32px;height:46px;object-fit:cover;border-radius:4px;flex-shrink:0">
             <span style="font-size:0.8rem">Volumen ${p.volumen}</span>
         </div>`).join("");
     dropdown.style.display = "block";
@@ -2085,10 +2085,10 @@ async function apiBuscarDlcs(idx) {
                 onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'"
                 data-dlc-idx="${i}">
                 ${item.imagen
-                    ? `<img src="${item.imagen}" style="width:28px;height:28px;object-fit:cover;border-radius:4px;flex-shrink:0">`
+                    ? `<img src="${esc(item.imagen)}" style="width:28px;height:28px;object-fit:cover;border-radius:4px;flex-shrink:0">`
                     : `<span style="width:28px;height:28px;border-radius:4px;background:#1b2030;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0">🎮</span>`}
                 <div style="flex:1;min-width:0">
-                    <div style="font-size:0.8rem;color:#f0f2f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.nombre}</div>
+                    <div style="font-size:0.8rem;color:#f0f2f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(item.nombre)}</div>
                     <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:#6b7280">${item.tipo}${item.anio ? " · " + item.anio : ""}</div>
                 </div>
             </div>`).join("");
@@ -2315,10 +2315,10 @@ async function apiBuscarIgdbManual(anchorBtnId, modo, itemId) {
                 onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'"
                 data-igdb-idx="${i}">
                 ${g.background_image
-                    ? `<img src="${g.background_image}" style="width:28px;height:40px;object-fit:cover;border-radius:4px;flex-shrink:0">`
+                    ? `<img src="${esc(g.background_image)}" style="width:28px;height:40px;object-fit:cover;border-radius:4px;flex-shrink:0">`
                     : `<span style="width:28px;height:40px;border-radius:4px;background:#1b2030;display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0">🎮</span>`}
                 <div style="flex:1;min-width:0">
-                    <div style="font-size:0.8rem;color:#f0f2f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${g.name}</div>
+                    <div style="font-size:0.8rem;color:#f0f2f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(g.name)}</div>
                     <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:#6b7280">${g.released?.split("-")[0] || "—"}${g.alternative_names?.length ? ` · ${g.alternative_names.length} alt.` : ""}</div>
                 </div>
             </div>`).join("");
@@ -2395,7 +2395,7 @@ async function cvBuscarPortadaTomo(idx) {
                         div.id = `titulo-alt-row-${ti}`;
                         div.style.cssText = "display:flex;gap:0.5rem;align-items:center";
                         div.innerHTML = `
-                            <input type="text" id="titulo-alt-val-${ti}" value="${t}"
+                            <input type="text" id="titulo-alt-val-${ti}" value="${esc(t)}"
                                 placeholder="Título alternativo" style="flex:1">
                             <button type="button" onclick="document.getElementById('titulo-alt-row-${ti}').remove()"
                                 style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
@@ -2426,9 +2426,9 @@ function _cvElegirVolumen(resultados, dropdown, idx) {
             <div style="display:flex;align-items:center;gap:0.6rem;padding:0.5rem 0.75rem;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.05)"
                 onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'"
                 data-cv-idx="${i}">
-                ${v.imagen ? `<img src="${v.imagen}" style="width:28px;height:40px;object-fit:cover;border-radius:4px;flex-shrink:0">` : ""}
+                ${v.imagen ? `<img src="${esc(v.imagen)}" style="width:28px;height:40px;object-fit:cover;border-radius:4px;flex-shrink:0">` : ""}
                 <div style="flex:1;min-width:0">
-                    <div style="font-size:0.8rem">${v.titulo}</div>
+                    <div style="font-size:0.8rem">${esc(v.titulo)}</div>
                     <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:#6b7280">${v.publisher || "—"}${v.anio ? " · " + v.anio : ""}${v.totalIssues ? " · " + v.totalIssues + " issues" : ""}</div>
                 </div>
             </div>`).join("");
@@ -2463,8 +2463,8 @@ function _cvMostrarIssues(idx, dropdown) {
         <div style="display:flex;align-items:center;gap:0.6rem;padding:0.5rem 0.75rem;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.05)"
             onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'"
             data-cv-issue-idx="${ii}">
-            <img src="${iss.imagen}" style="width:32px;height:46px;object-fit:cover;border-radius:4px;flex-shrink:0">
-            <span style="font-size:0.8rem">Issue #${iss.numero}${iss.nombre ? " — " + iss.nombre : ""}</span>
+            <img src="${esc(iss.imagen)}" style="width:32px;height:46px;object-fit:cover;border-radius:4px;flex-shrink:0">
+            <span style="font-size:0.8rem">Issue #${esc(iss.numero)}${iss.nombre ? " — " + esc(iss.nombre) : ""}</span>
         </div>`).join("");
     dropdown.style.display = "block";
     dropdown.querySelector("[data-cv-volver]")?.addEventListener("click", () => {
@@ -2539,10 +2539,10 @@ async function apiBuscarDlcsIgdb(idx) {
                 onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'"
                 data-igdb-dlc-idx="${i}">
                 ${item.imagen
-                    ? `<img src="${item.imagen}" style="width:28px;height:40px;object-fit:cover;border-radius:4px;flex-shrink:0">`
+                    ? `<img src="${esc(item.imagen)}" style="width:28px;height:40px;object-fit:cover;border-radius:4px;flex-shrink:0">`
                     : `<span style="width:28px;height:40px;border-radius:4px;background:#1b2030;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0">🎮</span>`}
                 <div style="flex:1;min-width:0">
-                    <div style="font-size:0.8rem;color:#f0f2f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.nombre}</div>
+                    <div style="font-size:0.8rem;color:#f0f2f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(item.nombre)}</div>
                     <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:#6b7280">${item.tipo}${item.anio ? " · " + item.anio : ""}</div>
                 </div>
             </div>`).join("");

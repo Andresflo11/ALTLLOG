@@ -207,7 +207,7 @@ buscador.addEventListener("input", function () {
 
                 div.innerHTML = `
                     <span style="display:inline-flex;align-items:center">${tipoSVG(item.tipo, 14)}</span>
-                    <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${item.titulo}</span>
+                    <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(item.titulo)}</span>
                 `;
 
                 div.addEventListener("click", () => {

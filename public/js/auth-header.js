@@ -197,9 +197,9 @@ async function cargarListaUsuarios() {
             row.style.cssText = "display:flex;align-items:center;justify-content:space-between;padding:0.65rem 0.85rem;background:var(--surface);border:1px solid var(--border);border-radius:8px";
             row.innerHTML = `
               <div style="display:flex;align-items:center;gap:0.6rem">
-                <div style="width:30px;height:30px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;color:var(--accent)">${u.username[0].toUpperCase()}</div>
+                <div style="width:30px;height:30px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;color:var(--accent)">${esc2(u.username[0].toUpperCase())}</div>
                 <div>
-                  <div style="font-size:0.88rem;font-weight:600">${u.username}</div>
+                  <div style="font-size:0.88rem;font-weight:600">${esc2(u.username)}</div>
                   <div style="font-size:0.72rem;color:var(--muted)">${u.rol === "admin" ? _etiqueta(ICO_CORONA, "Admin") : _etiqueta(ICO_USUARIO, "Usuario")}</div>
                 </div>
               </div>

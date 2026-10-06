@@ -587,6 +587,7 @@ app.post('/auth/register', async (req, res) => {
     try {
         const { username, password } = req.body;
         if (!username || !password) return res.status(400).json({ error: 'Faltan datos' });
+        if (!/^[\p{L}\p{N}_.\- ]{3,24}$/u.test(username)) return res.status(400).json({ error: 'Usuario inválido (3-24 caracteres: letras, números, _ . - y espacios)' });
         const hash   = await bcrypt.hash(password, SALT_ROUNDS);
         const result = await dbRun(
             `INSERT INTO usuarios (username, password, rol) VALUES (?, ?, 'user')`,
@@ -615,6 +616,7 @@ app.put('/auth/cuenta/:id', requireSelf('id'), async (req, res) => {
         const id = parseInt(req.params.id);
         const { username, passwordActual, passwordNueva } = req.body;
         if (!username) return res.status(400).json({ error: 'El nombre no puede estar vacío' });
+        if (!/^[\p{L}\p{N}_.\- ]{3,24}$/u.test(username)) return res.status(400).json({ error: 'Usuario inválido (3-24 caracteres: letras, números, _ . - y espacios)' });
         const row = await dbGet(`SELECT * FROM usuarios WHERE id = ?`, [id]);
         if (!row) return res.status(404).json({ error: 'Usuario no encontrado' });
         const otro = await dbGet(`SELECT id FROM usuarios WHERE username = ? AND id != ?`, [username, id]);
