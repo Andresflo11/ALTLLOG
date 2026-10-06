@@ -492,7 +492,7 @@ async function cargarSugerencias() {
         lista.innerHTML = "";
         rows.forEach(s => {
             const div = document.createElement("div");
-            div.style.cssText = `background:var(--surface2);border:1px solid ${s.leida ? "var(--border)" : "rgba(232,255,71,0.25)"};border-radius:10px;padding:0.85rem 1rem;display:flex;flex-direction:column;gap:0.4rem`;
+            div.style.cssText = `background:var(--surface2);border:1px solid ${s.leida ? "var(--border)" : "rgba(63,240,224,0.25)"};border-radius:10px;padding:0.85rem 1rem;display:flex;flex-direction:column;gap:0.4rem`;
 
             div.innerHTML = `
               <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:0.5rem">
@@ -502,7 +502,7 @@ async function cargarSugerencias() {
                   ${s.categoria ? `<div style="font-family:'JetBrains Mono',monospace;font-size:0.62rem;color:var(--muted);margin-top:0.15rem">${esc2(s.categoria)}</div>` : ""}
                 </div>
                 <div style="display:flex;gap:0.35rem;flex-shrink:0">
-                  ${!s.leida ? `<button onclick="marcarSugerenciaLeida(${s.id},this)" style="padding:0.25rem 0.55rem;background:rgba(232,255,71,0.08);border:1px solid rgba(232,255,71,0.25);color:var(--accent);border-radius:6px;cursor:pointer;font-size:0.68rem;font-family:'DM Sans',sans-serif" onmouseover="this.style.background='rgba(232,255,71,0.15)'" onmouseout="this.style.background='rgba(232,255,71,0.08)'">✓ Leída</button>` : ""}
+                  ${!s.leida ? `<button onclick="marcarSugerenciaLeida(${s.id},this)" style="padding:0.25rem 0.55rem;background:rgba(63,240,224,0.08);border:1px solid rgba(63,240,224,0.25);color:var(--accent);border-radius:6px;cursor:pointer;font-size:0.68rem;font-family:'DM Sans',sans-serif" onmouseover="this.style.background='rgba(63,240,224,0.15)'" onmouseout="this.style.background='rgba(63,240,224,0.08)'">✓ Leída</button>` : ""}
                   <button onclick="eliminarSugerencia(${s.id},this)" style="padding:0.25rem 0.55rem;background:#ef444415;border:1px solid #ef444430;color:#ef4444;border-radius:6px;cursor:pointer;font-size:0.68rem;font-family:'DM Sans',sans-serif" onmouseover="this.style.background='#ef444425'" onmouseout="this.style.background='#ef444415'">✕</button>
                 </div>
               </div>

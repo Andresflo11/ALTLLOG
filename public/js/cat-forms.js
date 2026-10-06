@@ -2429,7 +2429,7 @@ function mostrarModalDuplicado(duplicados, tituloNuevo) {
         const overlay = document.createElement("div");
         overlay.style.cssText = `position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(8px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1rem`;
 
-        const color = config?.color ?? "#e8ff47";
+        const color = config?.color ?? "#3ff0e0";
 
         const cardsHTML = duplicados.map(d => `
             <div style="display:flex;align-items:center;gap:0.75rem;padding:0.65rem;background:var(--surface2);border:1px solid var(--border);border-radius:10px">

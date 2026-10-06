@@ -1456,7 +1456,7 @@ app.get('/api/comicvine/search', async (req, res) => {
             query, limit: '6', field_list: 'id,name,image,start_year,publisher,count_of_issues,aliases'
         });
         const url = `https://comicvine.gamespot.com/api/search/?${params.toString()}`;
-        const r   = await fetch(url, { headers: { 'User-Agent': 'NEXUS-app' } });
+        const r   = await fetch(url, { headers: { 'User-Agent': 'ALTLLOG-app' } });
         if (!r.ok) return res.json([]);
         const d   = await r.json();
 
@@ -1487,7 +1487,7 @@ app.get('/api/comicvine/issues/:volumeId', async (req, res) => {
             field_list: 'id,issue_number,name,image,cover_date,store_date'
         });
         const url = `https://comicvine.gamespot.com/api/issues/?${params.toString()}`;
-        const r   = await fetch(url, { headers: { 'User-Agent': 'NEXUS-app' } });
+        const r   = await fetch(url, { headers: { 'User-Agent': 'ALTLLOG-app' } });
         if (!r.ok) return res.json([]);
         const d   = await r.json();
 

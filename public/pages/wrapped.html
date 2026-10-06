@@ -448,7 +448,7 @@ function vistaGeneral(d) {
     if (d.topGeneros?.length) {
         const chips = d.topGeneros.map(([g, cnt], i) => {
             const op = Math.max(0.35, 1 - i * 0.13);
-            return `<div class="wrapped-genero-chip" style="border-color:rgba(232,255,71,${op*0.4});background:rgba(232,255,71,${op*0.07});color:rgba(232,255,71,${op});font-size:${0.85 - i*0.04}rem">${esc(g)} <span style="opacity:0.5;font-size:0.7em">${cnt}</span></div>`;
+            return `<div class="wrapped-genero-chip" style="border-color:rgba(63,240,224,${op*0.4});background:rgba(63,240,224,${op*0.07});color:rgba(63,240,224,${op});font-size:${0.85 - i*0.04}rem">${esc(g)} <span style="opacity:0.5;font-size:0.7em">${cnt}</span></div>`;
         }).join("");
         html += `<div class="wrapped-card"><div class="wrapped-card-label">Géneros más consumidos</div><div class="wrapped-generos">${chips}</div></div>`;
     }
