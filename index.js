@@ -24,6 +24,8 @@ app.use((req, res, next) => {
 });
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
+app.use(adjuntarUsuario);
+app.use('/api', requireAdmin); // todo /api/* (RAWG, TMDB, MAL...) solo para admin
 
 // ── Base de datos ───────────────────────────────────
 const db = createClient({
@@ -39,6 +41,65 @@ async function dbGet(sql, args = []) {
 async function dbAll(sql, args = []) {
     const r = await db.execute({ sql, args });
     return r.rows;
+}
+
+// ── Autenticación (token firmado HMAC, sin dependencias extra) ──
+const AUTH_SECRET = process.env.AUTH_SECRET || (() => {
+    console.warn('⚠ AUTH_SECRET no está en .env — se usa uno temporal (las sesiones se cierran al reiniciar)');
+    return crypto.randomBytes(32).toString('hex');
+})();
+const TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 días
+
+function firmarToken(userId) {
+    const payload = Buffer.from(JSON.stringify({ id: userId, exp: Date.now() + TOKEN_TTL_MS })).toString('base64url');
+    const firma   = crypto.createHmac('sha256', AUTH_SECRET).update(payload).digest('base64url');
+    return `${payload}.${firma}`;
+}
+
+function leerToken(token) {
+    if (!token || typeof token !== 'string') return null;
+    const [payload, firma] = token.split('.');
+    if (!payload || !firma) return null;
+    const esperada = crypto.createHmac('sha256', AUTH_SECRET).update(payload).digest('base64url');
+    const a = Buffer.from(firma), b = Buffer.from(esperada);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+    try {
+        const data = JSON.parse(Buffer.from(payload, 'base64url').toString());
+        return data.exp > Date.now() ? data : null;
+    } catch { return null; }
+}
+
+// Adjunta req.user si hay token válido. El rol se lee SIEMPRE de la BD.
+async function adjuntarUsuario(req, res, next) {
+    const auth = req.headers.authorization || '';
+    if (auth.startsWith('Bearer ')) {
+        const datos = leerToken(auth.slice(7));
+        if (datos) {
+            try {
+                const u = await dbGet(`SELECT id, username, rol FROM usuarios WHERE id = ?`, [datos.id]);
+                if (u) req.user = { id: Number(u.id), username: u.username, rol: u.rol };
+            } catch (_) {}
+        }
+    }
+    next();
+}
+
+function requireUser(req, res, next) {
+    if (!req.user) return res.status(401).json({ error: 'Sesión requerida' });
+    next();
+}
+function requireAdmin(req, res, next) {
+    if (!req.user) return res.status(401).json({ error: 'Sesión requerida' });
+    if (req.user.rol !== 'admin') return res.status(403).json({ error: 'Solo administradores' });
+    next();
+}
+// El usuario solo puede tocar sus propios datos (/ruta/:userId/...)
+function requireSelf(param = 'userId') {
+    return (req, res, next) => {
+        if (!req.user) return res.status(401).json({ error: 'Sesión requerida' });
+        if (req.user.id !== Number(req.params[param])) return res.status(403).json({ error: 'No autorizado' });
+        next();
+    };
 }
 
 // ── Inicializar tablas ────────────────────────────────────
@@ -268,7 +329,7 @@ app.get('/items/:tipo', async (req, res) => {
 });
 
 // ── API: POST — añadir item nuevo ─────────────────────────
-app.post('/items', async (req, res) => {
+app.post('/items', requireAdmin, async (req, res) => {
     try {
         const {
             tipo, titulo, estado, fecha, imagen, imagenes, plataforma,
@@ -326,7 +387,7 @@ app.post('/items', async (req, res) => {
 });
 
 // ── API: PUT — actualizar item existente ──────────────────
-app.put('/items/:id', async (req, res) => {
+app.put('/items/:id', requireAdmin, async (req, res) => {
     try {
         const { id } = req.params;
         const item   = { ...req.body };
@@ -355,7 +416,7 @@ app.put('/items/:id', async (req, res) => {
 });
 
 // ── API: DELETE — borrar item ─────────────────────────────
-app.delete('/items/:id', async (req, res) => {
+app.delete('/items/:id', requireAdmin, async (req, res) => {
     try {
         const result = await dbRun(`DELETE FROM items WHERE id = ?`, [req.params.id]);
         res.json({ deleted: true, changes: Number(result.rowsAffected) });
@@ -363,7 +424,7 @@ app.delete('/items/:id', async (req, res) => {
 });
 
 // ── ADMIN: Listar usuarios ────────────────────────────────
-app.get('/admin/usuarios', async (req, res) => {
+app.get('/admin/usuarios', requireAdmin, async (req, res) => {
     try {
         const rows = await dbAll(`SELECT id, username, rol FROM usuarios ORDER BY id ASC`);
         res.json(rows);
@@ -371,10 +432,10 @@ app.get('/admin/usuarios', async (req, res) => {
 });
 
 // ── ADMIN: Eliminar usuario ───────────────────────────────
-app.delete('/admin/usuarios/:id', async (req, res) => {
+app.delete('/admin/usuarios/:id', requireAdmin, async (req, res) => {
     try {
         const id          = parseInt(req.params.id);
-        const solicitante = req.headers['x-user-id'] ? parseInt(req.headers['x-user-id']) : null;
+        const solicitante = req.user.id;
         const row         = await dbGet(`SELECT id, username, rol FROM usuarios WHERE id = ?`, [id]);
         if (!row) return res.status(404).json({ error: 'Usuario no encontrado' });
         if (row.id === 1) return res.status(403).json({ error: 'No se puede eliminar al super-admin' });
@@ -387,7 +448,7 @@ app.delete('/admin/usuarios/:id', async (req, res) => {
 });
 
 // ── ADMIN: Cambiar rol ────────────────────────────────────
-app.put('/admin/usuarios/:id/rol', async (req, res) => {
+app.put('/admin/usuarios/:id/rol', requireAdmin, async (req, res) => {
     try {
         const id      = parseInt(req.params.id);
         const { rol } = req.body;
@@ -421,7 +482,7 @@ app.post('/sugerencias', async (req, res) => {
 });
 
 // ── Sugerencias: listar (solo admins) ─────────────────
-app.get('/sugerencias', async (req, res) => {
+app.get('/sugerencias', requireAdmin, async (req, res) => {
     try {
         await dbRun(`CREATE TABLE IF NOT EXISTS sugerencias (
             id        INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -437,7 +498,7 @@ app.get('/sugerencias', async (req, res) => {
 });
 
 // ── Sugerencias: marcar como leída ────────────────────
-app.put('/sugerencias/:id/leida', async (req, res) => {
+app.put('/sugerencias/:id/leida', requireAdmin, async (req, res) => {
     try {
         await dbRun(`UPDATE sugerencias SET leida = 1 WHERE id = ?`, [req.params.id]);
         res.json({ ok: true });
@@ -445,7 +506,7 @@ app.put('/sugerencias/:id/leida', async (req, res) => {
 });
 
 // ── Sugerencias: eliminar ─────────────────────────────
-app.delete('/sugerencias/:id', async (req, res) => {
+app.delete('/sugerencias/:id', requireAdmin, async (req, res) => {
     try {
         await dbRun(`DELETE FROM sugerencias WHERE id = ?`, [req.params.id]);
         res.json({ deleted: true });
@@ -474,7 +535,7 @@ app.post('/contacto', async (req, res) => {
 });
 
 // ── Contacto: listar (solo admins) ────────────────────
-app.get('/contacto', async (req, res) => {
+app.get('/contacto', requireAdmin, async (req, res) => {
     try {
         await dbRun(`CREATE TABLE IF NOT EXISTS contacto (
             id       INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -490,7 +551,7 @@ app.get('/contacto', async (req, res) => {
 });
 
 // ── Contacto: marcar como leído ───────────────────────
-app.put('/contacto/:id/leido', async (req, res) => {
+app.put('/contacto/:id/leido', requireAdmin, async (req, res) => {
     try {
         await dbRun(`UPDATE contacto SET leido = 1 WHERE id = ?`, [req.params.id]);
         res.json({ ok: true });
@@ -498,7 +559,7 @@ app.put('/contacto/:id/leido', async (req, res) => {
 });
 
 // ── Contacto: eliminar ────────────────────────────────
-app.delete('/contacto/:id', async (req, res) => {
+app.delete('/contacto/:id', requireAdmin, async (req, res) => {
     try {
         await dbRun(`DELETE FROM contacto WHERE id = ?`, [req.params.id]);
         res.json({ deleted: true });
@@ -515,7 +576,8 @@ app.post('/auth/register', async (req, res) => {
             `INSERT INTO usuarios (username, password, rol) VALUES (?, ?, 'user')`,
             [username, hash]
         );
-        res.json({ id: Number(result.lastInsertRowid), username, rol: 'user' });
+        const nuevoId = Number(result.lastInsertRowid);
+        res.json({ id: nuevoId, username, rol: 'user', token: firmarToken(nuevoId) });
     } catch (err) { res.status(409).json({ error: 'El usuario ya existe' }); }
 });
 
@@ -527,12 +589,12 @@ app.post('/auth/login', async (req, res) => {
         if (!row) return res.status(401).json({ error: 'Credenciales incorrectas' });
         const match = await bcrypt.compare(password, row.password);
         if (!match) return res.status(401).json({ error: 'Credenciales incorrectas' });
-        res.json({ id: row.id, username: row.username, rol: row.rol });
+        res.json({ id: row.id, username: row.username, rol: row.rol, token: firmarToken(row.id) });
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
 // ── AUTH: Actualizar cuenta ───────────────────────────────
-app.put('/auth/cuenta/:id', async (req, res) => {
+app.put('/auth/cuenta/:id', requireSelf('id'), async (req, res) => {
     try {
         const id = parseInt(req.params.id);
         const { username, passwordActual, passwordNueva } = req.body;
@@ -553,7 +615,7 @@ app.put('/auth/cuenta/:id', async (req, res) => {
 });
 
 // ── AUTH: Eliminar cuenta ─────────────────────────────────
-app.delete('/auth/cuenta/:id', async (req, res) => {
+app.delete('/auth/cuenta/:id', requireSelf('id'), async (req, res) => {
     try {
         const id           = parseInt(req.params.id);
         const { password } = req.body;
@@ -571,7 +633,7 @@ app.delete('/auth/cuenta/:id', async (req, res) => {
 });
 
 // ── Dashboard usuario: GET sus items ─────────────────────
-app.get('/mi-dashboard/:userId', async (req, res) => {
+app.get('/mi-dashboard/:userId', requireSelf(), async (req, res) => {
     try {
         const userId = parseInt(req.params.userId);
         const rows   = await dbAll(
@@ -591,9 +653,10 @@ app.get('/mi-dashboard/:userId', async (req, res) => {
 });
 
 // ── Dashboard usuario: Agregar item ──────────────────────
-app.post('/mi-dashboard', async (req, res) => {
+app.post('/mi-dashboard', requireUser, async (req, res) => {
     try {
-        const { userId, itemId } = req.body;
+        const { itemId } = req.body;
+        const userId = req.user.id;
         const hoy = new Date().toISOString().split('T')[0];
         await dbRun(
             `INSERT OR IGNORE INTO dashboard_usuario (usuario_id, item_id, fecha_agregado) VALUES (?, ?, ?)`,
@@ -604,7 +667,7 @@ app.post('/mi-dashboard', async (req, res) => {
 });
 
 // ── Dashboard usuario: Quitar item ───────────────────────
-app.delete('/mi-dashboard/:userId/:itemId', async (req, res) => {
+app.delete('/mi-dashboard/:userId/:itemId', requireSelf(), async (req, res) => {
     try {
         const { userId, itemId } = req.params;
         await dbRun(`DELETE FROM dashboard_usuario WHERE usuario_id = ? AND item_id = ?`, [userId, itemId]);
@@ -613,7 +676,7 @@ app.delete('/mi-dashboard/:userId/:itemId', async (req, res) => {
 });
 
 // ── Dashboard usuario: Actualizar item ───────────────────
-app.put('/mi-dashboard/:userId/:itemId', async (req, res) => {
+app.put('/mi-dashboard/:userId/:itemId', requireSelf(), async (req, res) => {
     try {
         const { userId, itemId } = req.params;
         const { fecha_agregado, dlcs_usuario, logros_usuario } = req.body;
@@ -632,7 +695,7 @@ app.put('/mi-dashboard/:userId/:itemId', async (req, res) => {
 });
 
 // ── Dashboard usuario: Quitar item de progreso ───────────
-app.delete('/progreso/:userId/:itemId', async (req, res) => {
+app.delete('/progreso/:userId/:itemId', requireSelf(), async (req, res) => {
     try {
         const { userId, itemId } = req.params;
         await dbRun(`DELETE FROM usuario_progreso WHERE usuario_id=? AND item_id=?`, [userId, itemId]);
@@ -641,7 +704,7 @@ app.delete('/progreso/:userId/:itemId', async (req, res) => {
 });
 
 // ── API: GET progreso de usuario en todos sus items ───────
-app.get('/progreso/:userId', async (req, res) => {
+app.get('/progreso/:userId', requireSelf(), async (req, res) => {
     try {
         const { userId } = req.params;
         const rows = await dbAll(`SELECT * FROM usuario_progreso WHERE usuario_id=?`, [userId]);
@@ -652,7 +715,7 @@ app.get('/progreso/:userId', async (req, res) => {
 });
 
 // ── API: GET progreso de usuario en un item ───────────────
-app.get('/progreso/:userId/:itemId', async (req, res) => {
+app.get('/progreso/:userId/:itemId', requireSelf(), async (req, res) => {
     try {
         const { userId, itemId } = req.params;
         const row = await dbGet(`SELECT * FROM usuario_progreso WHERE usuario_id=? AND item_id=?`, [userId, itemId]);
@@ -661,7 +724,7 @@ app.get('/progreso/:userId/:itemId', async (req, res) => {
 });
 
 // ── API: PUT progreso de usuario en un item ───────────────
-app.put('/progreso/:userId/:itemId', async (req, res) => {
+app.put('/progreso/:userId/:itemId', requireSelf(), async (req, res) => {
     try {
         const { userId, itemId } = req.params;
         const { estado, valoracion, capituloActual, paginaActual, progresoManga, progreso, opinion, vecesCompletado } = req.body;
@@ -1318,7 +1381,7 @@ app.get('/api/comicvine/issues/:volumeId', async (req, res) => {
 });
 
 // ── API: Wrapped anual ────────────────────────────────────
-app.get('/wrapped/:userId/:anio', async (req, res) => {
+app.get('/wrapped/:userId/:anio', requireSelf(), async (req, res) => {
     try {
         const { userId, anio } = req.params;
         const año = parseInt(anio);
