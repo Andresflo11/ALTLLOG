@@ -11,7 +11,7 @@ if (!tipo || !config) {
         <div style="display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;gap:1rem;color:#6b7280">
             <div style="font-size:3rem">🔍</div>
             <h2 style="font-family:'Bebas Neue',cursive;font-size:2rem;letter-spacing:2px;color:#f0f2f7">Categoría no encontrada</h2>
-            <a href="/" style="color:#e8ff47">← Volver al inicio</a>
+            <a href="/" style="color:#3ff0e0">← Volver al inicio</a>
         </div>`;
     throw new Error("Tipo inválido: " + tipo);
 }
@@ -42,7 +42,7 @@ async function cargarItems() {
         // Cargar todos los items de esta categoría + globales para relacionados
         const [res, resGlobal] = await Promise.all([
             fetch(`/items/${tipo}`),
-            fetch(`/items`)
+            fetch(`/items/ligero`)
         ]);
         let data = await res.json();
         // No bloquear el render esperando el catálogo completo — solo

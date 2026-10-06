@@ -281,6 +281,14 @@ async function initDB() {
         }
     }
 
+    for (const sql of [
+        `CREATE INDEX IF NOT EXISTS idx_items_tipo ON items(tipo)`,
+        `CREATE INDEX IF NOT EXISTS idx_items_saga ON items(saga)`,
+        `CREATE INDEX IF NOT EXISTS idx_dash_usuario ON dashboard_usuario(usuario_id)`,
+        `CREATE INDEX IF NOT EXISTS idx_dash_item ON dashboard_usuario(item_id)`,
+        `CREATE INDEX IF NOT EXISTS idx_prog_item ON usuario_progreso(item_id)`,
+    ]) { try { await dbRun(sql); } catch (e) { console.warn('Índice:', e.message); } }
+
     console.log('✓ Base de datos lista');
 }
 
@@ -339,6 +347,18 @@ app.get('/categoria/:tipo', (req, res, next) => {
     res.sendFile(path.join(__dirname, 'public', 'pages', 'categoria.html'));
 });
 
+// ── API: GET lista ligera (buscador, home, relacionados) ──
+app.get('/items/ligero', async (req, res) => {
+    try {
+        const rows = await dbAll(`SELECT id, tipo, titulo, titulos_alt, imagen, relacionados FROM items ORDER BY id DESC`);
+        res.json(rows.map(r => ({
+            ...r,
+            titulos_alt:  parseJSON(r.titulos_alt),
+            relacionados: parseJSON(r.relacionados)
+        })));
+    } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
 // ── API: GET items por lista de IDs (relacionados) ────────
 // ⚠️ Esta ruta va ANTES de /items/:tipo para que no la capture
 app.get('/items/bulk/:ids', async (req, res) => {
@@ -355,6 +375,11 @@ app.get('/items/bulk/:ids', async (req, res) => {
 app.get('/items', async (req, res) => {
     try {
         const search = req.query.search?.trim();
+        const saga   = req.query.saga?.trim();
+        if (saga) {
+            const filas = await dbAll(`SELECT * FROM items WHERE saga = ? ORDER BY id DESC`, [saga]);
+            return res.json(filas.map(parsearFila));
+        }
         const rows = search
             ? await dbAll(
                 `SELECT * FROM items WHERE titulo LIKE ? OR titulos_alt LIKE ? ORDER BY id DESC`,

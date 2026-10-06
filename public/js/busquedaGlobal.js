@@ -133,7 +133,7 @@ async function _obtenerIndiceBusqueda() {
     const ahora = Date.now();
     if (_fuseBusquedaGlobal && (ahora - _fuseBusquedaCargadoEn) < FUSE_TTL_MS) return _fuseBusquedaGlobal;
     try {
-        const res  = await fetch("/items");
+        const res  = await fetch("/items/ligero");
         const data = await res.json();
         _fuseBusquedaGlobal = new Fuse(data, {
             keys: [

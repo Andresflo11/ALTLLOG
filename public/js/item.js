@@ -340,7 +340,7 @@ async function renderSeccionSaga(col, color) {
   col.appendChild(sec);
 
   try {
-    const res  = await fetch(`/items`);
+    const res  = await fetch(`/items?saga=${encodeURIComponent(item.saga)}`);
     const todo = await res.json();
     window._sagaCache = todo.filter(i => i.saga === item.saga);
     renderLineaTiempoSaga(window._sagaCache, color);
@@ -570,7 +570,7 @@ function cambiarModoSaga(modo) {
   if (activo) { activo.classList.add("activo"); activo.style.background=color; activo.style.color="#000"; activo.style.borderColor=color; }
 
   if (window._sagaCache) renderLineaTiempoSaga(window._sagaCache, color);
-  else fetch(`/items`).then(r=>r.json()).then(todo => {
+  else fetch(`/items?saga=${encodeURIComponent(item.saga)}`).then(r=>r.json()).then(todo => {
     window._sagaCache = todo.filter(i => i.saga === item.saga);
     renderLineaTiempoSaga(window._sagaCache, color);
   });

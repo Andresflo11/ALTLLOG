@@ -18,12 +18,6 @@
 // ║  Edita el objeto API_KEYS de abajo con tus propias keys  ║
 // ╚══════════════════════════════════════════════════════════╝
 
-// ── Configura tus API keys aquí ──────────────────────────────
-const API_KEYS = {
-    rawg: "",
-    tmdb: ""
-};
-
 // ── Estado interno ────────────────────────────────────────────
 let _apiSearchTimer   = null;
 let _apiDropdowns     = {};      // { formId: dropdownElement }

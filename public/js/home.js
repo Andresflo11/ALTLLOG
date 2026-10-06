@@ -10,7 +10,7 @@ async function cargarHome() {
     const _u = (() => { try { return JSON.parse(localStorage.getItem("nexus_user")) || JSON.parse(sessionStorage.getItem("nexus_user")); } catch { return null; } })();
     const mostrarBtn = _u && _u.rol !== "admin";
 
-    const res   = await fetch("/items");
+    const res   = await fetch("/items/ligero");
     const items = await res.json();
 
     let homeDashIds = new Set();
