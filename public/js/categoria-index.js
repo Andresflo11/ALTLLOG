@@ -153,8 +153,8 @@ function ordenarItems(lista) {
     if (o === "titulo-desc") copy.sort((a,b) => (b.titulo||"").localeCompare(a.titulo||""));
     if (o === "rating-desc") copy.sort((a,b) => (b.valoracion||0) - (a.valoracion||0));
     if (o === "rating-asc")  copy.sort((a,b) => (a.valoracion||0) - (b.valoracion||0));
-    if (o === "año-desc")    copy.sort((a,b) => (parseInt(b.fecha)||0) - (parseInt(a.fecha)||0));
-    if (o === "año-asc")     copy.sort((a,b) => (parseInt(a.fecha)||0) - (parseInt(b.fecha)||0));
+    if (o === "año-desc")    copy.sort((a,b) => (b.anio||0)    - (a.anio||0));
+    if (o === "año-asc")     copy.sort((a,b) => (a.anio||9999) - (b.anio||9999));
     return copy;
 }
 

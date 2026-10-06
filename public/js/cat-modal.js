@@ -1166,68 +1166,6 @@ function meRenderTabManga(idx, animar = true) {
             <div class="me-caps-grid">${caps}</div>
             ${esTomoCurrent ? `<div style="font-size:0.7rem;color:var(--muted);margin-top:0.5rem">← ${tomoNombre} actual</div>` : ""}
         </div>`;
-
-        function meRenderDatosUsuario(item, config, color, userId) {
-    // Fecha editable
-    const fechaEl = document.getElementById("me-fecha-usuario");
-    if (fechaEl) {
-        const val = meDatosUsuario?.fecha_agregado ?? "";
-        fechaEl.innerHTML = `
-            <div style="font-family:'JetBrains Mono',monospace;font-size:0.52rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);margin-bottom:0.3rem">Fecha agregada</div>
-            <input type="date" value="${val}" style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;background:var(--surface2);border:1px solid var(--border);border-radius:7px;color:var(--text);padding:0.3rem 0.6rem;outline:none"
-                onchange="meGuardarDatoUsuario(${userId},${item.id},'fecha_agregado',this.value)">`;
-    }
-
-    // DLCs editables (estado y logros por DLC)
-    if (!config.usaDlcs || !item.dlcs?.length) return;
-    const secDlc = document.getElementById("me-dlcs-usuario");
-    if (!secDlc) return;
-    const dlcsU = meDatosUsuario?.dlcs_usuario ?? {};
-    const labelStyle = "font-family:'JetBrains Mono',monospace;font-size:0.46rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted)";
-    const logrosOpts = ["","Sin completar","En proceso","Algunos completados","Todos completados","No tiene logros"];
-    const estadosOpts = config.estados ?? [];
-
-    const rows = item.dlcs.map((d, i) => {
-        const du = dlcsU[i] ?? {};
-        return `<div style="display:flex;align-items:center;gap:0.75rem;padding:0.45rem 0;border-bottom:1px solid var(--border)">
-            <span style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);min-width:36px">${esc(d.tipo ?? "DLC")}</span>
-            <span style="font-size:0.82rem;flex:1">${esc(d.nombre)}</span>
-            <select onchange="meGuardarDlcUsuario(${userId},${item.id},${i},'logros',this.value)"
-                style="font-size:0.72rem;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:0.2rem 0.4rem;font-family:'DM Sans',sans-serif">
-                ${logrosOpts.map(o => `<option value="${o}" ${du.logros===o?"selected":""}>${o||"— Logros —"}</option>`).join("")}
-            </select>
-            <select onchange="meGuardarDlcUsuario(${userId},${item.id},${i},'estado',this.value)"
-                style="font-size:0.72rem;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:${color};padding:0.2rem 0.4rem;font-family:'DM Sans',sans-serif">
-                ${estadosOpts.map(o => `<option value="${o}" ${du.estado===o?"selected":""}>${o}</option>`).join("")}
-            </select>
-        </div>`;
-    }).join("");
-
-    secDlc.innerHTML = `
-        <div style="display:flex;align-items:center;gap:0.75rem;padding-bottom:0.35rem;border-bottom:1px solid var(--border2);margin-bottom:0.1rem">
-            <span style="${labelStyle};min-width:36px">Tipo</span>
-            <span style="${labelStyle};flex:1">Nombre</span>
-            <span style="${labelStyle};min-width:120px;text-align:right">Logros</span>
-            <span style="${labelStyle};min-width:100px;text-align:right">Estado</span>
-        </div>${rows}`;
-    secDlc.classList.remove("oculto");
-}
-
-async function meGuardarDatoUsuario(userId, itemId, campo, valor) {
-    const body = { [campo]: valor };
-    if (campo !== "fecha_agregado") return;
-    if (!meDatosUsuario) meDatosUsuario = {};
-    meDatosUsuario.fecha_agregado = valor;
-    await fetch(`/mi-dashboard/${userId}/${itemId}`, { method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body) });
-}
-
-async function meGuardarDlcUsuario(userId, itemId, idx, campo, valor) {
-    if (!meDatosUsuario) meDatosUsuario = {};
-    if (!meDatosUsuario.dlcs_usuario) meDatosUsuario.dlcs_usuario = {};
-    if (!meDatosUsuario.dlcs_usuario[idx]) meDatosUsuario.dlcs_usuario[idx] = {};
-    meDatosUsuario.dlcs_usuario[idx][campo] = valor;
-    await fetch(`/mi-dashboard/${userId}/${itemId}`, { method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ dlcs_usuario: meDatosUsuario.dlcs_usuario }) });
-}
 }
 
 // ── Opiniones por temporada/tomo y general ────────────

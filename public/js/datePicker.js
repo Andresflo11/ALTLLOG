@@ -252,7 +252,7 @@ class DatePicker {
 
         // Desde año actual +1 hasta 30 años atrás
         // Cambia el -30 para mostrar más o menos años
-        for (let y = añoActual + 1; y >= añoActual - 10; y--) años.push(y);
+        for (let y = añoActual + 1; y >= añoActual - 30; y--) años.push(y);
 
         const header = document.createElement("div");
         header.className = "dp-header";

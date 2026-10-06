@@ -492,7 +492,23 @@ app.put('/items/:id', requireAdmin, async (req, res) => {
 // ── API: DELETE — borrar item ─────────────────────────────
 app.delete('/items/:id', requireAdmin, async (req, res) => {
     try {
-        const result = await dbRun(`DELETE FROM items WHERE id = ?`, [req.params.id]);
+        const id = parseInt(req.params.id);
+        if (isNaN(id)) return res.status(400).json({ error: 'ID inválido' });
+
+        await dbRun(`DELETE FROM dashboard_usuario WHERE item_id = ?`, [id]);
+        await dbRun(`DELETE FROM usuario_progreso  WHERE item_id = ?`, [id]);
+
+        // Quitar este id de los "relacionados" de otros items
+        const conRel = await dbAll(`SELECT id, relacionados FROM items WHERE relacionados IS NOT NULL`);
+        for (const r of conRel) {
+            const lista = parseJSON(r.relacionados);
+            if (Array.isArray(lista) && lista.includes(id)) {
+                const nueva = lista.filter(x => x !== id);
+                await dbRun(`UPDATE items SET relacionados = ? WHERE id = ?`, [nueva.length ? JSON.stringify(nueva) : null, r.id]);
+            }
+        }
+
+        const result = await dbRun(`DELETE FROM items WHERE id = ?`, [id]);
         res.json({ deleted: true, changes: Number(result.rowsAffected) });
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
@@ -814,24 +830,24 @@ app.put('/progreso/:userId/:itemId', requireSelf(), async (req, res) => {
             `INSERT INTO usuario_progreso (usuario_id, item_id, estado, valoracion, capituloActual, paginaActual, progresoManga, progreso, opinion, vecesCompletado)
              VALUES (?,?,?,?,?,?,?,?,?,?)
              ON CONFLICT(usuario_id, item_id) DO UPDATE SET
-                 estado=excluded.estado,
-                 valoracion=excluded.valoracion,
-                 capituloActual=excluded.capituloActual,
-                 paginaActual=excluded.paginaActual,
-                 progresoManga=excluded.progresoManga,
-                 progreso=excluded.progreso,
+                 estado=COALESCE(excluded.estado, usuario_progreso.estado),
+                 valoracion=COALESCE(excluded.valoracion, usuario_progreso.valoracion),
+                 capituloActual=COALESCE(excluded.capituloActual, usuario_progreso.capituloActual),
+                 paginaActual=COALESCE(excluded.paginaActual, usuario_progreso.paginaActual),
+                 progresoManga=COALESCE(excluded.progresoManga, usuario_progreso.progresoManga),
+                 progreso=COALESCE(excluded.progreso, usuario_progreso.progreso),
                  opinion=COALESCE(excluded.opinion, usuario_progreso.opinion),
-                 vecesCompletado=excluded.vecesCompletado`,
+                 vecesCompletado=COALESCE(excluded.vecesCompletado, usuario_progreso.vecesCompletado)`,
             [
                 userId, itemId,
                 estado          ?? null,
-                valoracion      ?? 0,
+                valoracion      ?? null,
                 capituloActual  ?? null,
                 paginaActual    ?? null,
-                progresoManga   ? JSON.stringify(progresoManga) : null,
-                progreso        ? JSON.stringify(progreso)      : null,
-                opinion         ? JSON.stringify(opinion)       : null,
-                vecesCompletado ?? 0
+                progresoManga   == null ? null : (typeof progresoManga === "string" ? progresoManga : JSON.stringify(progresoManga)),
+                progreso        == null ? null : (typeof progreso      === "string" ? progreso      : JSON.stringify(progreso)),
+                opinion         == null ? null : (typeof opinion       === "string" ? opinion       : JSON.stringify(opinion)),
+                vecesCompletado ?? null
             ]
         );
         res.json({ ok: true });
@@ -1653,10 +1669,6 @@ app.get('/wrapped/:userId/:anio', requireSelf(), async (req, res) => {
             añosDisponibles
         });
     } catch (err) { res.status(500).json({ error: err.message }); }
-});
-
-app.get('/wrapped', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'wrapped.html'));
 });
 
 // ── Arrancar servidor ─────────────────────────────────────

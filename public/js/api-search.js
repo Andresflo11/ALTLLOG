@@ -843,27 +843,6 @@ function apiSearchAttach(inputEl, tipo, formId, fillFn) {
                         } catch (_) { /* si falla, se deja sin creador/temporadas/títulos_alt */ }
                     }
 
-
-                // Para series: obtener estudio/productora y la lista completa de temporadas con portada
-                    if (tipo === "series" && r._tmdbId) {
-                        try {
-                            const dr = await fetch(`/api/tmdb/tv/detail/${r._tmdbId}`);
-                            const dd = await dr.json();
-                            if (dd.production_companies?.[0]?.name) r.creador = dd.production_companies[0].name;
-
-                            const temporadas = (dd.seasons || [])
-                                .filter(s => s.season_number != null)
-                                .map(s => ({
-                                    tipo:      s.season_number === 0 ? "especial" : "normal",
-                                    nombre:    s.name || null,
-                                    episodios: s.episode_count || null,
-                                    imagen:    s.poster_path ? `https://image.tmdb.org/t/p/w500${s.poster_path}` : null,
-                                    anio:      s.air_date ? new Date(s.air_date).getFullYear() : null
-                                }));
-                            if (temporadas.length) r.temporadas = temporadas;
-                        } catch (_) { /* si falla, se deja sin creador/temporadas */ }
-                    }
-
                     fillFn(r);
                 });
                 item.addEventListener("mouseenter", () => {
@@ -1671,29 +1650,6 @@ function _apiEditRellenarCampos(id, tipoActual, data) {
             setTimeout(() => _fillTomos(data.tomos, "edit"), 50);
         }
     }
-
-    // Títulos alternativos — solo añadir si el contenedor está vacío
-    if (data.titulos_alt?.length) {
-        setTimeout(() => {
-            const cont = document.getElementById("titulos-alt-container-edit");
-            if (!cont || cont.children.length > 0) return;
-            data.titulos_alt.forEach(t => {
-                if (!t) return;
-                const i = tituloAltContador++;
-                const div = document.createElement("div");
-                div.id = `titulo-alt-row-${i}`;
-                div.style.cssText = "display:flex;gap:0.5rem;align-items:center";
-                div.innerHTML = `
-                    <input type="text" id="titulo-alt-val-${i}" value="${esc(t)}"
-                        placeholder="Título alternativo" style="flex:1">
-                    <button type="button" onclick="document.getElementById('titulo-alt-row-${i}').remove()"
-                        style="color:#ef4444;background:transparent;border:1px solid rgba(239,68,68,0.3);
-                        border-radius:6px;padding:0.3rem 0.6rem;cursor:pointer;flex-shrink:0">✕</button>`;
-                cont.appendChild(div);
-            });
-        }, 100);
-    }
-
     _mostrarToast(`Datos de "${data.titulo}" aplicados a campos vacíos`, CONFIG[tipoActual]?.color);
 }
 
@@ -1994,7 +1950,7 @@ function _mdxElegirManga(resultados, dropdown, idx) {
 }
 
 function _mdxMostrarPortadas(idx, dropdown) {
-    const { portadas } = _mdxCoversCache;
+    const { portadas, mangaId } = _mdxCoversCache;
     const volverHTML = `
         <div style="display:flex;align-items:center;gap:0.6rem;padding:0.5rem 0.75rem;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.1);color:#9ca3af"
             onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'"
