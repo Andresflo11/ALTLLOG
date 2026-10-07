@@ -59,6 +59,8 @@ window.addEventListener("resize", () => {
 
     document.addEventListener("touchstart", (e) => {
         if (window.innerWidth > 860) return;
+        // Con un modal abierto, el gesto lateral no debe abrir el menú
+        if (document.querySelector(".modal-overlay:not(.oculto)")) return;
         const aside = document.querySelector(".layout > aside");
         if (!aside) return;
 
