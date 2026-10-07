@@ -153,7 +153,7 @@ function renderEnProgreso(items, porCategoria = false) {
     const activos = items.filter(i => ESTADOS_ACTIVOS.includes(i.estado));
     document.getElementById("recent-count").textContent = `${activos.length} elementos`;
     if (!activos.length) {
-        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="big-icon">🎯</div><h3>Nada en progreso</h3><p>Empieza algo nuevo desde cualquier categoría.</p></div>`;
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><h3>Nada en progreso</h3><p>Empieza algo nuevo desde cualquier categoría.</p></div>`;
         return;
     }
     grid.innerHTML = porCategoria ? renderConSeparadores(activos) : activos.map((item, i) => cardHTML(item, i)).join("");
@@ -172,7 +172,7 @@ function renderPausadosPendientes(items, porCategoria = false) {
 function cardHTML(item, idx) {
     const cfg    = CONFIG[item.tipo] ?? {};
     const color  = cfg.color ?? "#888";
-    const emoji  = tipoEmoji(item.tipo);
+    const emoji  = tipoPlaceholder(item.tipo);
       // Imagen según temporada/tomo actual
     const _imgsDash = Array.isArray(item.imagenes) ? item.imagenes : [];
     const _cfgDash  = CONFIG[item.tipo] ?? {};

@@ -49,7 +49,7 @@ function renderHomeCategories(items, homeDashIds = new Set(), _u = null, mostrar
     bloque.innerHTML = `
       <div class="home-cat-titulo" style="--cat-color:${cfg.color}">
         ${svgIcon}
-        <a href="/${tipo}">${cfg.label.slice(2).toUpperCase()}</a>
+        <a href="/${tipo}">${cfg.label.toUpperCase()}</a>
       </div>
       ${lista.length === 0
         ? `<div class="home-cat-empty">Sin elementos todavía — <a href="#" onclick="abrirFormModal()" style="color:var(--accent);text-decoration:none">añadir</a></div>`
@@ -84,7 +84,7 @@ function renderHomeCategories(items, homeDashIds = new Set(), _u = null, mostrar
         card.onclick = () => window.location.href = urlItem(it);
         const posterHTML = it.imagen
           ? `<img src="${esc(it.imagen)}" alt="${esc(it.titulo)}" loading="lazy"/>`
-          : cfg.label.split(' ')[0];
+          : tipoPlaceholder(tipo);
         card.innerHTML = `
           <div class="home-item-poster">${posterHTML}</div>
           <div class="home-item-info"><div class="home-item-titulo">${esc(it.titulo)}</div></div>

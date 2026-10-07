@@ -48,7 +48,7 @@ function renderCard(item, idx) {
 
     const poster  = _imagenCard
         ? `<img src="${esc(_imagenCard)}" alt="${esc(item.titulo)}" loading="lazy" onerror="this.style.display='none'">`
-        : `<span class="card-poster-placeholder">${tipoEmoji(tipo)}</span>`;
+        : `<span class="card-poster-placeholder">${tipoPlaceholder(tipo)}</span>`;
 
     const valColor = valoracionColor(item.valoracion);
     const valLabel = valoracionLabel(item.valoracion);
@@ -172,7 +172,7 @@ function renderListItem(item, idx) {
     const color    = config.color ?? "#888";
     const poster   = item.imagen
         ? `<img src="${esc(item.imagen)}" alt="" loading="lazy" onerror="this.style.display='none'">`
-        : tipoEmoji(tipo);
+        : tipoPlaceholder(tipo, 20);
     const valColor = valoracionColor(item.valoracion);
     const delay    = `d${Math.min(idx + 1, 6)}`;
 
@@ -276,7 +276,7 @@ function mostrar(lista) {
     if (!lista.length) {
         contenedor.innerHTML = `
             <div class="empty-state">
-                <div class="big-icon">${config.label?.split(" ")[0] ?? "📌"}</div>
+                <div class="big-icon">${tipoPlaceholder(tipo)}</div>
                 <h3>Sin resultados</h3>
                 <p>No hay elementos con este filtro. Prueba otro estado o añade uno nuevo.</p>
             </div>`;
@@ -324,7 +324,7 @@ function mostrarPorAño(lista, sortOverride) {
         document.getElementById("showing-count").textContent = "0 elementos";
         document.getElementById("lista").innerHTML = `
             <div class="empty-state">
-                <div class="big-icon">${config.label?.split(" ")[0] ?? "📌"}</div>
+                <div class="big-icon">${tipoPlaceholder(tipo)}</div>
                 <h3>Sin resultados</h3>
                 <p>No hay elementos con este filtro.</p>
             </div>`;

@@ -195,7 +195,7 @@ function abrirModalExpandido(id) {
     })();
     const seccionIdx  = config.usaEpisodios ? tabInicial : config.usaTomos ? tomoInicial : 0;
     const imagenInicial = _getImagenParaSeccion(item, seccionIdx);
-    poster.innerHTML    = imagenInicial ? `<img src="${esc(imagenInicial)}" alt="">` : `<span>${tipoEmoji(tipo)}</span>`;
+    poster.innerHTML    = imagenInicial ? `<img src="${esc(imagenInicial)}" alt="">` : `<span>${tipoPlaceholder(tipo)}</span>`;
     poster.style.borderColor = color;
 
     // Título — usa el de la temporada/tomo inicial si tiene nombre propio
@@ -249,7 +249,7 @@ function abrirModalExpandido(id) {
         const dlcHTML = item.dlcs.map((d, i) => `
         <div data-dlc-modal-idx="${i}" style="display:flex;align-items:center;gap:0.75rem;padding:0.45rem 0;border-bottom:1px solid var(--border);${d.imagen ? "cursor:pointer" : ""}">
             <div style="width:30px;height:44px;border-radius:5px;overflow:hidden;background:var(--surface2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:0.85rem">
-                ${d.imagen ? `<img src="${esc(d.imagen)}" alt="" style="width:100%;height:100%;object-fit:cover">` : "🎮"}
+                ${d.imagen ? `<img src="${esc(d.imagen)}" alt="" style="width:100%;height:100%;object-fit:cover">` : tipoPlaceholder("juegos", 16)}
             </div>
             <span style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);min-width:36px">${esc(d.tipo ?? "DLC")}</span>
             <span style="font-size:0.82rem;flex:1">${esc(d.nombre)}</span>
@@ -444,7 +444,7 @@ const pctGlobal = capMax > 0 ? Math.min(100, Math.round((capActual / capMax) * 1
                     const du = dlcsU[i] ?? {};
                     return `<div data-dlc-modal-idx="${i}" style="display:flex;align-items:center;gap:0.75rem;padding:0.45rem 0;border-bottom:1px solid var(--border);${d.imagen ? "cursor:pointer" : ""}">
                         <div style="width:30px;height:44px;border-radius:5px;overflow:hidden;background:var(--surface2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:0.85rem">
-                            ${d.imagen ? `<img src="${esc(d.imagen)}" alt="" style="width:100%;height:100%;object-fit:cover">` : "🎮"}
+                            ${d.imagen ? `<img src="${esc(d.imagen)}" alt="" style="width:100%;height:100%;object-fit:cover">` : tipoPlaceholder("juegos", 16)}
                         </div>
                         <span style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);min-width:36px">${esc(d.tipo??"DLC")}</span>
                         <span style="font-size:0.82rem;flex:1">${esc(d.nombre)}</span>
@@ -497,10 +497,10 @@ const pctGlobal = capMax > 0 ? Math.min(100, Math.round((capActual / capMax) * 1
                         onmouseover="this.style.borderColor='${cfg2?.color ?? color}';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform=''">
                         ${r.imagen
                         ? `<img src="${esc(r.imagen)}" style="width:100%;aspect-ratio:2/3;object-fit:cover;display:block">`
-                            : `<div style="width:100%;aspect-ratio:2/3;display:flex;align-items:center;justify-content:center;font-size:2rem;background:var(--bg)">${cfg2?.label.split(" ")[0] ?? "?"}</div>`}
+                            : `<div style="width:100%;aspect-ratio:2/3;display:flex;align-items:center;justify-content:center;font-size:2rem;background:var(--bg)">${tipoPlaceholder(r.tipo)}</div>`}
                         <div style="padding:0.4rem 0.45rem">
                             <div style="font-size:0.68rem;font-weight:600;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${esc(r.titulo)}</div>
-                            <div style="font-size:0.55rem;color:${cfg2?.color ?? "var(--muted)"};font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.06em;margin-top:0.2rem">${cfg2?.label.slice(2) ?? r.tipo}</div>
+                            <div style="font-size:0.55rem;color:${cfg2?.color ?? "var(--muted)"};font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.06em;margin-top:0.2rem">${cfg2?.label ?? r.tipo}</div>
                         </div>
                     </div>`;
                 }).join("");

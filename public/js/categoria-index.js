@@ -6,7 +6,7 @@ const TIPO = location.pathname.split("/").filter(Boolean)[0] || "juegos";
 const CFG    = CONFIG[TIPO] || {};
 
 document.documentElement.style.setProperty("--cat-color", CFG.color || "var(--accent)");
-document.title = `ALTLLOG — ${CFG.label?.slice(2) || TIPO}`;
+document.title = `ALTLLOG — ${CFG.label || TIPO}`;
 
 let todosItems   = [];
 let dashIds      = new Set();
@@ -230,7 +230,7 @@ function renderizarGrid() {
     if (!listaFull.length) {
         const hayFiltros = filtros.buscar || filtros.generos.size || filtros.plataformas.size || filtros.creador || filtros.estadoSerie;
         grid.innerHTML = `<div class="ci-empty">
-            <div class="ci-empty-icon">${CFG.label?.split(" ")[0] || "🔍"}</div>
+            <div class="ci-empty-icon">${tipoPlaceholder(tipo)}</div>
             <h3>Sin resultados</h3>
             <p>${hayFiltros ? "Prueba con otros filtros." : "Esta categoría está vacía."}</p>
         </div>`;
@@ -252,7 +252,7 @@ function renderizarGrid() {
 
         const posterHTML = it.imagen
             ? `<img src="${esc(it.imagen)}" alt="${esc(it.titulo)}" loading="lazy">`
-            : `<span>${CFG.label?.split(" ")[0] || "?"}</span>`;
+            : `<span>${tipoPlaceholder(tipo)}</span>`;
 
         const generos = it.generos ? (Array.isArray(it.generos) ? it.generos : (() => { try { return JSON.parse(it.generos); } catch { return []; } })()) : [];
         const metaPartes = [];
@@ -453,7 +453,7 @@ async function cargar() {
         if (_u && _u.rol !== "admin") {
             dashIds = new Set((await (await fetch(`/mi-dashboard/${_u.id}`)).json()).map(i => i.id));
         }
-        document.getElementById("ci-titulo").textContent = (CFG.label || TIPO).slice(2).toUpperCase();
+        document.getElementById("ci-titulo").textContent = (CFG.label || TIPO).toUpperCase();
         renderCategoriasHeader();
         renderizarSidebar();
 
@@ -464,7 +464,7 @@ function renderCategoriasHeader() {
     const TODOS = ["juegos","peliculas","series","animes","mangas","comics","libros"];
     cont.innerHTML = TODOS
         .filter(t => t !== TIPO)
-        .map(t => `<a href="/${t}">${CONFIG[t]?.label?.slice(2) ?? t}</a>`)
+        .map(t => `<a href="/${t}">${CONFIG[t]?.label ?? t}</a>`)
         .join("");
 }
 

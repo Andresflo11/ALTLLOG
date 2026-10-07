@@ -79,10 +79,9 @@ function buildFormModalCampos(t) {
     const add = (html) => form.insertAdjacentHTML("beforeend", html);
 
     // Helper para crear separador de sección
-    const seccion = (icono, titulo, subtitulo = "") => `
+    const seccion = (titulo, subtitulo = "") => `
         <div style="grid-column:1/-1;display:flex;align-items:center;gap:0.75rem;
             margin-top:1.25rem;padding-bottom:0.6rem;border-bottom:1px solid var(--border)">
-            <span style="font-size:1rem;opacity:0.7">${icono}</span>
             <div>
                 <div style="font-family:'Bebas Neue',cursive;font-size:0.95rem;letter-spacing:2px;color:var(--text)">${titulo}</div>
                 ${subtitulo ? `<div style="font-family:'JetBrains Mono',monospace;font-size:0.55rem;color:var(--muted);margin-top:0.1rem">${subtitulo}</div>` : ""}
@@ -167,7 +166,7 @@ function buildFormModalCampos(t) {
                 <select id="plat-sel-fmm" style="flex:1;font-size:0.8rem">
                     <option value="">— Seleccionar plataforma —</option>
                     ${optsPlat}
-                    <option value="__custom__">✏ Escribir manualmente...</option>
+                    <option value="__custom__">Escribir manualmente...</option>
                 </select>
                 <button type="button" onclick="fmmAgregarPlataforma()"
                     style="padding:0.45rem 0.8rem;border-radius:7px;border:1px solid var(--border2);

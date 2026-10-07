@@ -162,6 +162,9 @@ const CONFIG = {
     }
 };
 
+// Los label son solo el nombre de la categoría (sin emoji ni espacios iniciales)
+Object.values(CONFIG).forEach(c => { c.label = c.label.replace(/^[^\p{L}\p{N}]+/u, "").trim(); });
+
 // ── Helpers globales ──────────────────────────────────────
 
 // Texto de la valoración: 5 → "Me Encanta", 0 → "Evalúa"
@@ -201,17 +204,9 @@ function valoracionColor(v) {
     }[v] ?? "#6b7280";
 }
 
-// Emoji del tipo — se mantiene para placeholders del modal y otros usos
-function tipoEmoji(tipo) {
-    return {
-        juegos:    "🎮",
-        peliculas: "🎬",
-        series:    "📺",
-        animes:    "⛩",
-        mangas:    "📕",
-        comics:    "💥",
-        libros:    "📚"
-    }[tipo] ?? "📌";
+// Placeholder para items sin imagen: icono SVG del tipo (sin emojis)
+function tipoPlaceholder(tipo, size = 44) {
+    return tipoSVG(tipo, size).replace("<svg ", '<svg style="opacity:0.5" ');
 }
 
 // SVG del tipo con el color de su categoría

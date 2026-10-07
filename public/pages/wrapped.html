@@ -320,14 +320,14 @@ async function cargarWrapped(año) {
         _catActiva = Object.keys(_data.porCategoria ?? {})[0] ?? null;
         render(_data);
     } catch {
-        document.getElementById("wrapped-body").innerHTML = `<div class="wrapped-empty"><div class="wrapped-empty-icon">⚠️</div><h3>Error al cargar</h3></div>`;
+        document.getElementById("wrapped-body").innerHTML = `<div class="wrapped-empty"><h3>Error al cargar</h3></div>`;
     }
 }
 
 function render(d) {
     const body = document.getElementById("wrapped-body");
     if (!d.total && !d.añosDisponibles?.length) {
-        body.innerHTML = heroHTML(d) + `<div class="wrapped-empty" style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:3rem"><div class="wrapped-empty-icon">📭</div><h3>Sin actividad en ${d.año}</h3></div>`;
+        body.innerHTML = heroHTML(d) + `<div class="wrapped-empty" style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:3rem"><h3>Sin actividad en ${d.año}</h3></div>`;
         return;
     }
     body.innerHTML = heroHTML(d) + (_vista === "general" ? vistaGeneral(d) : vistaCategorias(d));
@@ -352,7 +352,7 @@ function heroHTML(d) {
 
 // ── VISTA GENERAL ─────────────────────────────────────────
 function vistaGeneral(d) {
-    if (!d.total) return `<div class="wrapped-empty" style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:3rem"><div class="wrapped-empty-icon">🗓</div><h3>Sin actividad en ${d.año}</h3><p style="font-size:0.82rem">No agregaste ningún item este año.</p></div>`;
+    if (!d.total) return `<div class="wrapped-empty" style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:3rem"><h3>Sin actividad en ${d.año}</h3><p style="font-size:0.82rem">No agregaste ningún item este año.</p></div>`;
     let html = "";
 
     // ── Categoría estrella ────────────────────────────────
@@ -366,7 +366,7 @@ function vistaGeneral(d) {
             <div style="display:flex;align-items:center;gap:1rem">
                 ${tipoSVG(d.categoriaMasActiva, 42)}
                 <div>
-                    <div class="wrapped-card-titulo" style="color:${color};font-size:2rem">${cfg.label?.slice(2)?.toUpperCase() ?? d.categoriaMasActiva}</div>
+                    <div class="wrapped-card-titulo" style="color:${color};font-size:2rem">${cfg.label?.toUpperCase() ?? d.categoriaMasActiva}</div>
                     <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--muted)">${cnt} elemento${cnt!==1?"s":""} este año</div>
                 </div>
             </div>
@@ -399,7 +399,7 @@ function vistaGeneral(d) {
             const pct   = Math.round((cat.total / maxCat) * 100);
             return `
             <div class="wrapped-cat-row">
-                <div class="wrapped-cat-label">${tipoSVG(tipo,13)}<span>${cfg.label?.slice(2) ?? tipo}</span></div>
+                <div class="wrapped-cat-label">${tipoSVG(tipo,13)}<span>${cfg.label ?? tipo}</span></div>
                 <div class="wrapped-cat-bar-wrap"><div class="wrapped-cat-bar" data-pct="${pct}" style="background:${color}"></div></div>
                 <div class="wrapped-cat-num">${cat.total}</div>
             </div>`;
@@ -433,10 +433,10 @@ function vistaGeneral(d) {
             return `
             <div class="wrapped-top-item" onclick="window.location.href='${urlItem(it)}'" style="--hc:${color}">
                 <div class="wrapped-top-num" style="color:${i===0?'var(--accent)':'var(--muted)'}">${i+1}</div>
-                <div class="wrapped-top-poster">${it.imagen ? `<img src="${esc(it.imagen)}" alt="">` : tipoEmoji(it.tipo)}</div>
+                <div class="wrapped-top-poster">${it.imagen ? `<img src="${esc(it.imagen)}" alt="">` : tipoPlaceholder(it.tipo, 22)}</div>
                 <div class="wrapped-top-info">
                     <div class="wrapped-top-titulo">${esc(it.titulo)}</div>
-                    <div class="wrapped-top-meta">${cfg.label?.slice(2) ?? it.tipo}${it.anio ? " · "+it.anio : ""}</div>
+                    <div class="wrapped-top-meta">${cfg.label ?? it.tipo}${it.anio ? " · "+it.anio : ""}</div>
                 </div>
                 <div class="wrapped-val-badge" style="background:${VAL_COLORS[it.valoracion]}20;color:${VAL_COLORS[it.valoracion]}">${VAL_LABELS[it.valoracion]??""}</div>
             </div>`;
@@ -470,7 +470,7 @@ function vistaGeneral(d) {
         <div class="wrapped-card">
             <div class="wrapped-card-label">Tu saga del año</div>
             <div class="wrapped-saga">
-                <div class="wrapped-saga-icon">📚</div>
+                <div class="wrapped-saga-icon">${tipoSVG("libros", 40)}</div>
                 <div class="wrapped-saga-info">
                     <div class="wrapped-saga-nombre">${esc(saga)}</div>
                     <div class="wrapped-saga-sub">${cnt} entrada${cnt!==1?"s":""} esta saga este año</div>
@@ -486,7 +486,7 @@ function vistaGeneral(d) {
             const color = CONFIG[item.tipo]?.color ?? "#888";
             return `
             <div class="wrapped-destac-item" onclick="window.location.href='${urlItem(item)}'" style="border-color:${color}30">
-                <div class="wrapped-destac-poster">${item.imagen ? `<img src="${esc(item.imagen)}" alt="">` : tipoEmoji(item.tipo)}</div>
+                <div class="wrapped-destac-poster">${item.imagen ? `<img src="${esc(item.imagen)}" alt="">` : tipoPlaceholder(item.tipo, 26)}</div>
                 <div>
                     <div class="wrapped-destac-sublabel">${sublabel}</div>
                     <div class="wrapped-destac-titulo">${esc(item.titulo)}</div>
@@ -525,7 +525,7 @@ function vistaCategorias(d) {
                     style="${activo ? `border-color:${color};background:${color}18;color:${color}` : ""}"
                     onclick="seleccionarCat('${tipo}')">
                     ${tipoSVG(tipo,13)}
-                    <span>${cfg.label?.slice(2) ?? tipo}</span>
+                    <span>${cfg.label ?? tipo}</span>
                 </button>`;
             }).join("")}
         </div>
@@ -543,7 +543,7 @@ function vistaCategorias(d) {
         <div style="display:flex;align-items:center;gap:0.85rem">
             ${tipoSVG(tipo, 32)}
             <div>
-                <div style="font-family:'Bebas Neue',cursive;font-size:1.8rem;letter-spacing:3px;color:${color}">${cfg.label?.slice(2)?.toUpperCase() ?? tipo}</div>
+                <div style="font-family:'Bebas Neue',cursive;font-size:1.8rem;letter-spacing:3px;color:${color}">${cfg.label?.toUpperCase() ?? tipo}</div>
                 <div style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted)">${cat.total} elemento${cat.total!==1?"s":""} en ${d.año}</div>
             </div>
         </div>
@@ -571,7 +571,7 @@ function vistaCategorias(d) {
         const items = topCat.map((it, i) => `
             <div class="wrapped-top-item" onclick="window.location.href='${urlItem({ id: it.id, tipo, titulo: it.titulo })}'">
                 <div class="wrapped-top-num" style="color:${i===0?color:'var(--muted)'}">${i+1}</div>
-                <div class="wrapped-top-poster">${it.imagen ? `<img src="${esc(it.imagen)}" alt="">` : tipoEmoji(tipo)}</div>
+                <div class="wrapped-top-poster">${it.imagen ? `<img src="${esc(it.imagen)}" alt="">` : tipoPlaceholder(tipo, 22)}</div>
                 <div class="wrapped-top-info">
                     <div class="wrapped-top-titulo">${esc(it.titulo)}</div>
                     <div class="wrapped-top-meta">${it.anio ?? "—"}</div>

@@ -319,6 +319,11 @@ const API_ADAPTERS = {
 // ── HELPERS DE TRANSFORMACIÓN ───────────────────────────────────
 // ═══════════════════════════════════════════════════════════════
 
+// Sustituye los emoji de los adaptadores por el SVG de cada categoría
+Object.keys(API_ADAPTERS).forEach(t => {
+    Object.defineProperty(API_ADAPTERS[t], "emoji", { get: () => tipoPlaceholder(t, 18) });
+});
+
 // Convierte un juego en formato RAWG/IGDB al shape normalizado que usan
 // los formularios — se reutiliza tanto en la búsqueda automática (RAWG)
 // como en la búsqueda manual de IGDB.
@@ -2036,7 +2041,7 @@ async function apiBuscarDlcs(idx) {
                 data-dlc-idx="${i}">
                 ${item.imagen
                     ? `<img src="${esc(item.imagen)}" style="width:28px;height:28px;object-fit:cover;border-radius:4px;flex-shrink:0">`
-                    : `<span style="width:28px;height:28px;border-radius:4px;background:#1b2030;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0">🎮</span>`}
+                    : `<span style="width:28px;height:28px;border-radius:4px;background:#1b2030;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0">${tipoPlaceholder("juegos", 16)}</span>`}
                 <div style="flex:1;min-width:0">
                     <div style="font-size:0.8rem;color:#f0f2f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(item.nombre)}</div>
                     <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:#6b7280">${item.tipo}${item.anio ? " · " + item.anio : ""}</div>
@@ -2165,7 +2170,7 @@ function _tmdbMostrarTemporadas(idx, dropdown) {
         <div style="display:flex;align-items:center;gap:0.6rem;padding:0.5rem 0.75rem;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.05)"
             onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'"
             data-tmdb-season-idx="${si}">
-            ${s.poster_path ? `<img src="https://image.tmdb.org/t/p/w92${s.poster_path}" style="width:28px;height:40px;object-fit:cover;border-radius:4px;flex-shrink:0">` : `<span style="width:28px;height:40px;border-radius:4px;background:#1b2030;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0">📺</span>`}
+            ${s.poster_path ? `<img src="https://image.tmdb.org/t/p/w92${s.poster_path}" style="width:28px;height:40px;object-fit:cover;border-radius:4px;flex-shrink:0">` : `<span style="width:28px;height:40px;border-radius:4px;background:#1b2030;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0">${tipoPlaceholder("series", 16)}</span>`}
             <span style="font-size:0.8rem">${s.name || `Temporada ${s.season_number}`}${s.episode_count ? ` · ${s.episode_count} eps` : ""}</span>
         </div>`).join("");
     dropdown.style.display = "block";
@@ -2266,7 +2271,7 @@ async function apiBuscarIgdbManual(anchorBtnId, modo, itemId) {
                 data-igdb-idx="${i}">
                 ${g.background_image
                     ? `<img src="${esc(g.background_image)}" style="width:28px;height:40px;object-fit:cover;border-radius:4px;flex-shrink:0">`
-                    : `<span style="width:28px;height:40px;border-radius:4px;background:#1b2030;display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0">🎮</span>`}
+                    : `<span style="width:28px;height:40px;border-radius:4px;background:#1b2030;display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0">${tipoPlaceholder("juegos", 16)}</span>`}
                 <div style="flex:1;min-width:0">
                     <div style="font-size:0.8rem;color:#f0f2f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(g.name)}</div>
                     <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:#6b7280">${g.released?.split("-")[0] || "—"}${g.alternative_names?.length ? ` · ${g.alternative_names.length} alt.` : ""}</div>
@@ -2490,7 +2495,7 @@ async function apiBuscarDlcsIgdb(idx) {
                 data-igdb-dlc-idx="${i}">
                 ${item.imagen
                     ? `<img src="${esc(item.imagen)}" style="width:28px;height:40px;object-fit:cover;border-radius:4px;flex-shrink:0">`
-                    : `<span style="width:28px;height:40px;border-radius:4px;background:#1b2030;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0">🎮</span>`}
+                    : `<span style="width:28px;height:40px;border-radius:4px;background:#1b2030;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0">${tipoPlaceholder("juegos", 16)}</span>`}
                 <div style="flex:1;min-width:0">
                     <div style="font-size:0.8rem;color:#f0f2f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(item.nombre)}</div>
                     <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:#6b7280">${item.tipo}${item.anio ? " · " + item.anio : ""}</div>

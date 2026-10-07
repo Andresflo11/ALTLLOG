@@ -9,7 +9,6 @@ const config = CONFIG[tipo];
 if (!tipo || !config) {
     document.body.innerHTML = `
         <div style="display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;gap:1rem;color:#6b7280">
-            <div style="font-size:3rem">🔍</div>
             <h2 style="font-family:'Bebas Neue',cursive;font-size:2rem;letter-spacing:2px;color:#f0f2f7">Categoría no encontrada</h2>
             <a href="/" style="color:#3ff0e0">← Volver al inicio</a>
         </div>`;
@@ -26,7 +25,7 @@ let vistaActual  = "grid";
 let idAEliminar  = null;
 
 document.getElementById("titulo-categoria").textContent =
-    config.label ? config.label.slice(2).toUpperCase() : tipo.toUpperCase();
+    config.label ? config.label.toUpperCase() : tipo.toUpperCase();
 document.getElementById("titulo-categoria").style.color = config.color;
 
 document.querySelectorAll(".platform-btn").forEach(btn => {

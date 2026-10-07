@@ -45,7 +45,6 @@ async function cargarItem() {
     renderItem();
   } catch {
     document.getElementById("item-loading").innerHTML = `
-      <div style="font-size:2.5rem">🔍</div>
       <div style="color:var(--muted)">Item no encontrado</div>
       <a href="/" style="color:var(--accent);font-size:0.82rem;margin-top:0.5rem">← Volver al inicio</a>`;
   }
@@ -91,7 +90,7 @@ function renderItem() {
   poster.style.borderColor = color;
   poster.innerHTML = item.imagen
     ? `<img src="${esc(item.imagen)}" alt="${esc(item.titulo)}">`
-    : `<span>${cfg.label.split(" ")[0]}</span>`;
+    : `<span>${tipoPlaceholder(item.tipo)}</span>`;
 
   renderColumnaIzquierda(color);
   renderColumnaDerecha(color);
@@ -269,7 +268,7 @@ function renderColumnaDerecha(color) {
     </button>
     <div class="item-tipo-label" style="color:${color}">
       ${tipoSVG(item.tipo, 25)}
-      <span>${cfg.label.slice(2).trim()}</span>
+      <span>${cfg.label.trim()}</span>
     </div>
     <h1 class="item-titulo" id="item-titulo-text">${esc(item.titulo)}</h1>
     <div id="item-info-bloques" style="display:flex;gap:1.5rem;margin-top:0.5rem;flex-wrap:wrap">${bloques.join("")}</div>
@@ -398,7 +397,7 @@ function construirSegmentosSaga(items, modo) {
       segmentos.push({
         itemId: it.id, tipo: it.tipo, titulo: it.titulo,
         imagen: it.imagen || null,
-        label: cfg2.label?.slice(2)?.trim() ?? it.tipo, anio: it.anio ?? null,
+        label: cfg2.label?.trim() ?? it.tipo, anio: it.anio ?? null,
         inicio: ini, fin: fin,
         esActual: it.id === item.id,
         seccionTipo: null, seccionIdx: null
@@ -484,7 +483,7 @@ function renderLineaTiempoSaga(items, color) {
           data-seg-idx="${s._idx}" style="left:${left}%;top:${posterTop}px"
           onclick="window.location.href='${url}'">
           <div class="saga-tl-poster">
-              ${s.imagen ? `<img src="${esc(s.imagen)}" alt="">` : `<span>${cfg2?.label.split(" ")[0] ?? "?"}</span>`}
+              ${s.imagen ? `<img src="${esc(s.imagen)}" alt="">` : `<span>${tipoPlaceholder(t)}</span>`}
               <div class="saga-tl-tag">${esc(s.label)}</div>
           </div>
       </div>`;
@@ -492,7 +491,7 @@ function renderLineaTiempoSaga(items, color) {
 
     return `<div class="saga-tl-row" style="height:${rowHeight}px">
         <div class="saga-tl-row-label" style="color:${colorFila};border-color:${colorFila}40;background:${colorFila}14">
-          ${tipoSVG(t, 12)}<span>${cfg2?.label.slice(2).trim() ?? t}</span>
+          ${tipoSVG(t, 12)}<span>${cfg2?.label.trim() ?? t}</span>
         </div>
         <div class="saga-tl-row-line" style="top:${lineY}px;background:${colorFila}30"></div>
         ${nodosHTML}
@@ -709,7 +708,7 @@ function buildSeccionDlcs(color) {
     const rows = visibles.map((d, i) =>
     `<div class="item-dlc-row${(d.imagen || d.anio) ? " item-dlc-row-clickable" : ""}" data-dlc-idx="${i}">
       <div class="item-dlc-poster">
-        ${d.imagen ? `<img src="${esc(d.imagen)}" alt="">` : "🎮"}
+        ${d.imagen ? `<img src="${esc(d.imagen)}" alt="">` : tipoPlaceholder("juegos", 16)}
       </div>
       <span class="item-dlc-tipo">${esc(d.tipo??"DLC")}</span>
       <span class="item-dlc-nombre">${esc(d.nombre)}</span>
@@ -746,11 +745,11 @@ function buildSeccionRelacionados(color) {
         return `<div class="item-rel-card" style="--rel-color:${col2}"
           onclick="window.location.href='${urlItem(r)}'">
           <div class="item-rel-poster">
-            ${r.imagen?`<img src="${esc(r.imagen)}" alt="">`:`<div class="item-rel-poster-ph">${c2?.label.split(" ")[0]??"?"}</div>`}
+            ${r.imagen?`<img src="${esc(r.imagen)}" alt="">`:`<div class="item-rel-poster-ph">${tipoPlaceholder(r.tipo)}</div>`}
             <div class="item-rel-bar"></div>
           </div>
           <div class="item-rel-info">
-            <div class="item-rel-tipo">${c2?.label.slice(2).trim()??r.tipo}</div>
+            <div class="item-rel-tipo">${c2?.label.trim()??r.tipo}</div>
             <div class="item-rel-titulo">${esc(r.titulo)}</div>
           </div>
         </div>`;

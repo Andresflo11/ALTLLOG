@@ -769,7 +769,7 @@ function activarEdicionEnModal(id) {
         <div id="rel-tag-${rid}"
             style="display:flex;align-items:center;gap:0.5rem;padding:0.35rem 0.6rem;
             background:var(--surface);border:1px solid var(--border);border-radius:8px;font-size:0.8rem">
-            ${cfg2 ? `<span style="color:${cfg2.color};font-size:0.7rem">${cfg2.label.split(" ")[0]}</span>` : ""}
+            ${cfg2 ? `<span style="color:${cfg2.color};font-size:0.7rem">${tipoPlaceholder(rel.tipo)}</span>` : ""}
             <span style="flex:1">${esc(rel.titulo)}</span>
             <button type="button" onclick="quitarRelacionado(${rid})"
                 style="background:none;border:none;color:var(--muted);cursor:pointer;
@@ -1154,7 +1154,7 @@ if (metaEl) metaEl.innerHTML = `
             if (!posterEl.querySelector(".card-poster-placeholder")) {
                 const ph = document.createElement("span");
                 ph.className = "card-poster-placeholder";
-                ph.textContent = tipoEmoji(tipo);
+                ph.innerHTML = tipoPlaceholder(tipo);
                 posterEl.prepend(ph);
             }
         }
@@ -1851,10 +1851,10 @@ function buscarParaRelacionar(q, itemId) {
         return `<div onclick="agregarRelacionado(${r.id}, ${itemId})"
             style="display:flex;align-items:center;gap:0.6rem;padding:0.55rem 0.8rem;cursor:pointer;border-bottom:1px solid var(--border);transition:background 0.15s"
             onmouseover="this.style.background='var(--surface)'" onmouseout="this.style.background='transparent'">
-            ${r.imagen ? `<img src="${esc(r.imagen)}" style="width:28px;height:40px;object-fit:cover;border-radius:4px;flex-shrink:0">` : `<span style="font-size:1.1rem;flex-shrink:0">${cfg2?.label.split(" ")[0] ?? "?"}</span>`}
+            ${r.imagen ? `<img src="${esc(r.imagen)}" style="width:28px;height:40px;object-fit:cover;border-radius:4px;flex-shrink:0">` : `<span style="font-size:1.1rem;flex-shrink:0">${tipoPlaceholder(r.tipo)}</span>`}
             <div>
                 <div style="font-size:0.82rem;line-height:1.2">${esc(r.titulo)}</div>
-                <div style="font-size:0.65rem;color:${cfg2?.color ?? "var(--muted)"};font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.06em">${cfg2?.label.slice(2) ?? r.tipo}</div>
+                <div style="font-size:0.65rem;color:${cfg2?.color ?? "var(--muted)"};font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.06em">${cfg2?.label ?? r.tipo}</div>
             </div>
         </div>`;
     }).join("");
@@ -1876,7 +1876,7 @@ function agregarRelacionado(relId, itemId) {
     tag.id = `rel-tag-${relId}`;
     tag.style.cssText = "display:flex;align-items:center;gap:0.5rem;padding:0.3rem 0.6rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;font-size:0.8rem";
     tag.innerHTML = `
-        <span style="color:${cfg2?.color ?? "#888"};font-size:0.7rem">${cfg2?.label.split(" ")[0] ?? ""}</span>
+        <span style="color:${cfg2?.color ?? "#888"};font-size:0.7rem">${tipoPlaceholder(rel.tipo)}</span>
         <span style="flex:1">${esc(rel.titulo)}</span>
         <button type="button" onclick="quitarRelacionado(${relId}, ${itemId})" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.75rem;padding:0">✕</button>`;
     listaRel.appendChild(tag);
@@ -2435,7 +2435,7 @@ function mostrarModalDuplicado(duplicados, tituloNuevo) {
             <div style="display:flex;align-items:center;gap:0.75rem;padding:0.65rem;background:var(--surface2);border:1px solid var(--border);border-radius:10px">
                 ${d.imagen
                     ? `<img src="${esc(d.imagen)}" style="width:40px;height:58px;object-fit:cover;border-radius:6px;flex-shrink:0">`
-                    : `<div style="width:40px;height:58px;background:var(--surface);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0">${tipoEmoji(d.tipo)}</div>`}
+                    : `<div style="width:40px;height:58px;background:var(--surface);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0">${tipoPlaceholder(d.tipo, 22)}</div>`}
                 <div style="min-width:0">
                     <div style="font-size:0.85rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(d.titulo)}</div>
                     <div style="font-family:'JetBrains Mono',monospace;font-size:0.62rem;color:var(--muted);margin-top:0.15rem">${esc(d.estado ?? "")} ${d.anio ? "· " + d.anio : ""}</div>
@@ -2444,7 +2444,6 @@ function mostrarModalDuplicado(duplicados, tituloNuevo) {
 
         overlay.innerHTML = `
             <div style="background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:2rem;max-width:420px;width:100%">
-                <div style="font-size:2rem;text-align:center;margin-bottom:0.75rem">⚠️</div>
                 <div style="font-family:'Bebas Neue',cursive;font-size:1.3rem;letter-spacing:2px;text-align:center;margin-bottom:0.5rem">TÍTULO DUPLICADO</div>
                 <p style="font-size:0.82rem;color:var(--muted);text-align:center;margin-bottom:1.25rem;line-height:1.5">
                     Ya existe ${duplicados.length === 1 ? "un item" : `${duplicados.length} items`} con el nombre
