@@ -819,7 +819,22 @@ function apiSearchAttach(inputEl, tipo, formId, fillFn) {
                         } catch (_) { /* mantener imagen landscape si falla */ }
                     }
 
-                                        // Para series: obtener estudio/productora, temporadas y títulos alternativos
+                    // Para películas: obtener estudio, director, duración y títulos alternativos
+                    if (tipo === "peliculas" && r._tmdbId) {
+                        try {
+                            const dr = await fetch(`/api/tmdb/movie/detail/${r._tmdbId}`);
+                            const dd = await dr.json();
+                            if (dd.production_companies?.[0]?.name) r.estudio = dd.production_companies[0].name;
+                            const director = dd.credits?.crew?.find(c => c.job === "Director");
+                            if (director?.name) r.creador = director.name;
+                            if (dd.runtime) r.duracion = `${dd.runtime} min`;
+
+                            const titulosAlt = _filtrarTitulosAltPeliculas(dd.alternative_titles?.titles, r.titulo);
+                            if (titulosAlt.length) r.titulos_alt = titulosAlt;
+                        } catch (_) { /* si falla, se dejan esos campos vacíos */ }
+                    }
+
+                    // Para series: obtener estudio/productora, temporadas y títulos alternativos
                     if (tipo === "series" && r._tmdbId) {
                         try {
                             const dr = await fetch(`/api/tmdb/tv/detail/${r._tmdbId}`);
