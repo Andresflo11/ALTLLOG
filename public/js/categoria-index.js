@@ -230,7 +230,7 @@ function renderizarGrid() {
     if (!listaFull.length) {
         const hayFiltros = filtros.buscar || filtros.generos.size || filtros.plataformas.size || filtros.creador || filtros.estadoSerie;
         grid.innerHTML = `<div class="ci-empty">
-            <div class="ci-empty-icon">${tipoPlaceholder(tipo)}</div>
+            <div class="ci-empty-icon">${tipoPlaceholder(TIPO)}</div>
             <h3>Sin resultados</h3>
             <p>${hayFiltros ? "Prueba con otros filtros." : "Esta categoría está vacía."}</p>
         </div>`;
@@ -252,7 +252,7 @@ function renderizarGrid() {
 
         const posterHTML = it.imagen
             ? `<img src="${esc(it.imagen)}" alt="${esc(it.titulo)}" loading="lazy">`
-            : `<span>${tipoPlaceholder(tipo)}</span>`;
+            : `<span>${tipoPlaceholder(TIPO)}</span>`;
 
         const generos = it.generos ? (Array.isArray(it.generos) ? it.generos : (() => { try { return JSON.parse(it.generos); } catch { return []; } })()) : [];
         const metaPartes = [];

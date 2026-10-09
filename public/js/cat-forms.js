@@ -1072,7 +1072,7 @@ function guardarEdicionCompleta(id) {
 // e imagen directamente en el DOM.
 function parchearCard(id) {
     const item = dataOriginal.find(i => i.id === id);
-    const card = document.getElementById(`card-${id}`);
+    const card = document.getElementById(`card-${id}`) || document.getElementById(`dash-card-${id}`);
     if (!item || !card) return;
 
     const valColor = valoracionColor(item.valoracion);
@@ -1164,6 +1164,9 @@ if (metaEl) metaEl.innerHTML = `
     // o tomos a un item que antes no los tenía), la card no tiene en el DOM los
     // elementos que se esperan parchear. En ese caso regeneramos la card entera
     // en vez de intentar parchear piezas que nunca se renderizaron.
+    // Las cards del dashboard no tienen bloque de progreso: aquí termina el parcheo
+    if (card.id.startsWith("dash-card-")) return;
+
     const necesitaProgreso =
         (config.usaEpisodios && item.temporadas?.length) ||
         (config.usaCapitulos && item.capitulosTotales)   ||

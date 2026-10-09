@@ -14,6 +14,12 @@ const crypto           = require('crypto');
 const { createClient } = require('@libsql/client');
 const SALT_ROUNDS      = 10;
 
+// Fecha de "hoy" (YYYY-MM-DD) en la zona horaria de la app, no en UTC
+const ZONA_HORARIA = process.env.TZ_APP || 'America/Bogota';
+function hoyLocal() {
+    return new Date().toLocaleDateString('en-CA', { timeZone: ZONA_HORARIA });
+}
+
 const app  = express();
 const PORT = process.env.PORT || 3000;
 
@@ -589,7 +595,7 @@ app.post('/sugerencias', limiteFormularios, async (req, res) => {
         const { titulo, categoria, detalle } = req.body;
         if (!titulo || String(titulo).length > 200 || String(categoria || '').length > 100 || String(detalle || '').length > 2000)
             return res.status(400).json({ error: 'Datos inválidos' });
-        const fecha = new Date().toISOString().split('T')[0];
+        const fecha = hoyLocal();
         const result = await dbRun(
             `INSERT INTO sugerencias (titulo, categoria, detalle, fecha) VALUES (?, ?, ?, ?)`,
             [titulo, categoria || null, detalle || null, fecha]
@@ -780,7 +786,7 @@ app.post('/mi-dashboard', requireUser, async (req, res) => {
     try {
         const { itemId } = req.body;
         const userId = req.user.id;
-        const hoy = new Date().toISOString().split('T')[0];
+        const hoy = hoyLocal();
         await dbRun(
             `INSERT OR IGNORE INTO dashboard_usuario (usuario_id, item_id, fecha_agregado) VALUES (?, ?, ?)`,
             [userId, itemId, hoy]
