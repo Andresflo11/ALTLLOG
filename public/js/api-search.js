@@ -582,7 +582,9 @@ function _buildTemporadasAnime(a) {
     return [{
         tipo:      "Temporada",
         nombre:    a.alternative_titles?.en || a.title,
-        episodios: a.num_episodes
+        episodios: a.num_episodes,
+        imagen:    a.main_picture?.large || a.main_picture?.medium || null,
+        anio:      a.start_date ? parseInt(a.start_date.split("-")[0]) : null
     }];
 }
 
@@ -1761,6 +1763,10 @@ async function apiBuscarTemporada(idx, tipoActual, modo) {
                 }
                 const imgInput = document.getElementById(`temp-imagen-${idx}`);
                 if (imgInput && !imgInput.value.trim() && imagen) imgInput.value = imagen;
+
+                // Año — solo si la casilla está vacía
+                const anioInput = document.getElementById(`temp-anio-${idx}`);
+                if (anioInput && !anioInput.value && r.anio) anioInput.value = r.anio;
 
                 _mostrarToast(`Datos de "${r.titulo}" aplicados`, color);
             });
