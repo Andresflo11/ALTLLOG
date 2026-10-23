@@ -81,6 +81,7 @@ function ordenarDashboard() {
     let lista  = [...todosLosItems];
 
     if      (sort === "reciente")    lista.sort((a, b) => b.id - a.id);
+    else if (sort === "antiguo")     lista.sort((a, b) => a.id - b.id);
     else if (sort === "rating-desc") lista.sort((a, b) => (b.valoracion ?? 0) - (a.valoracion ?? 0));
     else if (sort === "rating-asc")  lista.sort((a, b) => (a.valoracion ?? 0) - (b.valoracion ?? 0));
     else if (sort === "titulo")      lista.sort((a, b) => a.titulo.localeCompare(b.titulo));
