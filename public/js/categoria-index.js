@@ -19,7 +19,8 @@ const filtros = {
     plataformas: new Set(),
     creador:     "",
     estadoSerie: "",
-    orden:       "reciente"
+    orden:       "reciente",
+    año:         null
 };
 
 // ── Definición de filtros por categoría ──────────────────
@@ -207,16 +208,59 @@ function crearPaginacion(totalPags) {
     return pag;
 }
 
+// ── Cambiar pestaña de año ────────────────────────────────
+function cambiarTabAñoCi(año) {
+    filtros.año  = año;
+    paginaActual = 1;
+    renderizarGrid();
+}
+
 // ── Renderizar grid ───────────────────────────────────────
 function renderizarGrid() {
     const _u         = (() => { try { return JSON.parse(localStorage.getItem("nexus_user")) || JSON.parse(sessionStorage.getItem("nexus_user")); } catch { return null; } })();
     const mostrarBtn = _u && _u.rol !== "admin";
-    const listaFull  = ordenarItems(filtrarItems());
+    const listaFiltrada = ordenarItems(filtrarItems());
+    let   listaFull     = listaFiltrada;
+
+    // ── Pestañas por año (solo si se ordena por año) ──
+    const wrapTabsAño = document.getElementById("ci-año-tabs");
+    const porAño      = filtros.orden === "año-desc" || filtros.orden === "año-asc";
+    if (wrapTabsAño) wrapTabsAño.innerHTML = "";
+
+    if (porAño && listaFiltrada.length) {
+        const grupos = {};
+        listaFiltrada.forEach(it => {
+            const a = it.anio ? String(it.anio) : "Sin año";
+            if (!grupos[a]) grupos[a] = [];
+            grupos[a].push(it);
+        });
+
+        const claves = Object.keys(grupos).sort((a, b) => {
+            if (a === "Sin año") return 1;
+            if (b === "Sin año") return -1;
+            return filtros.orden === "año-desc" ? b - a : a - b;
+        });
+
+        if (!filtros.año || !claves.includes(filtros.año)) filtros.año = claves[0];
+
+        if (wrapTabsAño) {
+            wrapTabsAño.innerHTML = `<div class="item-tabs" style="margin-bottom:0.25rem">${
+                claves.map(a => {
+                    const activo = a === filtros.año;
+                    return `<button class="item-tab ${activo ? "activo" : ""}"
+                        style="${activo ? "background:var(--cat-color);border-color:var(--cat-color);color:#000" : ""}"
+                        onclick="cambiarTabAñoCi('${a}')">${a} <span style="opacity:0.6">(${grupos[a].length})</span></button>`;
+                }).join("")
+            }</div>`;
+        }
+        listaFull = grupos[filtros.año];
+    }
+
     const totalPags  = Math.ceil(listaFull.length / POR_PAGINA);
     paginaActual     = Math.min(paginaActual, totalPags || 1);
     const lista      = listaFull.slice((paginaActual - 1) * POR_PAGINA, paginaActual * POR_PAGINA);
 
-    document.getElementById("ci-count").textContent = `${listaFull.length} elemento${listaFull.length !== 1 ? "s" : ""}`;
+    document.getElementById("ci-count").textContent = `${listaFiltrada.length} elemento${listaFiltrada.length !== 1 ? "s" : ""}`;
 
     // Paginación arriba
     const elPagArriba = document.getElementById("ci-pag-arriba");
@@ -497,6 +541,7 @@ document.getElementById("ci-buscar").addEventListener("input", e => {
 });
 document.getElementById("ci-orden").addEventListener("change", e => {
     filtros.orden = e.target.value;
+    filtros.año   = null; // al cambiar de orden, empezar por el primer año
     paginaActual = 1; renderizarGrid();
 });
 
