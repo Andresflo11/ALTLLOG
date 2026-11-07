@@ -185,7 +185,7 @@ function cardHTML(item, idx) {
         const _ti  = item.tomos.findIndex(t => _cap >= t.capituloInicio && _cap <= t.capituloFin);
         _secIdxDash = _ti >= 0 ? _ti : 0;
     }
-    const _imgDash = _imgsDash[_secIdxDash] || item.imagen || null;
+    const _imgDash = imgProxy(_imgsDash[_secIdxDash]) || item.imagen || null;
     const poster = _imgDash
         ? `<img src="${esc(_imgDash)}" alt="${esc(item.titulo)}" loading="lazy" onerror="this.style.display='none'">`
         : `<span class="card-poster-placeholder">${emoji}</span>`;

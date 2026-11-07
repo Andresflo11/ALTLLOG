@@ -43,7 +43,7 @@ function renderCard(item, idx) {
             }
         }
         idx = Math.max(0, Math.min(idx, imgs.length - 1));
-        return imgs[idx] || item.imagen || null;
+        return imgProxy(imgs[idx]) || item.imagen || null;
     })();
 
     const poster  = _imagenCard

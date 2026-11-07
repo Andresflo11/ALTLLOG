@@ -384,7 +384,7 @@ function construirSegmentosSaga(items, modo) {
         if (ini == null || fin == null) return;
         segmentos.push({
           itemId: it.id, tipo: it.tipo, titulo: it.titulo,
-          imagen: t.imagen || it.imagen || null,
+          imagen: imgProxy(t.imagen) || it.imagen || null,
           label: `${tomoLabel} ${t.numero}`, anio: t.anio ?? null,
           inicio: ini, fin: fin,
           esActual: it.id === item.id && idx === idxActualTomo,
@@ -785,7 +785,7 @@ async function agregarAlDashboard() {
 // ── Actualizar póster según sección (temporada/tomo) ──────
 function _actualizarPosterItem(idx) {
     const imagenes = Array.isArray(item.imagenes) ? item.imagenes : [];
-    const imagen   = imagenes[idx] || item.imagen || null;
+    const imagen   = imgProxy(imagenes[idx]) || item.imagen || null;
     _swapPosterPrincipal(imagen);
 }
 

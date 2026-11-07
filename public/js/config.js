@@ -279,3 +279,10 @@ function labelTemporadaLarga(t) {
                : `Temporada ${t.numero}`;
     return t.parte ? `${base} - Parte ${t.parte}` : base;
 }
+
+// Reescribe URLs de MangaDex al proxy propio (evita bloqueo por Referer)
+function imgProxy(url) {
+    if (!url) return url;
+    const m = String(url).match(/^https:\/\/uploads\.mangadex\.org\/covers\/([\w-]+)\/([\w.\-]+)$/);
+    return m ? `/img/mangadex/${m[1]}/${m[2]}` : url;
+}

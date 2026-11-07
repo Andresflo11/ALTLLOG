@@ -1377,7 +1377,7 @@ app.get('/api/mangadex/search', async (req, res) => {
                 ?? 'Sin título';
             const coverRel = (m.relationships || []).find(rel => rel.type === 'cover_art');
             const imagen   = coverRel?.attributes?.fileName
-                ? `https://uploads.mangadex.org/covers/${m.id}/${coverRel.attributes.fileName}.256.jpg`
+                ? `/img/mangadex/${m.id}/${coverRel.attributes.fileName}.256.jpg`
                 : null;
             return { id: m.id, titulo, imagen };
         });
@@ -1400,11 +1400,26 @@ app.get('/api/mangadex/covers/:mangaId', async (req, res) => {
             .filter(c => c.attributes?.fileName && c.attributes?.volume != null)
             .map(c => ({
                 volumen: c.attributes.volume,
-                imagen:  `https://uploads.mangadex.org/covers/${mangaId}/${c.attributes.fileName}.512.jpg`
+                imagen:  `/img/mangadex/${mangaId}/${c.attributes.fileName}.512.jpg`
             }))
             .sort((a, b) => parseFloat(a.volumen) - parseFloat(b.volumen));
         res.json(portadas);
     } catch (err) { res.json([]); }
+});
+
+// ── Proxy de imágenes de MangaDex (evita bloqueo por Referer) ──
+app.get('/img/mangadex/:mangaId/:file', async (req, res) => {
+    try {
+        const { mangaId, file } = req.params;
+        if (!/^[\w-]+$/.test(mangaId) || !/^[\w.\-]+$/.test(file)) return res.status(400).end();
+        const r = await fetch(`https://uploads.mangadex.org/covers/${mangaId}/${file}`, {
+            headers: { 'User-Agent': 'ALTLLOG-app' }
+        });
+        if (!r.ok) return res.status(r.status).end();
+        res.setHeader('Content-Type', r.headers.get('content-type') || 'image/jpeg');
+        res.setHeader('Cache-Control', 'public, max-age=2592000');
+        res.send(Buffer.from(await r.arrayBuffer()));
+    } catch { res.status(502).end(); }
 });
 
 app.get('/api/mangadex/tomo-info/:mangaId', async (req, res) => {

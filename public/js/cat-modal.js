@@ -27,7 +27,7 @@ let meDatosUsuario = null;  // { fecha_agregado, dlcs_usuario } del dashboard
 function _getImagenParaSeccion(item, idx) {
     const imagenes = Array.isArray(item.imagenes) ? item.imagenes : [];
     // Si hay imagen para ese índice y no está vacía, usarla
-    if (imagenes[idx]) return imagenes[idx];
+    if (imagenes[idx]) return imgProxy(imagenes[idx]);
     // Fallback a la imagen principal
     return item.imagen || null;
 }
