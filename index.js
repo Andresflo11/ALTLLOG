@@ -1316,28 +1316,39 @@ app.get('/api/mal/:tipo', async (req, res) => {
 app.get('/api/tmdb/movie/detail/:id', async (req, res) => {
     try {
         const key = process.env.TMDB_KEY;
-        const [rMain, rAlt] = await Promise.all([
+        const [rMain, rAlt, rTr] = await Promise.all([
             fetch(`https://api.themoviedb.org/3/movie/${req.params.id}?api_key=${key}&language=en-US&append_to_response=credits`),
-            fetch(`https://api.themoviedb.org/3/movie/${req.params.id}/alternative_titles?api_key=${key}`)
+            fetch(`https://api.themoviedb.org/3/movie/${req.params.id}/alternative_titles?api_key=${key}`),
+            fetch(`https://api.themoviedb.org/3/movie/${req.params.id}/translations?api_key=${key}`)
         ]);
         const d    = await rMain.json();
         const dAlt = rAlt.ok ? await rAlt.json() : { titles: [] };
-        res.json({ ...d, alternative_titles: dAlt });
+        const dTr  = rTr.ok  ? await rTr.json()  : { translations: [] };
+        const deTraducciones = (dTr.translations || [])
+            .filter(t => t.data?.title)
+            .map(t => ({ iso_3166_1: t.iso_3166_1, title: t.data.title, type: 'translation' }));
+        res.json({ ...d, alternative_titles: { titles: [...(dAlt.titles || []), ...deTraducciones] } });
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
 app.get('/api/tmdb/tv/detail/:id', async (req, res) => {
     try {
         const key = process.env.TMDB_KEY;
-        const [rMain, rAlt] = await Promise.all([
+        const [rMain, rAlt, rTr] = await Promise.all([
             fetch(`https://api.themoviedb.org/3/tv/${req.params.id}?api_key=${key}&language=en-US`),
-            fetch(`https://api.themoviedb.org/3/tv/${req.params.id}/alternative_titles?api_key=${key}`)
+            fetch(`https://api.themoviedb.org/3/tv/${req.params.id}/alternative_titles?api_key=${key}`),
+            fetch(`https://api.themoviedb.org/3/tv/${req.params.id}/translations?api_key=${key}`)
         ]);
         const d    = await rMain.json();
         const dAlt = rAlt.ok ? await rAlt.json() : { results: [] };
+        const dTr  = rTr.ok  ? await rTr.json()  : { translations: [] };
+        // Las traducciones traen el título localizado (es-MX, es-ES, fr-FR...)
+        const deTraducciones = (dTr.translations || [])
+            .filter(t => t.data?.name)
+            .map(t => ({ iso_3166_1: t.iso_3166_1, title: t.data.name, type: 'translation' }));
         // El endpoint de TV usa "results" en vez de "titles" (a diferencia de películas) —
         // se normaliza aquí para que el frontend use la misma forma en ambos casos.
-        res.json({ ...d, alternative_titles: { titles: dAlt.results || [] } });
+        res.json({ ...d, alternative_titles: { titles: [...(dAlt.results || []), ...deTraducciones] } });
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
